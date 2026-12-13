@@ -1,0 +1,2825 @@
+ASTRORASHI ORIGINAL SOURCE BATCH
+Batch: 01_APP_SHELL_THEME_AND_BRAND.txt
+Source of truth: original uploaded astrorashi (1).zip
+All paths below are original relative paths within astrorashi_original/. Content is reproduced from the extracted original archive.
+
+
+============================================================================================
+ORIGINAL FILE PATH: app/page.tsx
+FILE BYTES: 984
+============================================================================================
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { SplashScreen } from '@/components/splash/SplashScreen';
+import { AppShell } from '@/components/layout/AppShell';
+
+export default function Home() {
+  const [view, setView] = useState<'splash' | 'app'>('splash');
+
+  useEffect(() => {
+    try {
+      // Check if user already completed splash in this session
+      const alreadyEntered = sessionStorage.getItem('astrorashi_session_active');
+      if (alreadyEntered === 'true') {
+        setView('app');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
+
+  const handleEnterApp = useCallback(() => {
+    try {
+      localStorage.setItem('astronex_onboarded_v1', 'true');
+      sessionStorage.setItem('astrorashi_session_active', 'true');
+    } catch (e) {
+      console.error(e);
+    }
+    setView('app');
+  }, []);
+
+  if (view === 'splash') {
+    return <SplashScreen onComplete={handleEnterApp} />;
+  }
+
+  return <AppShell />;
+}
+
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: app/layout.tsx
+FILE BYTES: 3634
+============================================================================================
+import type { Metadata } from 'next';
+import './globals.css';
+import { I18nProvider } from '@/lib/i18n/i18n-context';
+import { AuthProvider } from '@/lib/state/auth-context';
+import { SubscriptionProvider } from '@/lib/state/subscription-context';
+import { AstrologyProvider } from '@/lib/state/astrology-context';
+import { ChatProvider } from '@/lib/state/chat-context';
+import { ConsultantProvider } from '@/lib/state/consultant-context';
+import { CommunityProvider } from '@/lib/state/community-context';
+import { CookieConsentBanner } from '@/components/company/CookieConsentBanner';
+import { ExtensionErrorShield } from '@/components/common/ExtensionErrorShield';
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover' as const,
+  themeColor: '#171719',
+};
+
+export const metadata: Metadata = {
+  title: 'AstroRashi — Modern Vedic Astrology & Cosmic Intelligence',
+  description:
+    'AstroRashi is an ultra-modern AI-powered Vedic astrology platform, authentic Lagna chart suite, Kundli matching engine, and Panchang calendar.',
+  keywords: [
+    'astrology',
+    'natal chart',
+    'birth chart',
+    'ai assistant',
+    'vedic astrology',
+    'astronomy',
+    'horoscope',
+    'consultations',
+    'transits',
+    'kundli',
+  ],
+  icons: {
+    icon: '/celestial-pattern.svg',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const extensionGuardScript = `
+    (function () {
+      if (typeof window === 'undefined') return;
+      function isExtErr(msg, src, stack) {
+        var s = ((msg || '') + ' ' + (src || '') + ' ' + (stack || '')).toLowerCase();
+        return (
+          s.indexOf('chrome-extension://') !== -1 ||
+          s.indexOf('moz-extension://') !== -1 ||
+          s.indexOf('safari-extension://') !== -1 ||
+          s.indexOf('chrome: call method') !== -1 ||
+          s.indexOf('bekkpoinfafbjglppgdobfdeckghdhlo') !== -1 ||
+          s.indexOf('crxemulator') !== -1
+        );
+      }
+      window.addEventListener('error', function (e) {
+        var msg = e && (e.message || (e.error && e.error.message));
+        var src = e && e.filename;
+        var stk = e && e.error && e.error.stack;
+        if (isExtErr(msg, src, stk)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return true;
+        }
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        var r = e && e.reason;
+        var msg = r && typeof r === 'object' ? (r.message || String(r)) : String(r || '');
+        var stk = r && typeof r === 'object' ? r.stack : '';
+        if (isExtErr(msg, '', stk)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return true;
+        }
+      }, true);
+    })();
+  `;
+
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: extensionGuardScript }} />
+      </head>
+      <body suppressHydrationWarning>
+        <ExtensionErrorShield />
+        <I18nProvider>
+          <AuthProvider>
+            <SubscriptionProvider>
+              <AstrologyProvider>
+                <ChatProvider>
+                  <ConsultantProvider>
+                    <CommunityProvider>
+                    {children}
+                    <CookieConsentBanner />
+                  </CommunityProvider>
+                  </ConsultantProvider>
+                </ChatProvider>
+              </AstrologyProvider>
+            </SubscriptionProvider>
+          </AuthProvider>
+        </I18nProvider>
+      </body>
+    </html>
+  );
+}
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: app/globals.css
+FILE BYTES: 7892
+============================================================================================
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Exact User-Specified Color Palette */
+  --background: #050608;
+  --surface: #101722;
+  --card: #25282E;
+
+  --primary: #11A8EB;
+  --primary-hover: #078CCB;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #D5D7DA;
+  --text-muted: #A6A9AF;
+
+  --grey: #41454D;
+  --grey-light: #737780;
+
+  --border: #41454D;
+  --shadow: #000000;
+
+  /* Aliased System Tokens Mapped to Exact Theme */
+  --bg-primary: var(--background);
+  --bg-surface: var(--surface);
+  --bg-surface-elevated: var(--surface);
+  --bg-surface-glass: var(--surface);
+  --bg-card: var(--card);
+  --bg-card-hover: #2C3038;
+
+  --gold-primary: var(--primary);
+  --gold-light: #52C2F4;
+  --gold-vibrant: var(--primary);
+  --gold-amber: var(--primary-hover);
+  --gold-glow: transparent;
+  --gold-subtle: rgba(17, 168, 235, 0.12);
+
+  --purple-primary: var(--primary);
+  --purple-light: #52C2F4;
+  --purple-bright: var(--primary);
+  --purple-glow: transparent;
+
+  --theme-orange: var(--primary);
+  --theme-orange-light: #52C2F4;
+
+  --border-subtle: var(--border);
+  --border-card: var(--border);
+  --border-card-hover: var(--grey-light);
+  --border-focus: var(--primary);
+  --border-glow-gold: none;
+
+  /* Typography */
+  --font-sans: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Cinzel', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Matte Subtle Shadows (No glowing) */
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 6px 22px rgba(0, 0, 0, 0.8);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--background);
+  color: var(--text-primary);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  background-color: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  position: relative;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+}
+
+section, article, .glass-panel, .custom-card {
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Matte Solid Backgrounds (No Gradients, No Glowing) */
+.cosmic-bg {
+  background-color: var(--background) !important;
+  background-image: none !important;
+}
+
+/* Matte Solid Buttons */
+.btn-mystic-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--primary);
+  color: #FFFFFF;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  padding: 10px 22px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background 160ms ease, border-color 160ms ease;
+  text-decoration: none;
+}
+
+.btn-mystic-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-mystic-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 22px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+  text-decoration: none;
+}
+
+.btn-mystic-outline:hover {
+  background: var(--surface);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+/* Clean Matte Panels */
+.glass-panel {
+  background: var(--card) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md);
+  box-shadow: none !important;
+}
+
+.glass-panel-elevated {
+  background: var(--surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg);
+  box-shadow: none !important;
+}
+
+/* =========================================================================
+   After-Effects Type Smooth Interactive Animations & Motion System
+   ========================================================================= */
+
+/* Smooth cubic-bezier spring curves */
+:root {
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Fast responsive interaction transitions on all interactive controls */
+button, a, input, select, textarea {
+  transition: transform 140ms var(--ease-spring), background 160ms ease, border-color 160ms ease, color 160ms ease, opacity 140ms ease;
+  will-change: transform;
+}
+
+/* Spring scale click down effect (like iOS / After-Effects tactile button clicks) */
+button:active:not(:disabled), a:active {
+  transform: scale(0.965);
+}
+
+/* Screen & Tab Transition: Cinematic After-Effects style fade & subtle upward glide */
+main > * {
+  animation: afxScreenIn 260ms var(--ease-spring) both;
+  will-change: transform, opacity;
+}
+
+@keyframes afxScreenIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Card Subtle Floating Elevation on hover */
+.custom-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  transition: transform 220ms var(--ease-spring), border-color 200ms ease, background 200ms ease;
+  box-shadow: none !important;
+  will-change: transform;
+}
+
+.custom-card:hover {
+  transform: translateY(-3px) scale(1.006);
+  border-color: var(--primary);
+}
+
+/* Modal Open: Pop and smooth scale motion */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+/* Matte Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--grey);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--grey-light);
+}
+
+::selection {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.will-change-transform {
+  will-change: transform;
+}
+
+/* Universal Tool Split Layout */
+.tool-calculator-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .tool-calculator-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* Mobile View Enhancements */
+@media (max-width: 768px) {
+  main {
+    padding-bottom: 96px !important;
+  }
+
+  .grid {
+    gap: 12px !important;
+  }
+
+  button, a {
+    word-break: break-word;
+  }
+
+  .cosmic-card {
+    padding: 14px !important;
+    background: var(--card) !important;
+    border-color: var(--border) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    padding-bottom: 100px !important;
+  }
+
+  .reports-header-card {
+    padding: 16px !important;
+    border-radius: 16px !important;
+  }
+}
+
+main > * {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: app/not-found.tsx
+FILE BYTES: 2103
+============================================================================================
+import React from 'react';
+import Link from 'next/link';
+import { Sparkles, ArrowLeft, Compass } from 'lucide-react';
+
+export default function NotFound() {
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#07080C',
+        color: '#FFFFFF',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '24px',
+        textAlign: 'center',
+      }}
+    >
+      <div
+        style={{
+          width: '64px',
+          height: '64px',
+          borderRadius: '16px',
+          background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: '20px',
+          boxShadow: '0 8px 30px rgba(249, 115, 22, 0.4)',
+        }}
+      >
+        <Compass size={32} color="#FFFFFF" />
+      </div>
+
+      <div style={{ fontSize: '13px', fontWeight: 800, color: '#F97316', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '8px' }}>
+        404 — Cosmic Coordinate Not Found
+      </div>
+
+      <h1 style={{ margin: '0 0 12px', fontSize: '32px', fontWeight: 900 }}>
+        Page Does Not Exist
+      </h1>
+
+      <p style={{ margin: '0 0 28px', color: '#94A3B8', fontSize: '15px', maxWidth: '440px', lineHeight: 1.6 }}>
+        The celestial route you are searching for is outside our mapped constellation. Return to the home sanctuary to explore your birth chart and horoscopes.
+      </p>
+
+      <Link
+        href="/"
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          padding: '12px 24px',
+          background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+          borderRadius: '10px',
+          color: '#FFFFFF',
+          fontSize: '14px',
+          fontWeight: 750,
+          textDecoration: 'none',
+          boxShadow: '0 4px 16px rgba(249, 115, 22, 0.4)',
+        }}
+      >
+        <ArrowLeft size={16} />
+        <span>Return to Home</span>
+      </Link>
+    </div>
+  );
+}
+
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/layout/AppShell.tsx
+FILE BYTES: 10705
+============================================================================================
+'use client';
+
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { BottomNav, NavTab } from './BottomNav';
+import { TopBar } from './TopBar';
+import { DiscoverScreen } from '@/components/discover/DiscoverScreen';
+import { UserDashboard } from '@/components/dashboard/UserDashboard';
+import { ChartsScreen } from '@/components/charts/ChartsScreen';
+import { KundliMatchingScreen } from '@/components/matching/KundliMatchingScreen';
+import { PanchangCalendarScreen } from '@/components/panchang/PanchangCalendarScreen';
+import { ToolsHub } from '@/components/tools/ToolsHub';
+import { ReportsHub } from '@/components/reports/ReportsHub';
+import { AIAssistantScreen } from '@/components/ai/AIAssistantScreen';
+import { ConsultantScreen } from '@/components/consultants/ConsultantScreen';
+import { SubscriptionScreen } from '@/components/subscription/SubscriptionScreen';
+import { ProfileScreen } from '@/components/profile/ProfileScreen';
+import { PricingModal } from '@/components/subscription/PricingModal';
+import { UpgradeSheet } from '@/components/subscription/UpgradeSheet';
+import { ManageSubscriptionModal } from '@/components/subscription/ManageSubscriptionModal';
+import { AIConsultantChatModal } from '@/components/consultants/AIConsultantChatModal';
+import { NotificationsDrawer } from '@/components/profile/NotificationsDrawer';
+import { AuthModal } from '@/components/auth/AuthModal';
+import { WebTestInterstitialModal } from '@/components/ads/WebTestInterstitialModal';
+import { useAuth } from '@/lib/state/auth-context';
+import { useChat } from '@/lib/state/chat-context';
+import { useConsultant } from '@/lib/state/consultant-context';
+import { useSubscription } from '@/lib/state/subscription-context';
+import { AdsManager } from '@/lib/ads/ads-manager';
+
+export const AppShell: React.FC = () => {
+  const { isAuthenticated, isAuthHydrated } = useAuth();
+  // For non-logged-in participants, keep Home tab from main website.
+  // Dashboard is only available when user is logged in or after registration.
+  const [activeTab, setActiveTab] = useState<NavTab>(() => (isAuthenticated ? 'dashboard' : 'home'));
+  const [isPricingOpen, setIsPricingOpen] = useState(false);
+  const [isManageSubOpen, setIsManageSubOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+
+  // Automatically transition to Dashboard on login, and back to Home on logout
+  const prevAuthRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!isAuthHydrated) return;
+    if (prevAuthRef.current === null) {
+      prevAuthRef.current = isAuthenticated;
+      if (isAuthenticated && activeTab === 'home') {
+        setActiveTab('dashboard');
+      }
+      return;
+    }
+    if (!prevAuthRef.current && isAuthenticated) {
+      AdsManager.recordAuthTransition();
+      setActiveTab('dashboard');
+    } else if (prevAuthRef.current && !isAuthenticated) {
+      AdsManager.recordAuthTransition();
+      setActiveTab('home');
+    }
+    prevAuthRef.current = isAuthenticated;
+  }, [isAuthenticated, isAuthHydrated, activeTab]);
+
+  // If unauthenticated user somehow lands on dashboard, redirect to home
+  useEffect(() => {
+    if (isAuthHydrated && !isAuthenticated && activeTab === 'dashboard') {
+      setActiveTab('home');
+    }
+  }, [isAuthHydrated, isAuthenticated, activeTab]);
+
+  const { askAboutPlacement } = useChat();
+  const { openSpecialistModal } = useConsultant();
+  const {
+    isUpgradeModalOpen,
+    requiredFeatureName,
+    closeUpgradeModal,
+  } = useSubscription();
+
+  // Initialize AdMob/UMP manager and synchronize active screen & protected flows
+  useEffect(() => {
+    void AdsManager.initialize();
+  }, []);
+
+  useEffect(() => {
+    const onOpenPricing = () => setIsPricingOpen(true);
+    window.addEventListener('astrorashi:open-pricing', onOpenPricing);
+    return () => window.removeEventListener('astrorashi:open-pricing', onOpenPricing);
+  }, []);
+
+  useEffect(() => {
+    AdsManager.setCurrentScreen(activeTab);
+  }, [activeTab]);
+
+  useEffect(() => {
+    AdsManager.setProtectedFlow('pricing', isPricingOpen);
+  }, [isPricingOpen]);
+
+  useEffect(() => {
+    AdsManager.setProtectedFlow('upgrade', isUpgradeModalOpen);
+  }, [isUpgradeModalOpen]);
+
+  useEffect(() => {
+    AdsManager.setProtectedFlow('manage_subscription', isManageSubOpen);
+  }, [isManageSubOpen]);
+
+  useEffect(() => {
+    AdsManager.setProtectedFlow('auth_modal', isAuthOpen);
+  }, [isAuthOpen]);
+
+  useEffect(() => {
+    AdsManager.setProtectedFlow('notifications_drawer', isNotificationsOpen);
+  }, [isNotificationsOpen]);
+
+  useEffect(() => {
+    AdsManager.setProtectedFlow('specialist_chat', openSpecialistModal);
+  }, [openSpecialistModal]);
+
+  const handleTabChange = useCallback((tab: NavTab) => {
+    setActiveTab(tab);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, []);
+
+  const handleAskAI = (prompt: string) => {
+    handleTabChange('ai');
+    askAboutPlacement(prompt);
+  };
+
+  return (
+    <div style={{ minHeight: '100dvh', width: '100%', maxWidth: '100%', overflowX: 'clip', backgroundColor: '#0A0B10' }} className="cosmic-bg">
+      {/* Background Starfield Canvas overlay */}
+      <div className="stars-overlay" />
+
+      {/* Global Subscription, Auth & Consultation Modals */}
+      <WebTestInterstitialModal />
+      <PricingModal
+        isOpen={isPricingOpen}
+        onClose={() => setIsPricingOpen(false)}
+      />
+
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+      />
+
+      <UpgradeSheet
+        isOpen={isUpgradeModalOpen}
+        requiredFeature={requiredFeatureName}
+        onClose={closeUpgradeModal}
+        onOpenPricing={() => setIsPricingOpen(true)}
+      />
+
+      <ManageSubscriptionModal
+        isOpen={isManageSubOpen}
+        onClose={() => setIsManageSubOpen(false)}
+        onOpenPricing={() => setIsPricingOpen(true)}
+      />
+
+      <AIConsultantChatModal />
+
+      <NotificationsDrawer
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
+      />
+
+      <div style={{ display: 'flex', flexDirection: 'column', width: '100%', maxWidth: '100%', minHeight: '100dvh', position: 'relative', overflowX: 'clip' }}>
+        {/* Top Horizontal Bar with Brand Logo and Animated Dropdowns (No vertical sidebar!) */}
+        <TopBar
+          activeTab={activeTab}
+          onTabChange={handleTabChange}
+          onOpenNotifications={() => setIsNotificationsOpen(true)}
+          onOpenPremium={() => setIsPricingOpen(true)}
+          onOpenAuth={() => setIsAuthOpen(true)}
+        />
+
+        {/* Main Application Area - Full Width */}
+        <main
+          className="app-main-content"
+          style={{
+            flex: 1,
+            width: '100%',
+            maxWidth: '1240px',
+            minWidth: 0,
+            margin: '0 auto',
+            padding: '24px 20px 40px',
+            boxSizing: 'border-box',
+            overflowX: 'hidden',
+          }}
+        >
+          {/* 1. Home / Discover Screen (Visible to all, default for non-logged in) */}
+          {(activeTab === 'home' || activeTab === 'discover') && (
+            <DiscoverScreen
+              onTabChange={handleTabChange}
+              onAskAI={handleAskAI}
+              onOpenPremium={() => setIsPricingOpen(true)}
+              onOpenAuth={() => setIsAuthOpen(true)}
+            />
+          )}
+
+          {/* 2. User Dashboard (Visible ONLY when logged in) */}
+          {activeTab === 'dashboard' && isAuthenticated && (
+            <UserDashboard
+              onNavigateTab={(tab) => handleTabChange(tab as NavTab)}
+              onAskAI={handleAskAI}
+              onOpenCoinsModal={() => setIsPricingOpen(true)}
+              onOpenPricing={() => setIsPricingOpen(true)}
+              onAddProfile={() => handleTabChange('profile')}
+            />
+          )}
+
+          {/* 3. Birth Chart & Kundli Matrix */}
+          {activeTab === 'charts' && (
+            <ChartsScreen
+              onAskAI={handleAskAI}
+              onOpenProfile={() => setActiveTab('profile')}
+              onNavigateTab={(tab) => handleTabChange(tab as NavTab)}
+            />
+          )}
+
+          {/* 4. Kundli Matching (Guna Milan) */}
+          {activeTab === 'matching' && (
+            <KundliMatchingScreen
+              onAskAI={handleAskAI}
+              onAddProfile={() => setActiveTab('profile')}
+              onNavigateTab={(tab) => handleTabChange(tab as NavTab)}
+            />
+          )}
+
+          {/* 5. Vedic Panchang Calendar */}
+          {activeTab === 'panchang' && (
+            <PanchangCalendarScreen
+              onSelectDate={(d) => console.log('Selected date:', d)}
+            />
+          )}
+
+          {/* 6. Tools & Calculators Hub (33+) */}
+          {activeTab === 'tools' && (
+            <ToolsHub
+              onAskAI={handleAskAI}
+              onNavigateTab={(tab) => setActiveTab(tab as NavTab)}
+            />
+          )}
+
+          {/* 7. Certified Reports */}
+          {activeTab === 'reports' && <ReportsHub onNavigateTab={(tab) => handleTabChange(tab as NavTab)} />}
+
+          {/* 8. AI Astrologer Chat */}
+          {activeTab === 'ai' && <AIAssistantScreen onNavigateTab={(tab) => handleTabChange(tab as NavTab)} />}
+
+          {/* 9. Expert Astrologers (Direct 1-on-1 & AI Chat Discussion) */}
+          {activeTab === 'consultants' && (
+            <ConsultantScreen
+              onTabChange={setActiveTab}
+              onAskAI={handleAskAI}
+            />
+          )}
+
+          {/* 10. Store & Subscription Plans */}
+          {activeTab === 'subscription' && (
+            <SubscriptionScreen onOpenPricing={() => setIsPricingOpen(true)} />
+          )}
+
+          {/* 11. Profile & Settings */}
+          {activeTab === 'profile' && (
+            <ProfileScreen
+              onOpenPremium={() => setIsPricingOpen(true)}
+              onOpenManageSubscription={() => setIsManageSubOpen(true)}
+              onOpenAuth={() => setIsAuthOpen(true)}
+            />
+          )}
+        </main>
+
+        {/* Mobile Bottom Navigation (visible on mobile < 1024px) */}
+        <div className="mobile-bottomnav-wrapper">
+          <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
+        </div>
+      </div>
+
+      <style jsx global>{`
+        .mobile-bottomnav-wrapper {
+          display: none;
+        }
+
+        @media (max-width: 1023px) {
+          .mobile-bottomnav-wrapper {
+            display: block;
+          }
+          .app-main-content {
+            padding: 16px 12px 85px !important;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/layout/TopBar.tsx
+FILE BYTES: 30863
+============================================================================================
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Bell,
+  Globe,
+  Sparkles,
+  Crown,
+  User,
+  Check,
+  Menu,
+  X,
+  Home,
+  LayoutDashboard,
+  PieChart,
+  Heart,
+  Calendar,
+  Calculator,
+  FileText,
+  Bot,
+  ChevronDown,
+  ShieldCheck,
+  Gem,
+  Award,
+  Layers,
+  LogOut,
+  Zap,
+} from 'lucide-react';
+import { useAuth } from '@/lib/state/auth-context';
+import { useI18n } from '@/lib/i18n/i18n-context';
+import { useSubscription } from '@/lib/state/subscription-context';
+import { LanguageCode, PlanTier } from '@/types';
+import { NavTab } from './BottomNav';
+import { AstroRashiLogo } from '@/components/brand/AstroRashiLogo';
+
+interface TopBarProps {
+  activeTab?: NavTab;
+  onTabChange: (tab: NavTab) => void;
+  onOpenNotifications: () => void;
+  onOpenPremium: () => void;
+  onOpenAuth?: () => void;
+  unreadCount?: number;
+}
+
+const LANGUAGE_LABELS: Record<LanguageCode, { label: string; script: string }> = {
+  en: { label: 'English', script: 'EN' },
+  hi: { label: 'हिन्दी', script: 'HI' },
+  hinglish: { label: 'Hinglish', script: 'HING' },
+  bn: { label: 'বাংলা', script: 'BN' },
+  ta: { label: 'தமிழ்', script: 'TA' },
+  te: { label: 'తెలుగు', script: 'TE' },
+  mr: { label: 'मराठी', script: 'MR' },
+  gu: { label: 'ગુજરાતી', script: 'GU' },
+  kn: { label: 'ಕನ್ನಡ', script: 'KN' },
+  ml: { label: 'മലയാളം', script: 'ML' },
+  pa: { label: 'ਪੰਜਾਬੀ', script: 'PA' },
+  or: { label: 'ଓଡ଼ିଆ', script: 'OR' },
+  as: { label: 'অসমীয়া', script: 'AS' },
+  ur: { label: 'اردو', script: 'UR' },
+  ar: { label: 'العربية', script: 'AR' },
+};
+
+export const TopBar: React.FC<TopBarProps> = ({
+  activeTab = 'home',
+  onTabChange,
+  onOpenNotifications,
+  onOpenPremium,
+  onOpenAuth,
+  unreadCount = 2,
+}) => {
+  const { user, isAuthenticated, updatePlan, logout } = useAuth();
+  const { language, setLanguage } = useI18n();
+  const { currentPlan } = useSubscription();
+
+  const [showLangMenu, setShowLangMenu] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showPlanMenu, setShowPlanMenu] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const langMenuRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+  const planMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close menus on outside click
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (langMenuRef.current && !langMenuRef.current.contains(target)) {
+        setShowLangMenu(false);
+      }
+      if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
+        setShowProfileMenu(false);
+      }
+      if (planMenuRef.current && !planMenuRef.current.contains(target)) {
+        setShowPlanMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const handleSelectTab = (tab: NavTab) => {
+    onTabChange(tab);
+    setShowProfileMenu(false);
+    setMobileMenuOpen(false);
+  };
+
+  const handleSwitchPlan = (tier: PlanTier) => {
+    updatePlan(tier);
+    setShowPlanMenu(false);
+  };
+
+  const currentTier: 'free' | 'premium' = user.isPremium || user.planTier === 'premium' ? 'premium' : 'free';
+
+  return (
+    <div style={{ position: 'sticky', top: 0, zIndex: 45, width: '100%' }}>
+      {/* Top Glassmorphic Navigation Bar */}
+      <header
+        className="topbar-header"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+          width: '100%',
+          maxWidth: '100%',
+          boxSizing: 'border-box',
+          height: '70px',
+          padding: '0 20px',
+          backgroundColor: '#050608',
+          backdropFilter: 'blur(30px)',
+          WebkitBackdropFilter: 'blur(30px)',
+          borderBottom: '1px solid #41454D',
+          boxShadow: 'none',
+        }}
+      >
+        {/* 1. Left: Brand & AstroRashi Logo */}
+        <div
+          className="topbar-brand"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            cursor: 'pointer',
+            minWidth: 0,
+            flex: '0 1 auto',
+            overflow: 'hidden',
+          }}
+          onClick={() => handleSelectTab(isAuthenticated ? 'dashboard' : 'home')}
+        >
+          <AstroRashiLogo size="md" />
+        </div>
+
+        {/* 2. Middle: Horizontal Navigation Bar with Animated Dropdown Menu */}
+        <nav
+          className="topbar-nav-links"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            overflowX: 'auto',
+            scrollbarWidth: 'none',
+            maxWidth: 'calc(100vw - 380px)',
+            flexWrap: 'nowrap',
+          }}
+        >
+          {/* Home Tab - Visible to all participants */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('home')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border:
+                activeTab === 'home' || activeTab === 'discover'
+                  ? '1.5px solid #11A8EB'
+                  : '1px solid transparent',
+              background:
+                activeTab === 'home' || activeTab === 'discover'
+                  ? '#101722'
+                  : 'transparent',
+              color: activeTab === 'home' || activeTab === 'discover' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <Home size={15} color={activeTab === 'home' ? '#11A8EB' : '#A6A9AF'} />
+            <span>Home</span>
+          </button>
+
+          {/* Dashboard Tab - ONLY visible when user is logged in / registered */}
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => handleSelectTab('dashboard')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '20px',
+                border: activeTab === 'dashboard' ? '1.5px solid #11A8EB' : '1px solid transparent',
+                background:
+                  activeTab === 'dashboard'
+                    ? 'linear-gradient(135deg, #101722 0%, rgba(234, 88, 12, 0.25) 100%)'
+                    : 'transparent',
+                color: activeTab === 'dashboard' ? '#FFFFFF' : '#D5D7DA',
+                fontSize: '13px',
+                fontWeight: 650,
+                cursor: 'pointer',
+                transition: 'all 0.18s ease',
+                boxShadow:
+                  activeTab === 'dashboard' ? 'none' : 'none',
+              }}
+            >
+              <LayoutDashboard size={15} color={activeTab === 'dashboard' ? '#11A8EB' : '#A6A9AF'} />
+              <span>Dashboard</span>
+            </button>
+          )}
+
+          {/* Birth Chart Tab */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('charts')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: activeTab === 'charts' ? '1.5px solid #11A8EB' : '1px solid transparent',
+              background: activeTab === 'charts' ? '#101722' : 'transparent',
+              color: activeTab === 'charts' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <PieChart size={15} color={activeTab === 'charts' ? '#11A8EB' : '#A6A9AF'} />
+            <span>Birth Chart</span>
+          </button>
+
+          {/* Kundli Match Tab */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('matching')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: activeTab === 'matching' ? '1.5px solid #11A8EB' : '1px solid transparent',
+              background: activeTab === 'matching' ? '#101722' : 'transparent',
+              color: activeTab === 'matching' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <Heart size={15} color={activeTab === 'matching' ? '#11A8EB' : '#A6A9AF'} />
+            <span>Kundli Match</span>
+          </button>
+
+          {/* Panchang Tab */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('panchang')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: activeTab === 'panchang' ? '1.5px solid #11A8EB' : '1px solid transparent',
+              background: activeTab === 'panchang' ? '#101722' : 'transparent',
+              color: activeTab === 'panchang' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <Calendar size={15} color={activeTab === 'panchang' ? '#11A8EB' : '#A6A9AF'} />
+            <span>Panchang</span>
+          </button>
+
+          {/* Astrologers (Consult AI Astrologers) Tab */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('ai')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: activeTab === 'ai' ? '1.5px solid #11A8EB' : '1px solid transparent',
+              background: activeTab === 'ai' ? '#101722' : 'transparent',
+              color: activeTab === 'ai' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <Sparkles size={15} color={activeTab === 'ai' ? '#11A8EB' : '#A6A9AF'} />
+            <span>Astrologers</span>
+          </button>
+
+          {/* Experts (Verified Human Astrologers & Consultants) Tab */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('consultants')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: activeTab === 'consultants' ? '1.5px solid #11A8EB' : '1px solid transparent',
+              background: activeTab === 'consultants' ? '#101722' : 'transparent',
+              color: activeTab === 'consultants' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <Crown size={15} color={activeTab === 'consultants' ? '#11A8EB' : '#A6A9AF'} />
+            <span>Experts</span>
+          </button>
+
+          {/* Astrology Tools Hub Tab */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('tools')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: activeTab === 'tools' ? '1.5px solid #11A8EB' : '1px solid transparent',
+              background: activeTab === 'tools' ? '#101722' : 'transparent',
+              color: activeTab === 'tools' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+            }}
+          >
+            <Calculator size={15} color={activeTab === 'tools' ? '#11A8EB' : '#A6A9AF'} />
+            <span>Astrology Tools</span>
+          </button>
+
+          {/* MY REPORTS Tab (Astrological Reports & Deep Insights) - ONLY visible when user is logged in / signed in */}
+          {isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => handleSelectTab('reports')}
+              title="Astrological Reports & Deep Insights — View & Download PDF"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 14px',
+                borderRadius: '20px',
+                border: activeTab === 'reports' ? '1.5px solid #11A8EB' : '1px solid transparent',
+                background: activeTab === 'reports' ? '#101722' : 'transparent',
+                color: activeTab === 'reports' ? '#FFFFFF' : '#D5D7DA',
+                fontSize: '13px',
+                fontWeight: 650,
+                cursor: 'pointer',
+                transition: 'all 0.18s ease',
+              }}
+            >
+              <FileText size={15} color={activeTab === 'reports' ? '#11A8EB' : '#A6A9AF'} />
+              <span>My Reports</span>
+            </button>
+          )}
+
+          {/* Store / Plans Tab */}
+          <button
+            type="button"
+            onClick={() => handleSelectTab('subscription')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '20px',
+              border: activeTab === 'subscription' ? '1.5px solid #11A8EB' : '1px solid transparent',
+              background: activeTab === 'subscription' ? '#101722' : 'transparent',
+              color: activeTab === 'subscription' ? '#FFFFFF' : '#D5D7DA',
+              fontSize: '13px',
+              fontWeight: 650,
+              cursor: 'pointer',
+              transition: 'all 0.18s ease',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Crown size={15} color={activeTab === 'subscription' ? '#11A8EB' : '#A6A9AF'} />
+            <span>{isAuthenticated ? 'My Plans' : 'Subscriptions'}</span>
+          </button>
+        </nav>
+
+        {/* 3. Right: Plan Switcher, Language & Profile */}
+        <div className="topbar-right" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          {/* Multilingual Selector */}
+          <div ref={langMenuRef} style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="topbar-lang-btn"
+              onClick={() => setShowLangMenu(!showLangMenu)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                borderRadius: '20px',
+                padding: '6px 12px',
+                color: '#D5D7DA',
+                fontSize: '12px',
+                fontWeight: 650,
+                cursor: 'pointer',
+              }}
+            >
+              <Globe size={14} color="#38BDF8" />
+              <span>{LANGUAGE_LABELS[language]?.script || 'EN'}</span>
+            </button>
+
+            {showLangMenu && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '44px',
+                  right: 0,
+                  width: '190px',
+                  maxHeight: '260px',
+                  overflowY: 'auto',
+                  backgroundColor: 'rgba(16, 17, 26, 0.98)',
+                  backdropFilter: 'blur(24px)',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                  borderRadius: '12px',
+                  boxShadow: '0 18px 45px rgba(0, 0, 0, 0.9)',
+                  padding: '6px',
+                  zIndex: 100,
+                }}
+              >
+                {(Object.keys(LANGUAGE_LABELS) as LanguageCode[]).map((code) => (
+                  <button
+                    key={code}
+                    onClick={() => {
+                      setLanguage(code);
+                      setShowLangMenu(false);
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      width: '100%',
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      border: 'none',
+                      background: language === code ? '#41454D' : 'transparent',
+                      color: language === code ? '#11A8EB' : '#FFFFFF',
+                      fontSize: '12.5px',
+                      fontWeight: language === code ? 700 : 500,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <span>{LANGUAGE_LABELS[code].label}</span>
+                    <span style={{ fontSize: '11px', color: '#A6A9AF' }}>
+                      {LANGUAGE_LABELS[code].script}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Notifications removed per user request */}
+
+          {/* Account / Profile Button */}
+          {isAuthenticated ? (
+            <div ref={profileMenuRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className="topbar-profile-btn"
+                onClick={() => setShowProfileMenu(!showProfileMenu)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '4px 12px 4px 5px',
+                  borderRadius: '24px',
+                  background:
+                    activeTab === 'profile'
+                      ? '#41454D'
+                      : 'rgba(255, 255, 255, 0.06)',
+                  border:
+                    activeTab === 'profile'
+                      ? '1px solid #11A8EB'
+                      : '1px solid rgba(255, 255, 255, 0.12)',
+                  cursor: 'pointer',
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    user.avatarUrl ||
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'
+                  }
+                  alt={user.name}
+                  className="topbar-profile-avatar"
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '50%',
+                    objectFit: 'cover',
+                    flexShrink: 0,
+                  }}
+                />
+                <span className="topbar-profile-name" style={{ fontSize: '12.5px', fontWeight: 700, color: '#FFFFFF', whiteSpace: 'nowrap' }}>
+                  {user.name ? user.name.split(' ')[0] : 'Profile'}
+                </span>
+                <ChevronDown size={12} color="#A6A9AF" />
+              </button>
+
+              {/* Profile Dropdown Menu */}
+              {showProfileMenu && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '44px',
+                    right: 0,
+                    width: '220px',
+                    backgroundColor: 'rgba(16, 17, 26, 0.98)',
+                    backdropFilter: 'blur(28px)',
+                    border: '1.5px solid rgba(249, 115, 22, 0.35)',
+                    borderRadius: '14px',
+                    padding: '8px',
+                    boxShadow: '0 20px 45px rgba(0,0,0,0.9)',
+                    zIndex: 100,
+                  }}
+                >
+                  <div style={{ padding: '8px 10px', borderBottom: '1px solid rgba(255,255,255,0.08)', marginBottom: '6px' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#FFFFFF' }}>{user.name}</div>
+                    <div style={{ fontSize: '11px', color: '#11A8EB', fontWeight: 650 }}>{user.email}</div>
+                  </div>
+
+                  <button
+                    onClick={() => handleSelectTab('dashboard')}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      width: '100%',
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: 'transparent',
+                      color: '#D5D7DA',
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <LayoutDashboard size={14} color="#11A8EB" />
+                    <span>My Dashboard</span>
+                  </button>
+
+                  <button
+                    onClick={() => handleSelectTab('profile')}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      width: '100%',
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: 'transparent',
+                      color: '#D5D7DA',
+                      fontSize: '12.5px',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <User size={14} color="#38BDF8" />
+                    <span>Profile & Settings</span>
+                  </button>
+
+
+
+                  <button
+                    onClick={() => {
+                      logout();
+                      setShowProfileMenu(false);
+                      onTabChange('home');
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      width: '100%',
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      background: 'transparent',
+                      color: '#EF4444',
+                      fontSize: '12.5px',
+                      fontWeight: 650,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      marginTop: '4px',
+                      borderTop: '1px solid rgba(255,255,255,0.06)',
+                    }}
+                  >
+                    <LogOut size={14} />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '7px 16px',
+                borderRadius: '20px',
+                background: '#11A8EB',
+                border: 'none',
+                color: '#FFFFFF',
+                fontSize: '12.5px',
+                fontWeight: 750,
+                cursor: 'pointer',
+                boxShadow: '0 2px 14px rgba(249, 115, 22, 0.45)',
+                transition: 'transform 0.15s ease',
+              }}
+            >
+              <User size={13} color="#FFFFFF" />
+              <span>Sign In</span>
+            </button>
+          )}
+
+          {/* Mobile Drawer Hamburger Button */}
+          <button
+            type="button"
+            className="mobile-hamburger-btn"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '8px',
+              background: 'rgba(249, 115, 22, 0.1)',
+              border: '1px solid rgba(249, 115, 22, 0.3)',
+              color: '#11A8EB',
+              display: 'none',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </header>
+
+      {/* Responsive Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div
+          style={{
+            backgroundColor: '#0A0B10',
+            borderBottom: '1.5px solid rgba(249, 115, 22, 0.3)',
+            padding: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.95)',
+            maxHeight: 'calc(100dvh - 64px)',
+            overflowY: 'auto',
+          }}
+        >
+          {[
+            { tab: 'home', label: 'Home', icon: <Home size={16} /> },
+            ...(isAuthenticated
+              ? [{ tab: 'dashboard', label: 'My Dashboard', icon: <LayoutDashboard size={16} /> }]
+              : []),
+            { tab: 'charts', label: 'Birth Chart & Kundli', icon: <PieChart size={16} /> },
+            { tab: 'matching', label: 'Kundli Matching (Guna Milan)', icon: <Heart size={16} /> },
+            { tab: 'panchang', label: 'Vedic Panchang Calendar', icon: <Calendar size={16} /> },
+            { tab: 'ai', label: 'AI Astrologers (Conversations)', icon: <Sparkles size={16} /> },
+            { tab: 'consultants', label: 'Experts (Verified Astrologers)', icon: <Crown size={16} /> },
+            { tab: 'tools', label: 'Astrology Tools (33+ Calculators)', icon: <Calculator size={16} /> },
+            { tab: 'reports', label: 'My Reports (Dossiers & PDF)', icon: <FileText size={16} /> },
+            { tab: 'subscription', label: 'My Plans', icon: <Crown size={16} /> },
+            ...(isAuthenticated
+              ? [{ tab: 'profile', label: 'My Profile & Birth Data', icon: <User size={16} /> }]
+              : []),
+          ].map((item) => (
+            <button
+              key={item.tab}
+              type="button"
+              onClick={() => handleSelectTab(item.tab as NavTab)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                padding: '11px 14px',
+                borderRadius: '8px',
+                background:
+                  activeTab === item.tab ? '#101722' : 'rgba(255, 255, 255, 0.03)',
+                border:
+                  activeTab === item.tab ? '1px solid #11A8EB' : '1px solid rgba(255, 255, 255, 0.06)',
+                color: activeTab === item.tab ? '#FFFFFF' : '#FFFFFF',
+                fontSize: '13.5px',
+                fontWeight: 650,
+                textAlign: 'left',
+                cursor: 'pointer',
+              }}
+            >
+              <span style={{ color: activeTab === item.tab ? '#11A8EB' : '#A6A9AF' }}>
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+
+          {!isAuthenticated && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAuth && onOpenAuth();
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                padding: '12px 16px',
+                borderRadius: '8px',
+                background: '#11A8EB',
+                border: 'none',
+                color: '#FFFFFF',
+                fontSize: '14px',
+                fontWeight: 800,
+                cursor: 'pointer',
+                marginTop: '6px',
+                boxShadow: '0 4px 14px rgba(249, 115, 22, 0.4)',
+              }}
+            >
+              <User size={16} />
+              <span>Sign In / Register</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      <style jsx>{`
+        @keyframes dropdownFade {
+          from {
+            opacity: 0;
+            transform: translateY(-8px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @media (max-width: 1100px) {
+          .topbar-nav-links {
+            display: none !important;
+          }
+          .mobile-hamburger-btn {
+            display: flex !important;
+            flex-shrink: 0;
+          }
+        }
+        @media (max-width: 640px) {
+          .topbar-header {
+            height: 62px !important;
+            padding: 0 12px !important;
+            gap: 8px !important;
+          }
+          .topbar-right {
+            gap: 6px !important;
+          }
+        }
+        @media (max-width: 440px) {
+          .topbar-header {
+            padding: 0 10px !important;
+            gap: 6px !important;
+          }
+          .topbar-brand :global(.astro-logo-wrap) {
+            gap: 7px !important;
+          }
+          .topbar-brand :global(.astro-logo-emblem) {
+            width: 32px !important;
+            height: 32px !important;
+          }
+          .topbar-brand :global(.astro-logo-emblem svg) {
+            width: 20px !important;
+            height: 20px !important;
+          }
+          .topbar-brand :global(.astro-logo-title) {
+            font-size: 15px !important;
+          }
+          .topbar-brand :global(.astro-logo-sub) {
+            font-size: 7px !important;
+            letter-spacing: 0.05em !important;
+          }
+          .topbar-lang-btn {
+            padding: 5px 8px !important;
+            font-size: 11px !important;
+            gap: 4px !important;
+          }
+          .topbar-profile-btn {
+            padding: 3px 8px 3px 4px !important;
+            gap: 5px !important;
+          }
+          .topbar-profile-avatar {
+            width: 24px !important;
+            height: 24px !important;
+          }
+          .topbar-profile-name {
+            font-size: 11.5px !important;
+            max-width: 58px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .mobile-hamburger-btn {
+            width: 34px !important;
+            height: 34px !important;
+          }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/layout/BottomNav.tsx
+FILE BYTES: 5753
+============================================================================================
+'use client';
+
+import React from 'react';
+import {
+  Home,
+  LayoutDashboard,
+  PieChart,
+  Sparkles,
+} from 'lucide-react';
+import { GlowingOrb } from '@/components/ai/GlowingOrb';
+import { useI18n } from '@/lib/i18n/i18n-context';
+import { useAuth } from '@/lib/state/auth-context';
+
+export type NavTab =
+  | 'home'
+  | 'dashboard'
+  | 'discover'
+  | 'charts'
+  | 'matching'
+  | 'panchang'
+  | 'tools'
+  | 'reports'
+  | 'ai'
+  | 'consultants'
+  | 'subscription'
+  | 'profile';
+
+interface BottomNavProps {
+  activeTab: NavTab;
+  onTabChange: (tab: NavTab) => void;
+}
+
+export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onTabChange }) => {
+  const { t } = useI18n();
+  const { isAuthenticated } = useAuth();
+
+  const isDashboardActive = activeTab === 'dashboard';
+  const isHomeActive = activeTab === 'home' || activeTab === 'discover';
+
+  return (
+    <nav
+      style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        zIndex: 50,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-around',
+        height: '66px',
+        backgroundColor: 'rgba(7, 9, 14, 0.96)',
+        backdropFilter: 'blur(24px)',
+        WebkitBackdropFilter: 'blur(24px)',
+        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        boxShadow: '0 -6px 24px rgba(0, 0, 0, 0.75)',
+        padding: '0 8px',
+        width: '100%',
+        maxWidth: '100%',
+        boxSizing: 'border-box',
+      }}
+      className="safe-bottom"
+    >
+      {/* 1. Home */}
+      <button
+        onClick={() => onTabChange('home')}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '4px',
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          flex: 1,
+          color: isHomeActive ? '#11A8EB' : '#8E95A3',
+          transition: 'all 160ms ease',
+          padding: '6px 2px',
+        }}
+      >
+        <Home size={22} strokeWidth={isHomeActive ? 2.4 : 1.7} />
+        <span style={{ fontSize: '11px', fontWeight: isHomeActive ? 700 : 500, letterSpacing: '0.01em' }}>
+          Home
+        </span>
+      </button>
+
+      {/* 2. Dashboard */}
+      <button
+        onClick={() => onTabChange(isAuthenticated ? 'dashboard' : 'home')}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '4px',
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          flex: 1,
+          color: isDashboardActive ? '#11A8EB' : '#8E95A3',
+          transition: 'all 160ms ease',
+          padding: '6px 2px',
+        }}
+      >
+        <LayoutDashboard size={22} strokeWidth={isDashboardActive ? 2.4 : 1.7} />
+        <span style={{ fontSize: '11px', fontWeight: isDashboardActive ? 700 : 500, letterSpacing: '0.01em' }}>
+          Dashboard
+        </span>
+      </button>
+
+      {/* 3. Center Glowing AI Astrologer */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          marginTop: '-24px',
+          flex: 1.1,
+          cursor: 'pointer',
+        }}
+        onClick={() => onTabChange('ai')}
+      >
+        <div
+          style={{
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '3px',
+            borderRadius: '50%',
+            background: activeTab === 'ai'
+              ? 'linear-gradient(135deg, #11A8EB 0%, #7C3AED 100%)'
+              : 'rgba(255, 255, 255, 0.08)',
+            boxShadow: activeTab === 'ai'
+              ? '0 6px 20px rgba(17, 168, 235, 0.45)'
+              : '0 4px 14px rgba(0, 0, 0, 0.5)',
+          }}
+        >
+          <GlowingOrb
+            size={48}
+            state={activeTab === 'ai' ? 'thinking' : 'idle'}
+          />
+        </div>
+        <span
+          style={{
+            fontSize: '11px',
+            marginTop: '3px',
+            fontWeight: activeTab === 'ai' ? 800 : 600,
+            color: activeTab === 'ai' ? '#11A8EB' : '#A6A9AF',
+            letterSpacing: '0.01em',
+          }}
+        >
+          AI Chat
+        </span>
+      </div>
+
+      {/* 4. Charts / Kundli */}
+      <button
+        onClick={() => onTabChange('charts')}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '4px',
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          flex: 1,
+          color: activeTab === 'charts' ? '#11A8EB' : '#8E95A3',
+          transition: 'all 160ms ease',
+          padding: '6px 2px',
+        }}
+      >
+        <PieChart size={22} strokeWidth={activeTab === 'charts' ? 2.4 : 1.7} />
+        <span style={{ fontSize: '11px', fontWeight: activeTab === 'charts' ? 700 : 500, letterSpacing: '0.01em' }}>
+          Kundli
+        </span>
+      </button>
+
+      {/* 5. Expert Astrologers */}
+      <button
+        onClick={() => onTabChange('consultants')}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '4px',
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          flex: 1,
+          color: activeTab === 'consultants' ? '#FBBF24' : '#8E95A3',
+          transition: 'all 160ms ease',
+          padding: '6px 2px',
+        }}
+      >
+        <Sparkles size={22} strokeWidth={activeTab === 'consultants' ? 2.4 : 1.7} />
+        <span style={{ fontSize: '11px', fontWeight: activeTab === 'consultants' ? 700 : 500, letterSpacing: '0.01em' }}>
+          Experts
+        </span>
+      </button>
+    </nav>
+  );
+};
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/layout/DesktopSidebar.tsx
+FILE BYTES: 15245
+============================================================================================
+'use client';
+
+import React from 'react';
+import { NavTab } from './BottomNav';
+import { useAuth } from '@/lib/state/auth-context';
+import { useAstrology } from '@/lib/state/astrology-context';
+import { useI18n } from '@/lib/i18n/i18n-context';
+import {
+  Home,
+  LayoutDashboard,
+  Compass,
+  PieChart,
+  Bot,
+  Sparkles,
+  Calculator,
+  Calendar,
+  FileText,
+  BookOpen,
+  Crown,
+  ChevronRight,
+  User,
+  MessageSquare,
+} from 'lucide-react';
+
+interface DesktopSidebarProps {
+  activeTab: NavTab;
+  onTabChange: (tab: NavTab) => void;
+  onOpenPremium: () => void;
+}
+
+export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
+  activeTab,
+  onTabChange,
+  onOpenPremium,
+}) => {
+  const { user, isAuthenticated } = useAuth();
+  const { natalChart, activeProfile } = useAstrology();
+  const { t } = useI18n();
+
+  const sun = natalChart.planets.find((p) => p.name === 'Sun');
+  const moon = natalChart.planets.find((p) => p.name === 'Moon');
+  const asc = natalChart.ascendant;
+
+  const mainNavItems: { tab: NavTab; label: string; icon: React.ReactNode; badge?: string }[] = [
+    { tab: 'home', label: 'Home', icon: <Home size={18} /> },
+    {
+      tab: 'dashboard',
+      label: 'My Dashboard',
+      icon: <LayoutDashboard size={18} />,
+      badge: isAuthenticated ? 'Active' : undefined,
+    },
+    { tab: 'matching', label: 'Kundli Matching', icon: <PieChart size={18} /> },
+    { tab: 'tools', label: 'All Calculators (33+)', icon: <Calculator size={18} />, badge: '33+' },
+    // Certified Reports is conditionally added only when isAuthenticated
+  ];
+
+  const expertNavItems: { tab: NavTab; label: string; icon: React.ReactNode; badge?: string }[] = [
+    { tab: 'consultants', label: 'Expert Astrologers', icon: <Sparkles size={18} />, badge: 'Verified' },
+    { tab: 'ai', label: 'AstroRashi AI Chat', icon: <Bot size={18} /> },
+  ];
+
+  const secondaryNavItems: { tab: NavTab; label: string; icon: React.ReactNode; badge?: string }[] = [
+    { tab: 'subscription', label: isAuthenticated ? 'My Plans' : 'Subscriptions', icon: <Crown size={18} />, badge: user.isPremium ? 'PRO' : 'Upgrade' },
+    { tab: 'profile', label: 'My Profiles & Settings', icon: <User size={18} /> },
+  ];
+
+  return (
+    <aside
+      style={{
+        width: '280px',
+        minHeight: '100vh',
+        backgroundColor: 'rgba(8, 5, 18, 0.94)',
+        backdropFilter: 'blur(30px)',
+        WebkitBackdropFilter: 'blur(30px)',
+        borderRight: '1px solid rgba(168, 85, 247, 0.2)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: '24px 18px',
+        position: 'sticky',
+        top: 0,
+        height: '100vh',
+        overflowY: 'auto',
+        flexShrink: 0,
+        boxShadow: '10px 0 40px rgba(0, 0, 0, 0.85)',
+        zIndex: 40,
+      }}
+    >
+      <div>
+        {/* Brand Header */}
+        <div
+          onClick={() => onTabChange(isAuthenticated ? 'dashboard' : 'home')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            padding: '6px 8px 24px',
+            cursor: 'pointer',
+            borderBottom: '1px solid rgba(168, 85, 247, 0.16)',
+            marginBottom: '20px',
+          }}
+        >
+          <div
+            style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '4px',
+              background: 'linear-gradient(135deg, #7C3AED 0%, #8B5CF6 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 0 20px rgba(124, 58, 237, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
+              border: '1px solid rgba(192, 132, 252, 0.5)',
+              position: 'relative',
+            }}
+          >
+            {/* Sacred Star Pentagram SVG */}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </div>
+          <div>
+            <h1
+              style={{
+                fontFamily: 'var(--font-display), serif',
+                fontSize: '20px',
+                fontWeight: 800,
+                letterSpacing: '0.06em',
+                background: 'linear-gradient(135deg, #FFFFFF 0%, #E9D5FF 60%, #C084FC 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                lineHeight: 1.1,
+              }}
+            >
+              ASTRONEX
+            </h1>
+            <span style={{ fontSize: '10px', color: '#C084FC', fontWeight: 600, letterSpacing: '0.06em' }}>
+              VEDIC WISDOM
+            </span>
+          </div>
+        </div>
+
+        {/* Section 1: Exploration & Tools */}
+        <div style={{ marginBottom: '22px' }}>
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: 800,
+              color: 'var(--text-muted)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              padding: '0 10px 8px',
+            }}
+          >
+            Exploration & Tools
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {mainNavItems.map((item) => {
+              const isActive = activeTab === item.tab || (item.tab === 'home' && activeTab === 'discover');
+              return (
+                <button
+                  key={item.tab}
+                  onClick={() => onTabChange(item.tab)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    border: 'none',
+                    background: isActive
+                      ? 'linear-gradient(90deg, rgba(124, 58, 237, 0.28) 0%, rgba(26, 17, 50, 0.8) 100%)'
+                      : 'transparent',
+                    color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
+                    fontWeight: isActive ? 700 : 500,
+                    fontSize: '13.5px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'all 0.18s ease',
+                    boxShadow: isActive ? '0 4px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)' : 'none',
+                    borderLeft: isActive ? '3px solid #C084FC' : '3px solid transparent',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
+                    <span style={{ color: isActive ? '#C084FC' : 'var(--text-muted)' }}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </div>
+                  {item.badge && (
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        padding: '2px 7px',
+                        borderRadius: 'var(--radius-full)',
+                        backgroundColor: 'rgba(250, 204, 21, 0.15)',
+                        border: '1px solid rgba(250, 204, 21, 0.3)',
+                        color: '#FACC15',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Section 2: Expert Astrologers */}
+        <div style={{ marginBottom: '22px' }}>
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: 800,
+              color: 'var(--text-muted)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              padding: '0 10px 8px',
+            }}
+          >
+            Expert Astrologers
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {expertNavItems.map((item) => {
+              const isActive = activeTab === item.tab;
+              return (
+                <button
+                  key={item.tab}
+                  onClick={() => onTabChange(item.tab)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    border: 'none',
+                    background: isActive
+                      ? 'linear-gradient(90deg, rgba(250, 204, 21, 0.18) 0%, rgba(20, 21, 33, 0.8) 100%)'
+                      : 'transparent',
+                    color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
+                    fontWeight: isActive ? 700 : 500,
+                    fontSize: '13.5px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'all 0.18s ease',
+                    boxShadow: isActive ? '0 4px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)' : 'none',
+                    borderLeft: isActive ? '3px solid #FACC15' : '3px solid transparent',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
+                    <span style={{ color: isActive ? '#FACC15' : 'var(--text-muted)' }}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </div>
+                  {item.badge && (
+                    <span
+                      style={{
+                        fontSize: '10.5px',
+                        padding: '2px 7px',
+                        borderRadius: 'var(--radius-full)',
+                        backgroundColor: 'rgba(250, 204, 21, 0.15)',
+                        border: '1px solid rgba(250, 204, 21, 0.3)',
+                        color: '#FACC15',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Section 3: Account & Hub */}
+        <div>
+          <div
+            style={{
+              fontSize: '11px',
+              fontWeight: 800,
+              color: 'var(--text-muted)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              padding: '0 10px 8px',
+            }}
+          >
+            Account & Hub
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {secondaryNavItems.map((item) => {
+              const isActive = activeTab === item.tab;
+              return (
+                <button
+                  key={item.tab}
+                  onClick={() => onTabChange(item.tab)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '11px',
+                    padding: '10px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    border: 'none',
+                    background: isActive ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+                    color: isActive ? '#FFFFFF' : 'var(--text-secondary)',
+                    fontWeight: isActive ? 700 : 500,
+                    fontSize: '13.5px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'all 0.18s ease',
+                  }}
+                >
+                  <span style={{ color: isActive ? '#38BDF8' : 'var(--text-muted)' }}>
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer Area: User Profile Snapshot & Pro CTA */}
+      <div
+        style={{
+          paddingTop: '18px',
+          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+        }}
+      >
+        {/* Active Profile Pill */}
+        <div
+          onClick={() => onTabChange('charts')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '12px 14px',
+            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(14, 15, 24, 0.9) 100%)',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
+            cursor: 'pointer',
+            transition: 'border-color 0.2s ease',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--text-primary)' }}>
+              {activeProfile.name}
+            </div>
+            <div style={{ fontSize: '11px', color: '#FACC15', fontWeight: 600 }}>
+              ☉ {sun?.sign} • ☽ {moon?.sign}
+            </div>
+          </div>
+          <span
+            style={{
+              fontSize: '11.5px',
+              color: '#38BDF8',
+              fontWeight: 700,
+              background: 'rgba(37, 99, 235, 0.15)',
+              padding: '3px 8px',
+              borderRadius: 'var(--radius-full)',
+              border: '1px solid rgba(56, 189, 248, 0.3)',
+            }}
+          >
+            AC {asc.sign}
+          </span>
+        </div>
+
+        {/* Upgrade / Pro Button if Free */}
+        {!user.isPremium ? (
+          <button
+            onClick={onOpenPremium}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              padding: '12px',
+              borderRadius: 'var(--radius-md)',
+              border: 'none',
+              background: 'linear-gradient(135deg, #FF6A00 0%, #FACC15 100%)',
+              color: '#08080B',
+              fontSize: '13px',
+              fontWeight: 800,
+              cursor: 'pointer',
+              boxShadow: '0 6px 20px rgba(255, 106, 0, 0.45)',
+              transition: 'transform 0.2s ease',
+            }}
+          >
+            <Crown size={16} />
+            <span>Unlock AstroNex PRO</span>
+          </button>
+        ) : (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              borderRadius: 'var(--radius-md)',
+              background: 'rgba(250, 204, 21, 0.12)',
+              border: '1px solid rgba(250, 204, 21, 0.35)',
+              color: '#FACC15',
+              fontSize: '12px',
+              fontWeight: 700,
+            }}
+          >
+            <span>VIP Pro Access Active</span>
+            <Crown size={15} />
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+};
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/brand/AstroRashiLogo.tsx
+FILE BYTES: 4277
+============================================================================================
+'use client';
+
+import React from 'react';
+
+interface AstroRashiLogoProps {
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  showText?: boolean;
+  showSubtitle?: boolean;
+  className?: string;
+  onClick?: () => void;
+}
+
+export const AstroRashiLogo: React.FC<AstroRashiLogoProps> = ({
+  size = 'md',
+  showText = true,
+  showSubtitle = true,
+  className,
+  onClick,
+}) => {
+  const dimensions = {
+    sm: { iconSize: 32, svgSize: 20, fontSize: 16, subSize: 8 },
+    md: { iconSize: 40, svgSize: 24, fontSize: 19, subSize: 9 },
+    lg: { iconSize: 52, svgSize: 32, fontSize: 24, subSize: 11 },
+    xl: { iconSize: 72, svgSize: 46, fontSize: 32, subSize: 13 },
+  }[size];
+
+  return (
+    <div
+      className={className ? `astro-logo-wrap ${className}` : 'astro-logo-wrap'}
+      onClick={onClick}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: size === 'sm' ? '8px' : size === 'md' ? '10px' : '14px',
+        cursor: onClick ? 'pointer' : 'default',
+        userSelect: 'none',
+        minWidth: 0,
+        maxWidth: '100%',
+      }}
+    >
+      {/* Matte Blue & Black Geometric Emblem (No Gradients, No Neon Glow) */}
+      <div
+        className="astro-logo-emblem"
+        style={{
+          width: `${dimensions.iconSize}px`,
+          height: `${dimensions.iconSize}px`,
+          borderRadius: '8px',
+          backgroundColor: '#101722',
+          border: '1.5px solid #11A8EB',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          position: 'relative',
+          flexShrink: 0,
+        }}
+      >
+        <svg
+          width={dimensions.svgSize}
+          height={dimensions.svgSize}
+          viewBox="0 0 100 100"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* Orbital Circle */}
+          <circle cx="50" cy="50" r="44" stroke="#41454D" strokeWidth="2.5" strokeDasharray="4 3" />
+
+          {/* 4 Cardinal Nodes */}
+          <circle cx="50" cy="6" r="3.5" fill="#11A8EB" />
+          <circle cx="94" cy="50" r="3.5" fill="#11A8EB" />
+          <circle cx="50" cy="94" r="3.5" fill="#11A8EB" />
+          <circle cx="6" cy="50" r="3.5" fill="#11A8EB" />
+
+          {/* Ashtakoot Diamond Star */}
+          <polygon points="50,14 86,50 50,86 14,50" stroke="#11A8EB" strokeWidth="2.8" fill="none" />
+
+          {/* Secondary Square */}
+          <polygon points="25,25 75,25 75,75 25,75" stroke="#FFFFFF" strokeWidth="1.8" fill="none" opacity="0.8" />
+
+          {/* Cross Axis */}
+          <line x1="50" y1="18" x2="50" y2="82" stroke="#41454D" strokeWidth="1.5" />
+          <line x1="18" y1="50" x2="82" y2="50" stroke="#41454D" strokeWidth="1.5" />
+
+          {/* Center Bindu */}
+          <circle cx="50" cy="50" r="6" fill="#11A8EB" />
+          <circle cx="50" cy="50" r="2.5" fill="#FFFFFF" />
+        </svg>
+      </div>
+
+      {/* AstroRashi Typography (Clean White & Blue, No Glowing Text) */}
+      {showText && (
+        <div className="astro-logo-text" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0 }}>
+          <div
+            className="astro-logo-title"
+            style={{
+              fontSize: `${dimensions.fontSize}px`,
+              fontWeight: 800,
+              letterSpacing: '-0.01em',
+              color: '#FFFFFF',
+              lineHeight: 1.1,
+              display: 'flex',
+              alignItems: 'center',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span style={{ color: '#FFFFFF', fontWeight: 800 }}>Astro</span>
+            <span style={{ color: '#11A8EB', fontWeight: 800, marginLeft: '2px' }}>
+              Rashi
+            </span>
+          </div>
+
+          {showSubtitle && (
+            <span
+              className="astro-logo-sub"
+              style={{
+                fontSize: `${dimensions.subSize}px`,
+                fontWeight: 650,
+                color: '#D5D7DA',
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                marginTop: '2px',
+                lineHeight: 1.1,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Vedic Cosmic Intelligence
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/brand/AstroNexLogo.tsx
+FILE BYTES: 398
+============================================================================================
+'use client';
+
+import React from 'react';
+import { AstroRashiLogo } from './AstroRashiLogo';
+
+export { AstroRashiLogo };
+
+interface AstroNexLogoProps {
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  showText?: boolean;
+  showSubtitle?: boolean;
+  className?: string;
+  onClick?: () => void;
+}
+
+export const AstroNexLogo: React.FC<AstroNexLogoProps> = (props) => {
+  return <AstroRashiLogo {...props} />;
+};
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/splash/SplashScreen.tsx
+FILE BYTES: 5404
+============================================================================================
+'use client';
+
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { AstroRashiLogo } from '@/components/brand/AstroRashiLogo';
+import { Sparkles, ArrowRight } from 'lucide-react';
+
+interface SplashScreenProps {
+  onComplete: () => void;
+}
+
+export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
+  const [isExiting, setIsExiting] = useState(false);
+  const completedRef = useRef(false);
+
+  const handleFinish = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    setIsExiting(true);
+    setTimeout(() => {
+      onComplete();
+    }, 180);
+  }, [onComplete]);
+
+  useEffect(() => {
+    // Automatically advance into the application after 1.4 seconds
+    const exitTimer = setTimeout(() => {
+      setIsExiting(true);
+    }, 1200);
+
+    const completeTimer = setTimeout(() => {
+      handleFinish();
+    }, 1400);
+
+    return () => {
+      clearTimeout(exitTimer);
+      clearTimeout(completeTimer);
+    };
+  }, [handleFinish]);
+
+  return (
+    <div
+      onClick={handleFinish}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 99999,
+        backgroundColor: '#06070E',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: isExiting ? 0 : 1,
+        transition: 'opacity 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+        cursor: 'pointer',
+        userSelect: 'none',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Background Solar Orange & Deep Violet Cosmic Radial Glows */}
+      <div
+        style={{
+          position: 'absolute',
+          width: '420px',
+          height: '420px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(249, 115, 22, 0.35) 0%, rgba(124, 58, 237, 0.22) 50%, transparent 75%)',
+          filter: 'blur(45px)',
+          animation: 'orbBreathe 2.4s infinite ease-in-out',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Central AstroRashi Logo & Sacred Geometry Animation */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          textAlign: 'center',
+          animation: 'modalFadeIn 350ms cubic-bezier(0.16, 1, 0.3, 1)',
+        }}
+      >
+        <AstroRashiLogo size="xl" />
+
+        {/* Ambient Loading Dots Indicator */}
+        <div
+          style={{
+            marginTop: '28px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <div
+            style={{
+              width: '8px',
+              height: '8px',
+              borderRadius: '50%',
+              backgroundColor: '#F97316',
+              animation: 'sacredPulseCore 1.2s infinite ease-in-out',
+            }}
+          />
+          <div
+            style={{
+              width: '8px',
+              height: '8px',
+              borderRadius: '50%',
+              backgroundColor: '#FDE047',
+              animation: 'sacredPulseCore 1.2s infinite ease-in-out 0.2s',
+            }}
+          />
+          <div
+            style={{
+              width: '8px',
+              height: '8px',
+              borderRadius: '50%',
+              backgroundColor: '#C084FC',
+              animation: 'sacredPulseCore 1.2s infinite ease-in-out 0.4s',
+            }}
+          />
+        </div>
+
+        <p
+          style={{
+            fontSize: '12px',
+            color: '#94A3B8',
+            marginTop: '16px',
+            letterSpacing: '0.06em',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}
+        >
+          <span>Aligning Vedic Ephemeris...</span>
+        </p>
+      </div>
+
+      {/* Direct Skip Button (Top Right, High Z-Index, Explicit Pointer Events) */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleFinish();
+        }}
+        style={{
+          position: 'absolute',
+          top: '24px',
+          right: '24px',
+          zIndex: 100000,
+          background: 'rgba(255, 255, 255, 0.1)',
+          border: '1.5px solid rgba(249, 115, 22, 0.4)',
+          borderRadius: '24px',
+          padding: '8px 18px',
+          color: '#FFFFFF',
+          fontSize: '13px',
+          fontWeight: 700,
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.6)',
+          transition: 'all 150ms ease',
+          pointerEvents: 'auto',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = 'rgba(249, 115, 22, 0.25)';
+          e.currentTarget.style.borderColor = '#F97316';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+          e.currentTarget.style.borderColor = 'rgba(249, 115, 22, 0.4)';
+        }}
+      >
+        <span>Skip</span>
+        <ArrowRight size={14} color="#F97316" />
+      </button>
+
+      {/* Bottom Hint */}
+      <span
+        style={{
+          position: 'absolute',
+          bottom: '24px',
+          fontSize: '11px',
+          color: '#64748B',
+          letterSpacing: '0.04em',
+        }}
+      >
+        Tap anywhere to enter application
+      </span>
+    </div>
+  );
+};
+
+
+
+============================================================================================
+ORIGINAL FILE PATH: components/common/ExtensionErrorShield.tsx
+FILE BYTES: 2161
+============================================================================================
+'use client';
+
+import { useEffect } from 'react';
+
+/**
+ * ExtensionErrorShield
+ * Intercepts and silences unhandled errors and promise rejections originating from
+ * third-party browser extensions (such as CRX Emulator, adblockers, translation extensions)
+ * so that they do not trigger the Next.js development error overlay or disrupt the user experience.
+ */
+export function ExtensionErrorShield() {
+  useEffect(() => {
+    function isExtensionOrIgnoredError(msg?: string, source?: string, stack?: string): boolean {
+      const combined = `${msg || ''} ${source || ''} ${stack || ''}`.toLowerCase();
+      return (
+        combined.includes('chrome-extension://') ||
+        combined.includes('moz-extension://') ||
+        combined.includes('safari-extension://') ||
+        combined.includes('chrome: call method') ||
+        combined.includes('window message') ||
+        combined.includes('bekkpoinfafbjglppgdobfdeckghdhlo') ||
+        combined.includes('resizeobserver loop')
+      );
+    }
+
+    const errorHandler = (event: ErrorEvent) => {
+      const msg = event.message || event.error?.message;
+      const source = event.filename;
+      const stack = event.error?.stack;
+      if (isExtensionOrIgnoredError(msg, source, stack)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return true;
+      }
+    };
+
+    const rejectionHandler = (event: PromiseRejectionEvent) => {
+      const reason = event.reason;
+      const msg = typeof reason === 'object' && reason !== null ? reason.message || String(reason) : String(reason || '');
+      const stack = typeof reason === 'object' && reason !== null ? reason.stack : '';
+      if (isExtensionOrIgnoredError(msg, '', stack)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return true;
+      }
+    };
+
+    window.addEventListener('error', errorHandler, true);
+    window.addEventListener('unhandledrejection', rejectionHandler, true);
+
+    return () => {
+      window.removeEventListener('error', errorHandler, true);
+      window.removeEventListener('unhandledrejection', rejectionHandler, true);
+    };
+  }, []);
+
+  return null;
+}
+

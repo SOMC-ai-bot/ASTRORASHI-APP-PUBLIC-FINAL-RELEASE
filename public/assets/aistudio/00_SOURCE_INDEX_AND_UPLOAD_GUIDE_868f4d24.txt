@@ -1,0 +1,44 @@
+ASTRORASHI — ORIGINAL SOURCE FILE INDEX AND AI STUDIO UPLOAD GUIDE
+Source of truth: original uploaded archive `astrorashi (1).zip`.
+Extracted source root: astrorashi_original/
+
+IMPORTANT MIGRATION RULES
+- These are ORIGINAL source excerpts, not generated replacements.
+- Preserve behaviour, wording, data contracts, algorithms, subscription identifiers, and screen structure.
+- The target must be 100% native Kotlin Android with Jetpack Compose; do not retain React, Next.js, Capacitor, BridgeActivity, or WebView in the final app.
+- React/TSX/CSS must be reimplemented screen-by-screen in Compose using these files as the behavioural and visual specification; it is not a literal syntax conversion.
+- Java Android business logic should be migrated to Kotlin while preserving lifecycle, callbacks, consent and billing semantics. Capacitor-only bridge code must be replaced by native Kotlin interfaces, not carried over as a plugin.
+- Do not claim a screen or service is complete without code and a successful build/runtime check.
+- Do not invent missing API endpoints, credentials, production ad-unit IDs, purchase results, or Firebase rules.
+- The original Android package declared in source is `com.astronex.app` (the user has instructed this as the target package).
+
+ARCHIVE INVENTORY
+Total files in extracted archive: 322
+Text/source files included in this index count: 269
+File extensions: .bat: 1, .css: 1, .example: 2, .gql: 3, .gradle: 8, .html: 5, .ico: 3, .jar: 1, .java: 12, .js: 28, .json: 13, .lock: 1, .log: 1, .md: 4, .mjs: 1, .png: 34, .pro: 1, .properties: 2, .ps1: 2, .svg: 2, .ts: 80, .tsx: 96, .xml: 12, .yaml: 2, [no extension]: 7
+
+UPLOAD ORDER
+1. Upload this index file first.
+2. Upload 01 and 02 together if the picker supports multi-select; otherwise upload one at a time.
+3. Ask the agent to inspect only and map exact original component behaviour to native Compose.
+4. Upload later source batches only when working on those features.
+5. Do not ask the agent to recreate all screens from only the index. The source batches contain the actual implementation.
+
+BATCH MANIFEST
+01_APP_SHELL_THEME_AND_BRAND.txt: 12 source entries
+02_HOME_DASHBOARD_AND_DISCOVER.txt: 12 source entries
+03_CHARTS_MATCHING_PANCHANG_AND_LEARN.txt: 14 source entries
+04_AI_CHAT_EXPERTS_AND_CONSULTANTS.txt: 20 source entries
+05_TOOLS_REPORTS_AND_EXPORTS.txt: 11 source entries
+06_AUTH_PROFILE_SUBSCRIPTION_AND_POLICY_UI.txt: 31 source entries
+07_STATE_FIREBASE_API_AND_BACKEND_CONTRACTS.txt: 40 source entries
+08_ASTROLOGY_ENGINE_AND_DATA.txt: 31 source entries
+09_ANDROID_JAVA_ADS_AND_BILLING_SOURCE.txt: 10 source entries
+10_ANDROID_MANIFEST_CONFIG_AND_ASSET_CATALOG.txt: 21 source entries
+11_LEGAL_PAGES_AND_REMAINING_APP_SOURCE.txt: 12 source entries
+
+OMITTED/NOT INCLUDED IN TEXT BATCHES
+- Binary image assets (PNG/ICO/JAR). Transfer image/logo assets separately as individual files if the AI Studio workspace accepts them.
+- package-lock.json and lockfiles are not useful source context.
+- .env files and google-services.json are intentionally excluded from this batch to avoid accidental credential/config disclosure. Configure Firebase separately in the Android project.
+- Capacitor generated dependencies/build artifacts are not migration targets.

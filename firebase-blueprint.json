@@ -1,0 +1,274 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "User Profile",
+      "description": "Private authenticated AstroRashi seeker account metadata and astrological preferences. Billing/entitlement tiers are server-authoritative via Play Billing and blocked from client writes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the parent document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the authenticated user (1-80 chars)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional verified account email (max 160 chars)."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional phone number (max 32 chars)."
+        },
+        "gender": {
+          "type": "string",
+          "description": "Optional user gender label (max 32 chars)."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Optional avatar photo URL or preset URI (max 1024 chars)."
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Whether astrological alert notifications are enabled."
+        },
+        "analyticsConsent": {
+          "type": "boolean",
+          "description": "Whether user opted into optional privacy analytics."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "Selected ISO/language code (e.g. en, hi, hinglish)."
+        },
+        "astrologySystem": {
+          "type": "string",
+          "description": "Preferred chart zodiac mode (sidereal or tropical)."
+        },
+        "ayanamsa": {
+          "type": "string",
+          "description": "Selected Ayanamsa label (e.g. Chitra Paksha (Lahiri))."
+        },
+        "houseSystem": {
+          "type": "string",
+          "description": "Selected house calculation system (e.g. Whole Sign (Bhavartha))."
+        },
+        "preferredChartStyle": {
+          "type": "string",
+          "description": "Selected chart rendering style (north, south, east, western)."
+        },
+        "platform": {
+          "type": "string",
+          "description": "Client platform identifier (android)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "preferredLanguage",
+        "platform",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FamilyProfileDoc": {
+      "title": "Family Birth Profile",
+      "description": "Saved natal birth chart profile belonging to an authenticated AstroRashi user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Native's full name (1-80 chars)."
+        },
+        "relation": {
+          "type": "string",
+          "description": "Relationship label (Self, Spouse, Child, Parent, Partner, Other)."
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "ISO date YYYY-MM-DD."
+        },
+        "birthTime": {
+          "type": "string",
+          "description": "24-hour birth time HH:mm."
+        },
+        "birthPlace": {
+          "type": "string",
+          "description": "Birth city/region name."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Geographic latitude in degrees (-90..90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Geographic longitude in degrees (-180..180)."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA timezone ID (e.g. Asia/Kolkata)."
+        },
+        "gender": {
+          "type": "string",
+          "description": "Optional gender label for the birth chart native (max 32 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "relation",
+        "birthDate",
+        "birthTime",
+        "birthPlace",
+        "latitude",
+        "longitude",
+        "timezone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedCalculationDoc": {
+      "title": "Saved Astrological Calculation",
+      "description": "Saved Kundli, Matching, Panchang, Tool, or Report calculation record under a user's private history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "calculationType": {
+          "type": "string",
+          "description": "Calculation category (kundli, matching, panchang, tool, report)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short calculation summary title (1-140 chars)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Concise result text or findings summary (1-1000 chars)."
+        },
+        "profileName": {
+          "type": "string",
+          "description": "Associated birth profile name (1-80 chars)."
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "Optional associated birth/target date."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "calculationType",
+        "title",
+        "summary",
+        "profileName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatSessionDoc": {
+      "title": "AI & Expert Astrology Chat Session",
+      "description": "Persisted conversation thread for General AI Astrology Chat or 1-on-1 Expert Persona consultations owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "sessionType": {
+          "type": "string",
+          "description": "Session channel identifier (ai_chat or consultant_chat)."
+        },
+        "specialistId": {
+          "type": "string",
+          "description": "General specialist ID or expert ID (e.g. vedic-master, exp-radhakant)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Conversation title derived from first user message or persona (1-140 chars)."
+        },
+        "messagesJson": {
+          "type": "string",
+          "description": "Serialized JSON array of conversation turns (max 50000 chars)."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Count of stored turns in this session (0-500)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modification timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sessionType",
+        "specialistId",
+        "title",
+        "messagesJson",
+        "messageCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfileDoc",
+      "description": "Private user account profile document scoped strictly to request.auth.uid == userId."
+    },
+    "/users/{userId}/family_profiles/{profileId}": {
+      "schema": "FamilyProfileDoc",
+      "description": "Saved birth charts and family member profiles owned by userId."
+    },
+    "/users/{userId}/calculations/{calculationId}": {
+      "schema": "SavedCalculationDoc",
+      "description": "Saved astrological calculation history records owned by userId."
+    },
+    "/users/{userId}/chat_sessions/{sessionId}": {
+      "schema": "ChatSessionDoc",
+      "description": "Private AI and Expert astrology conversation threads owned by userId."
+    }
+  }
+}

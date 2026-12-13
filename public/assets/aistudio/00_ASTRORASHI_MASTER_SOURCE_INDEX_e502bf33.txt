@@ -1,0 +1,456 @@
+ASTRORASHI ORIGINAL SOURCE INDEX
+
+This text file was generated from the original uploaded AstroRashi ZIP. It is a source-reference document, not a replacement repository. Do not assume files omitted from a bundle do not exist.
+
+PROJECT FILE COUNTS
+- app/: 20 files
+- components/: 79 files
+- lib/: 83 files
+- types/: 1 files
+- android/app/src/main/java/: 10 files
+
+COMPLETE RELEVANT SOURCE FILE PATH INDEX
+android/app/src/main/java/com/astronex/app/ads/ConsentManager.java
+android/app/src/main/java/com/astronex/app/ads/AdMobConfig.java
+android/app/src/main/java/com/astronex/app/ads/AdsManager.java
+android/app/src/main/java/com/astronex/app/ads/AdFrequencyManager.java
+android/app/src/main/java/com/astronex/app/MainActivity.java
+android/app/src/main/java/com/astronex/app/ads/AstroAdsPlugin.java
+android/app/src/main/java/com/astronex/app/ads/InlineAdaptiveBannerManager.java
+android/app/src/main/java/com/astronex/app/ads/InterstitialAdManager.java
+android/app/src/main/java/com/astronex/app/ads/PlayBillingConfig.java
+android/app/src/main/java/com/astronex/app/ads/PremiumEntitlementChecker.java
+app/api/ai/chat/route.ts
+app/api/astrology/chart/route.ts
+app/about/page.tsx
+app/api/contact/route.ts
+app/api/astrology/transits/route.ts
+app/api/geocode/route.ts
+app/api/privacy-request/route.ts
+app/api/reviews/route.ts
+app/api/subscription/entitlement/route.ts
+app/contact/page.tsx
+app/api/translate/route.ts
+app/delivery-policy/page.tsx
+app/layout.tsx
+app/not-found.tsx
+app/globals.css
+app/page.tsx
+app/privacy-policy/page.tsx
+app/refund-policy/page.tsx
+app/terms-of-service/page.tsx
+components/ai/AstrologyContextBadge.tsx
+components/ads/InlineAdaptiveBanner.tsx
+components/ai/AIAssistantScreen.tsx
+components/ai/ChatMessage.tsx
+app/your-data-privacy/page.tsx
+components/ads/WebTestInterstitialModal.tsx
+components/ai/ChatHistoryDrawer.tsx
+components/ai/GlowingOrb.tsx
+components/auth/AuthModal.tsx
+components/babynames/BabyNamesScreen.tsx
+components/ai/QuickPromptChips.tsx
+components/brand/AstroNexLogo.tsx
+components/brand/AstroRashiLogo.tsx
+components/charts/AnimatedKundliChart.tsx
+components/charts/BirthChartDownloadModal.tsx
+components/charts/AspectsTable.tsx
+components/charts/ChartsScreen.tsx
+components/charts/EastIndianChart.tsx
+components/charts/SouthIndianChart.tsx
+components/charts/NorthIndianChart.tsx
+components/charts/PlacementCards.tsx
+components/charts/TransitsView.tsx
+components/charts/ZodiacWheel.tsx
+components/company/Breadcrumb.tsx
+components/common/ExtensionErrorShield.tsx
+components/company/CompanyPolicyModal.tsx
+components/company/CompanyPageLayout.tsx
+components/consultants/FormattedExpertResponse.tsx
+components/consultants/ExpertAstrologerChatDrawer.tsx
+components/company/CookiePreferencesModal.tsx
+components/consultants/FullExpertChatScreen.tsx
+components/consultants/ConsultantScreen.tsx
+components/company/CookieConsentBanner.tsx
+components/consultants/AIConsultantChatModal.tsx
+components/dashboard/FullHoroscopeModal.tsx
+components/dashboard/UserDashboard.tsx
+components/dashboard/FeatureShowcaseBanner.tsx
+components/discover/PremiumBanner.tsx
+components/discover/DailyInsightCard.tsx
+components/layout/AppShell.tsx
+components/i18n/WebsiteAutoTranslator.tsx
+components/layout/CompanyFooter.tsx
+components/layout/BottomNav.tsx
+components/discover/DiscoverScreen.tsx
+components/layout/DesktopSidebar.tsx
+components/layout/TopBar.tsx
+components/learn/LearnHub.tsx
+components/matching/KundliMatchingScreen.tsx
+components/mystic/MoonPhasesRibbon.tsx
+components/mystic/SacredMandala.tsx
+components/mystic/MysticCircles.tsx
+components/mystic/NewsletterRibbon.tsx
+components/mystic/TestimonialsSection.tsx
+components/mystic/ZodiacWheelCards.tsx
+components/onboarding/OnboardingWizard.tsx
+components/panchang/PanchangCalendarScreen.tsx
+components/premium/PremiumModal.tsx
+components/profile/DeleteAccountModal.tsx
+components/profile/NotificationsDrawer.tsx
+components/profile/ProfileScreen.tsx
+components/profile/ProfilesManagerModal.tsx
+components/reports/ReportsHub.tsx
+components/profile/SavedCalculationsModal.tsx
+components/reports/ReportViewer.tsx
+components/subscription/ManageSubscriptionModal.tsx
+components/subscription/CheckoutSheet.tsx
+components/splash/SplashScreen.tsx
+components/subscription/PricingModal.tsx
+components/subscription/UpgradeSheet.tsx
+components/tools/LocationPicker.tsx
+components/subscription/SubscriptionScreen.tsx
+components/tools/ToolGuideView.tsx
+components/tools/UniversalToolModal.tsx
+components/ui/Badge.tsx
+components/tools/ToolsHub.tsx
+components/ui/Card.tsx
+components/ui/Tabs.tsx
+components/ui/Modal.tsx
+components/ui/Button.tsx
+components/ui/Input.tsx
+lib/ads/ad-frequency-manager.ts
+lib/ads/consent-manager.ts
+lib/ads/admob-config.ts
+lib/ads/ads-manager.ts
+lib/ads/interstitial-ad-manager.ts
+lib/ads/native-bridge.ts
+lib/ads/premium-entitlement-checker.ts
+lib/ai/provider.ts
+lib/ai/prompts.ts
+lib/ai/routing.ts
+lib/ai/gemini-intelligence.ts
+lib/ai/fallback.ts
+lib/ai/memory.ts
+lib/astrology/calculator.ts
+lib/astrology-engine/ai-tools.ts
+lib/ai/suggested-questions.ts
+lib/astrology/interpretation.ts
+lib/astrology-engine/ayanamsa.ts
+lib/astrology-engine/babynames.ts
+lib/astrology-engine/chart.ts
+lib/astrology-engine/doshas.ts
+lib/astrology-engine/history-engine.ts
+lib/astrology-engine/horoscope.ts
+lib/astrology-engine/dasha.ts
+lib/astrology-engine/horoscope-data.ts
+lib/astrology-engine/houses.ts
+lib/astrology-engine/jaimini.ts
+lib/astrology-engine/kp.ts
+lib/astrology-engine/learn-data.ts
+lib/astrology-engine/muhurat.ts
+lib/astrology-engine/nakshatra.ts
+lib/astrology-engine/matching.ts
+lib/astrology-engine/numerology.ts
+lib/astrology-engine/planetary.ts
+lib/astrology-engine/panchang.ts
+lib/astrology-engine/location-service.ts
+lib/astrology-engine/navamsa.ts
+lib/astrology-engine/profiles-engine.ts
+lib/astrology-engine/remedies.ts
+lib/astrology-engine/timing.ts
+lib/astrology-engine/tool-guides-data.ts
+lib/consultants/personas.ts
+lib/cookies/cookie-manager.ts
+lib/astrology-engine/yogas.ts
+lib/astrology-engine/reports-engine.ts
+lib/dataconnect-sdk/.guides/config.json
+lib/dataconnect-sdk/README.md
+lib/dataconnect-sdk/.guides/setup.md
+lib/dataconnect-sdk/esm/index.esm.js
+lib/dataconnect-sdk/.guides/usage.md
+lib/dataconnect-sdk/esm/package.json
+lib/db/database.ts
+lib/dataconnect-sdk/package.json
+lib/dataconnect-sdk/index.d.ts
+lib/firebase/auth-service.ts
+lib/firebase/dataconnect.ts
+lib/i18n/i18n-context.tsx
+lib/i18n/auto-translator.ts
+lib/i18n/terminology.ts
+lib/i18n/translations-registry.ts
+lib/dataconnect-sdk/index.cjs.js
+lib/mock/seed-data.ts
+lib/firebase/firestore-service.ts
+lib/i18n/dom-translator.ts
+lib/firebase/config.ts
+lib/i18n/dictionary.ts
+lib/specialists/config.ts
+lib/state/auth-context.tsx
+lib/state/astrology-context.tsx
+lib/state/community-context.tsx
+lib/state/chat-context.tsx
+lib/state/consultant-context.tsx
+lib/state/subscription-context.tsx
+lib/subscription/play-billing-config.ts
+lib/subscription/payment-provider.ts
+lib/utils/kundli-match-pdf.ts
+lib/subscription/entitlements.ts
+lib/subscription/plans.ts
+lib/utils/full-birth-chart-pdf.ts
+lib/utils/time-greeting.ts
+lib/utils/pdf-translations.ts
+lib/utils/report-export.ts
+lib/utils/report-export-translations.ts
+types/index.ts
+
+
+================================================================================
+SOURCE FILE: metadata.json
+================================================================================
+{
+  "name": "AstroRashi — Modern Vedic Astrology & Cosmic Intelligence",
+  "description": "AstroRashi is an ultra-modern AI-powered Vedic astrology platform, authentic Lagna chart suite, Kundli matching engine, and Panchang calendar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
+
+
+================================================================================
+SOURCE FILE: .env.example
+================================================================================
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+GEMINI_API_KEY=
+GOOGLE_PLACES_API_KEY=
+GOOGLE_MAPS_API_KEY=
+GOOGLE_API_KEY=
+GOOGLE_PLACE_ID=
+CAPACITOR_SERVER_URL=
+
+================================================================================
+SOURCE FILE: .firebaserc
+================================================================================
+{
+  "projects": {
+    "default": "astronex-e7413"
+  }
+}
+
+
+
+================================================================================
+SOURCE FILE: capacitor.config.ts
+================================================================================
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const serverUrl =
+  process.env.CAPACITOR_SERVER_URL ||
+  'https://ais-pre-vjwo4kpzba4hbxlkcj47x2-317175059880.asia-southeast1.run.app';
+
+const config: CapacitorConfig = {
+  appId: 'com.astronex.app',
+  appName: 'AstroNex',
+  webDir: 'public',
+  server: {
+    url: serverUrl,
+    cleartext: true,
+    androidScheme: 'https',
+    allowNavigation: [
+      '*.run.app',
+      '*.firebaseapp.com',
+      '*.googleapis.com',
+      'accounts.google.com',
+    ],
+  },
+  android: {
+    allowMixedContent: true,
+    captureInput: true,
+    webContentsDebuggingEnabled: false,
+  },
+};
+
+export default config;
+
+
+================================================================================
+SOURCE FILE: firebase.json
+================================================================================
+{
+  "dataconnect": {
+    "source": "dataconnect"
+  }
+}
+
+
+
+================================================================================
+SOURCE FILE: next.config.mjs
+================================================================================
+import nextConstants from 'next/constants.js';
+
+const { PHASE_DEVELOPMENT_SERVER } = nextConstants;
+
+/** @type {(phase: string) => import('next').NextConfig} */
+const nextConfig = (phase) => ({
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
+  output: 'standalone',
+  reactStrictMode: true,
+  swcMinify: true,
+  poweredByHeader: false, // Cybersecurity: Prevent framework leakage
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(self)',
+          },
+          {
+            key: 'X-XSS-Protection',
+            value: '1; mode=block',
+          },
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/favicon.ico',
+        destination: '/celestial-pattern.svg',
+      },
+    ];
+  },
+});
+
+export default nextConfig;
+
+
+================================================================================
+SOURCE FILE: package.json
+================================================================================
+{
+  "name": "astronex",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "rm -rf .next-dev && next dev -p 3000 -H 0.0.0.0",
+    "build": "rm -rf .next && NODE_ENV=production next build",
+    "start": "NODE_ENV=production next start",
+    "lint": "next lint",
+    "cap:sync": "npx cap sync android",
+    "android:build": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "android:release": "npx cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "@google/genai": "^3.4.0",
+    "canvas-confetti": "^1.9.4",
+    "firebase": "^10.14.1",
+    "lucide-react": "^0.453.0",
+    "next": "14.2.33",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^20.17.0",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "14.2.33",
+    "typescript": "^5.6.3"
+  }
+}
+
+
+================================================================================
+SOURCE FILE: tsconfig.json
+================================================================================
+{
+  "compilerOptions": {
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next-dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    ".next-dev"
+  ]
+}
+
+
+================================================================================
+SOURCE FILE: README.md
+================================================================================
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/c795464f-fbdc-4525-a49b-f0d18e5c55c7
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
+

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.58"
+        android:scaleY="0.58"
+        android:translateX="25"
+        android:translateY="25">
+        <!-- Outer border frame -->
+        <path
+            android:strokeColor="#11A8EB"
+            android:strokeWidth="2.5"
+            android:pathData="M2,2 L98,2 L98,98 L2,98 Z" />
+        <!-- Orbital circle -->
+        <path
+            android:strokeColor="#41454D"
+            android:strokeWidth="2.5"
+            android:pathData="M50,6 A44,44 0 1,1 50,94 A44,44 0 1,1 50,6 Z" />
+        <!-- 4 Cardinal Nodes -->
+        <path
+            android:fillColor="#11A8EB"
+            android:pathData="M50,2.5 A3.5,3.5 0 1,1 50,9.5 A3.5,3.5 0 1,1 50,2.5 Z" />
+        <path
+            android:fillColor="#11A8EB"
+            android:pathData="M94,46.5 A3.5,3.5 0 1,1 94,53.5 A3.5,3.5 0 1,1 94,46.5 Z" />
+        <path
+            android:fillColor="#11A8EB"
+            android:pathData="M50,90.5 A3.5,3.5 0 1,1 50,97.5 A3.5,3.5 0 1,1 50,90.5 Z" />
+        <path
+            android:fillColor="#11A8EB"
+            android:pathData="M6,46.5 A3.5,3.5 0 1,1 6,53.5 A3.5,3.5 0 1,1 6,46.5 Z" />
+        <!-- Ashtakoot Diamond Star -->
+        <path
+            android:strokeColor="#11A8EB"
+            android:strokeWidth="2.8"
+            android:pathData="M50,14 L86,50 L50,86 L14,50 Z" />
+        <!-- Secondary Square -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeAlpha="0.8"
+            android:strokeWidth="1.8"
+            android:pathData="M25,25 L75,25 L75,75 L25,75 Z" />
+        <!-- Cross Axis -->
+        <path
+            android:strokeColor="#41454D"
+            android:strokeWidth="1.5"
+            android:pathData="M50,18 L50,82 M18,50 L82,50" />
+        <!-- Center Bindu -->
+        <path
+            android:fillColor="#11A8EB"
+            android:pathData="M50,44 A6,6 0 1,1 50,56 A6,6 0 1,1 50,44 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M50,47.5 A2.5,2.5 0 1,1 50,52.5 A2.5,2.5 0 1,1 50,47.5 Z" />
+    </group>
+</vector>

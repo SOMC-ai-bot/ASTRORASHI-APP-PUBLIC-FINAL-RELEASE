@@ -1,0 +1,3490 @@
+ASTRORASHI — RECOVERED ORIGINAL SOURCE SUPPLEMENT
+Extracted verbatim from the user-provided original archive: astrorashi (1).zip
+Purpose: close source-coverage gaps identified in the AI Studio consolidated audit.
+These are reference source files; inspect and preserve them. Do not assume every web-only/generated file becomes an Android module.
+Total files in this supplement: 18
+
+
+====================================================================================================
+ORIGINAL FILE PATH: app/about/page.tsx
+ORIGINAL BYTE LENGTH: 7976
+====================================================================================================
+
+import React from 'react';
+import type { Metadata } from 'next';
+import { CompanyPageLayout } from '@/components/company/CompanyPageLayout';
+import {
+  Sparkles,
+  Compass,
+  Layers,
+  Heart,
+  Globe,
+  Award,
+  AlertTriangle,
+  BookOpen,
+} from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: 'About AstroRashi — Your Personal AI-Powered Astrology Companion',
+  description:
+    'AstroRashi is an advanced AI-powered astrology platform designed to make Vedic and Western astrology accessible, understandable and convenient for everyone.',
+};
+
+export default function AboutPage() {
+  return (
+    <CompanyPageLayout
+      badge="ABOUT ASTRO RASHI"
+      title="Welcome to AstroRashi"
+      subtitle="Your Personal AI-Powered Astrology Companion"
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', color: '#CBD5E1', fontSize: '15px', lineHeight: 1.75 }}>
+        {/* Intro */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <p style={{ margin: 0 }}>
+            AstroRashi is an advanced AI-powered astrology platform designed to make Vedic and Western astrology accessible, understandable and convenient for everyone.
+          </p>
+          <p style={{ margin: 0 }}>
+            Our platform combines traditional astrological knowledge with modern artificial intelligence and precise astronomical calculations to help users explore their birth charts, understand planetary positions, discover astrological insights and receive personalized guidance.
+          </p>
+          <p style={{ margin: 0 }}>
+            Whether you want to explore your career, relationships, marriage, finances, personal growth or horoscope, AstroRashi provides an accessible platform to explore astrology in your preferred language.
+          </p>
+        </div>
+
+        {/* What We Offer */}
+        <div>
+          <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Sparkles size={20} color="#F97316" />
+            <span>What We Offer</span>
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ fontWeight: 800, color: '#F97316', fontSize: '16px', marginBottom: '6px' }}>
+                AI Astrologer
+              </div>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#94A3B8' }}>
+                Get personalized astrology conversations powered by AI.
+              </p>
+            </div>
+
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ fontWeight: 800, color: '#38BDF8', fontSize: '16px', marginBottom: '6px' }}>
+                Vedic &amp; Western Astrology
+              </div>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#94A3B8' }}>
+                Explore two major astrological traditions with dual-system calculations.
+              </p>
+            </div>
+
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ fontWeight: 800, color: '#A855F7', fontSize: '16px', marginBottom: '6px' }}>
+                Kundli &amp; Birth Charts
+              </div>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#94A3B8' }}>
+                Generate personalized birth charts using your birth details and NASA-grade ephemeris precision.
+              </p>
+            </div>
+
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ fontWeight: 800, color: '#10B981', fontSize: '16px', marginBottom: '6px' }}>
+                Free Astrology Tools
+              </div>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#94A3B8' }}>
+                Access Panchang, horoscope, love calculator, compatibility and other astrology calculators.
+              </p>
+            </div>
+
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ fontWeight: 800, color: '#EC4899', fontSize: '16px', marginBottom: '6px' }}>
+                Personalized Reports
+              </div>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#94A3B8' }}>
+                Explore detailed astrological interpretations, Vimshottari dasha timelines, and certified dossiers.
+              </p>
+            </div>
+
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ fontWeight: 800, color: '#F59E0B', fontSize: '16px', marginBottom: '6px' }}>
+                Multilingual Experience
+              </div>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#94A3B8' }}>
+                Access astrology information in multiple supported Indian and international languages.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Our Mission & Vision */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+          <div style={{ padding: '22px', backgroundColor: 'rgba(249, 115, 22, 0.08)', border: '1px solid rgba(249, 115, 22, 0.25)', borderRadius: '14px' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#F97316', margin: '0 0 10px' }}>
+              Our Mission
+            </h3>
+            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.65 }}>
+              Our mission is to make astrology more accessible through technology while preserving the traditional knowledge and principles behind astrological practices.
+            </p>
+          </div>
+
+          <div style={{ padding: '22px', backgroundColor: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.25)', borderRadius: '14px' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#38BDF8', margin: '0 0 10px' }}>
+              Our Vision
+            </h3>
+            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.65 }}>
+              We envision a world where anyone can explore astrology, understand their birth chart and access personalized astrological insights through a simple, intelligent and multilingual platform.
+            </p>
+          </div>
+        </div>
+
+        {/* Important Disclaimer */}
+        <div
+          style={{
+            padding: '20px',
+            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            border: '1.5px solid rgba(245, 158, 11, 0.35)',
+            borderRadius: '12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#FCD34D', fontWeight: 800, fontSize: '15px' }}>
+            <AlertTriangle size={18} />
+            <span>Important Disclaimer</span>
+          </div>
+          <p style={{ margin: 0, fontSize: '13.5px', color: '#FEF3C7', lineHeight: 1.65 }}>
+            Astrological interpretations and AI-generated predictions are provided for informational and personal exploration purposes only. They are not scientifically established predictions or guarantees of future events and should not replace professional medical, legal, financial or psychological advice.
+          </p>
+        </div>
+      </div>
+    </CompanyPageLayout>
+  );
+}
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: app/contact/page.tsx
+ORIGINAL BYTE LENGTH: 19138
+====================================================================================================
+
+'use client';
+
+import React, { useState } from 'react';
+import { CompanyPageLayout } from '@/components/company/CompanyPageLayout';
+import {
+  Mail,
+  Building,
+  Clock,
+  HelpCircle,
+  Shield,
+  CreditCard,
+  Send,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  Paperclip,
+} from 'lucide-react';
+
+export default function ContactPage() {
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [category, setCategory] = useState('General Enquiries');
+  const [message, setMessage] = useState('');
+  const [fileName, setFileName] = useState('');
+  const [fileSize, setFileSize] = useState(0);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      setFileName(file.name);
+      setFileSize(file.size);
+    } else {
+      setFileName('');
+      setFileSize(0);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    // Frontend validations
+    if (!fullName.trim()) {
+      setErrorMessage('Please enter your full name.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.trim() || !emailRegex.test(email)) {
+      setErrorMessage('Please enter a valid email address.');
+      return;
+    }
+
+    if (!subject.trim()) {
+      setErrorMessage('Please enter a subject.');
+      return;
+    }
+
+    if (!message.trim() || message.trim().length < 10) {
+      setErrorMessage('Please enter a message of at least 10 characters.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: fullName,
+          email,
+          subject,
+          category,
+          message,
+          attachmentName: fileName || undefined,
+          attachmentSize: fileSize || undefined,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setIsSubmitted(true);
+        setFullName('');
+        setEmail('');
+        setSubject('');
+        setMessage('');
+        setFileName('');
+        setFileSize(0);
+      } else {
+        setErrorMessage(data.error || 'Failed to submit message. Please try again.');
+      }
+    } catch (err: any) {
+      setErrorMessage('An unexpected network error occurred. Please verify your connection.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <CompanyPageLayout
+      badge="CONTACT US"
+      title="We're Here to Help"
+      subtitle="Have a question, need technical assistance, or want to share feedback? Our support team is here to help you with your AstroRashi experience."
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '36px', color: '#CBD5E1', fontSize: '14.5px', lineHeight: 1.7 }}>
+        {/* How Can We Help 4 Category Grid */}
+        <div>
+          <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 16px' }}>
+            How Can We Help?
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px' }}>
+            <div style={{ padding: '16px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#F97316', fontWeight: 750, marginBottom: '6px' }}>
+                <HelpCircle size={16} />
+                <span>General Enquiries</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                For questions about AstroRashi, its features, tools and services.
+              </p>
+            </div>
+
+            <div style={{ padding: '16px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38BDF8', fontWeight: 750, marginBottom: '6px' }}>
+                <Clock size={16} />
+                <span>Technical Support</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                For login issues, account problems, technical errors, missing reports or difficulties using the platform.
+              </p>
+            </div>
+
+            <div style={{ padding: '16px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#EC4899', fontWeight: 750, marginBottom: '6px' }}>
+                <CreditCard size={16} />
+                <span>Subscription &amp; Billing</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                For subscription activation, payment issues, cancellations and refund-related enquiries.
+              </p>
+            </div>
+
+            <div style={{ padding: '16px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10B981', fontWeight: 750, marginBottom: '6px' }}>
+                <Shield size={16} />
+                <span>Privacy &amp; Data Requests</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                For questions about your personal information, data access, correction or deletion requests.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact Information Summary Box */}
+        <div
+          style={{
+            padding: '22px',
+            backgroundColor: 'rgba(249, 115, 22, 0.06)',
+            borderRadius: '12px',
+            border: '1px solid rgba(249, 115, 22, 0.25)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+          }}
+        >
+          <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#FFFFFF' }}>
+            Contact Information
+          </h3>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', fontSize: '13.5px' }}>
+            <div>
+              <span style={{ color: '#94A3B8' }}>Support Email:</span>{' '}
+              <a href="mailto:soumick.com@gmail.com" style={{ color: '#F97316', fontWeight: 700, textDecoration: 'underline' }}>
+                soumick.com@gmail.com
+              </a>
+            </div>
+            <div>
+              <span style={{ color: '#94A3B8' }}>Business Name:</span>{' '}
+              <strong style={{ color: '#FFFFFF' }}>AstroNex</strong>
+            </div>
+            <div>
+              <span style={{ color: '#94A3B8' }}>Business Address:</span>{' '}
+              <strong style={{ color: '#FFFFFF' }}>astronex</strong>
+            </div>
+            <div>
+              <span style={{ color: '#94A3B8' }}>Support Hours:</span>{' '}
+              <strong style={{ color: '#FFFFFF' }}>9AM-10PM</strong>
+            </div>
+            <div>
+              <span style={{ color: '#94A3B8' }}>Expected Response Time:</span>{' '}
+              <strong style={{ color: '#FFFFFF' }}>9AM-10PM</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* Contact Form Section */}
+        <div style={{ paddingTop: '8px' }}>
+          <h3 style={{ margin: '0 0 16px', fontSize: '20px', fontWeight: 800, color: '#FFFFFF' }}>
+            Send Us a Message
+          </h3>
+
+          {isSubmitted ? (
+            <div
+              style={{
+                padding: '28px',
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                border: '1.5px solid rgba(16, 185, 129, 0.4)',
+                borderRadius: '14px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                textAlign: 'center',
+                gap: '12px',
+              }}
+            >
+              <CheckCircle2 size={42} color="#10B981" />
+              <h4 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#FFFFFF' }}>
+                Thank you for contacting AstroRashi!
+              </h4>
+              <p style={{ margin: 0, fontSize: '14px', color: '#D1FAE5', maxWidth: '520px', lineHeight: 1.6 }}>
+                Your message has been submitted successfully. Our support team will get back to you as soon as possible.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsSubmitted(false)}
+                style={{
+                  marginTop: '10px',
+                  padding: '8px 18px',
+                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                  border: '1px solid rgba(255, 255, 255, 0.2)',
+                  borderRadius: '8px',
+                  color: '#FFFFFF',
+                  fontSize: '13px',
+                  fontWeight: 650,
+                  cursor: 'pointer',
+                }}
+              >
+                Send Another Message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              {errorMessage && (
+                <div
+                  style={{
+                    padding: '12px 16px',
+                    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                    border: '1px solid rgba(239, 68, 68, 0.4)',
+                    borderRadius: '8px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    color: '#FCA5A5',
+                    fontSize: '13.5px',
+                  }}
+                >
+                  <AlertCircle size={18} />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+                {/* Full Name */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: 700, color: '#CBD5E1' }}>
+                    Full Name <span style={{ color: '#F97316' }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="e.g. Soumick Chakraborty"
+                    required
+                    style={{
+                      padding: '11px 14px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      borderRadius: '8px',
+                      color: '#FFFFFF',
+                      fontSize: '14px',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+
+                {/* Email Address */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: 700, color: '#CBD5E1' }}>
+                    Email Address <span style={{ color: '#F97316' }}>*</span>
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="your.email@example.com"
+                    required
+                    style={{
+                      padding: '11px 14px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      borderRadius: '8px',
+                      color: '#FFFFFF',
+                      fontSize: '14px',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+                {/* Subject */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: 700, color: '#CBD5E1' }}>
+                    Subject <span style={{ color: '#F97316' }}>*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="Brief description of your enquiry"
+                    required
+                    style={{
+                      padding: '11px 14px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      borderRadius: '8px',
+                      color: '#FFFFFF',
+                      fontSize: '14px',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+
+                {/* Enquiry Category */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '13px', fontWeight: 700, color: '#CBD5E1' }}>
+                    Enquiry Category <span style={{ color: '#F97316' }}>*</span>
+                  </label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    style={{
+                      padding: '11px 14px',
+                      backgroundColor: '#12141F',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      borderRadius: '8px',
+                      color: '#FFFFFF',
+                      fontSize: '14px',
+                      outline: 'none',
+                    }}
+                  >
+                    <option value="General Enquiries">General Enquiries</option>
+                    <option value="Technical Support">Technical Support</option>
+                    <option value="Subscription & Billing">Subscription &amp; Billing</option>
+                    <option value="Privacy & Data Requests">Privacy &amp; Data Requests</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Message */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 700, color: '#CBD5E1' }}>
+                  Message <span style={{ color: '#F97316' }}>*</span>
+                </label>
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Please describe how our team can help you in detail..."
+                  rows={5}
+                  required
+                  style={{
+                    padding: '12px 14px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    borderRadius: '8px',
+                    color: '#FFFFFF',
+                    fontSize: '14px',
+                    outline: 'none',
+                    resize: 'vertical',
+                    fontFamily: 'inherit',
+                  }}
+                />
+              </div>
+
+              {/* Optional Attachment */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '13px', fontWeight: 700, color: '#CBD5E1', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Paperclip size={14} />
+                  <span>Attachment (optional)</span>
+                </label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <label
+                    style={{
+                      display: 'inline-block',
+                      padding: '8px 14px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.06)',
+                      border: '1px dashed rgba(255, 255, 255, 0.25)',
+                      borderRadius: '8px',
+                      color: '#CBD5E1',
+                      fontSize: '12.5px',
+                      fontWeight: 650,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span>Choose File...</span>
+                    <input
+                      type="file"
+                      onChange={handleFileChange}
+                      style={{ display: 'none' }}
+                      accept=".jpg,.jpeg,.png,.pdf,.txt"
+                    />
+                  </label>
+                  {fileName && (
+                    <span style={{ fontSize: '12.5px', color: '#38BDF8' }}>
+                      {fileName} ({(fileSize / 1024).toFixed(1)} KB)
+                    </span>
+                  )}
+                </div>
+                <span style={{ fontSize: '11px', color: '#64748B' }}>
+                  Supported formats: PDF, PNG, JPG, TXT (Max 5MB)
+                </span>
+              </div>
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                style={{
+                  alignSelf: 'flex-start',
+                  marginTop: '8px',
+                  padding: '12px 28px',
+                  background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+                  border: 'none',
+                  borderRadius: '10px',
+                  color: '#FFFFFF',
+                  fontSize: '14px',
+                  fontWeight: 750,
+                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  boxShadow: '0 4px 16px rgba(249, 115, 22, 0.4)',
+                  transition: 'transform 0.15s ease',
+                  opacity: isSubmitting ? 0.7 : 1,
+                }}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>Submitting Message...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={15} />
+                    <span>Submit Message</span>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    </CompanyPageLayout>
+  );
+}
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: app/delivery-policy/page.tsx
+ORIGINAL BYTE LENGTH: 4891
+====================================================================================================
+
+import React from 'react';
+import type { Metadata } from 'next';
+import { CompanyPageLayout } from '@/components/company/CompanyPageLayout';
+
+export const metadata: Metadata = {
+  title: 'Delivery Policy — AstroRashi',
+  description: 'Delivery Policy for AstroRashi. Electronic delivery of digital services, reports, AI consultations and subscription activations.',
+};
+
+export default function DeliveryPolicyPage() {
+  return (
+    <CompanyPageLayout
+      badge="FULFILLMENT &amp; DELIVERY"
+      title="Delivery Policy"
+      effectiveDate="15-11-2026"
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', color: '#CBD5E1', fontSize: '14.5px', lineHeight: 1.75 }}>
+        {/* Intro */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            Digital Service Delivery
+          </h2>
+          <p style={{ margin: 0 }}>
+            AstroRashi is a digital platform. We do not currently offer physical product delivery through our astrology services. All eligible services are delivered electronically through our website or supported application.
+          </p>
+        </section>
+
+        {/* 1. Subscription Activation */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            1. Subscription Activation
+          </h2>
+          <p style={{ margin: 0 }}>
+            After successful payment, your purchased subscription or premium access will generally be activated automatically and instantly in your user session.
+          </p>
+        </section>
+
+        {/* 2. Digital Reports */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            2. Digital Reports
+          </h2>
+          <p style={{ margin: 0 }}>
+            Eligible reports, birth charts and astrology-related digital content are made available through the platform once successfully generated, viewable in-browser and downloadable as PDF dossiers.
+          </p>
+        </section>
+
+        {/* 3. AI Astrology Services */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            3. AI Astrology Services
+          </h2>
+          <p style={{ margin: 0 }}>
+            AI astrologer conversations and supported calculations are delivered digitally in real time when requested by users.
+          </p>
+        </section>
+
+        {/* 4. Delivery Time */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            4. Delivery Time
+          </h2>
+          <p style={{ margin: 0 }}>
+            Most digital services are designed to be available immediately or within a short processing period. Actual availability may depend on system processing, payment confirmation and third-party service availability.
+          </p>
+        </section>
+
+        {/* 5. Payment Successful but Service Not Activated */}
+        <section style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            5. Payment Successful but Service Not Activated
+          </h2>
+          <p style={{ margin: 0 }}>
+            If your payment is successful but your premium subscription or purchased feature is not available, please contact our support team. Include your registered email address and transaction reference.
+          </p>
+        </section>
+
+        {/* 6. Technical Delays */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            6. Technical Delays
+          </h2>
+          <p style={{ margin: 0 }}>
+            Temporary delays may occur due to maintenance, connectivity problems or technical disruptions. We will make reasonable efforts to restore affected services.
+          </p>
+        </section>
+
+        {/* 7. Contact */}
+        <section style={{ padding: '16px', backgroundColor: 'rgba(56, 189, 248, 0.08)', borderRadius: '10px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 8px' }}>
+            7. Contact
+          </h2>
+          <p style={{ margin: 0 }}>
+            For delivery or activation-related issues:
+          </p>
+          <div style={{ marginTop: '6px' }}>
+            Email:{' '}
+            <a href="mailto:soumick.com@gmail.com" style={{ color: '#38BDF8', fontWeight: 700, textDecoration: 'underline' }}>
+              soumick.com@gmail.com
+            </a>
+          </div>
+        </section>
+      </div>
+    </CompanyPageLayout>
+  );
+}
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: app/privacy-policy/page.tsx
+ORIGINAL BYTE LENGTH: 24077
+====================================================================================================
+
+import React from 'react';
+import type { Metadata } from 'next';
+import { CompanyPageLayout } from '@/components/company/CompanyPageLayout';
+import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy — AstroRashi (AstroNex)',
+  description:
+    'Official Google Play & Web Privacy Policy for AstroRashi (com.astronex.app) by AstroNex. Covers Data Safety, AdMob, UMP consent, Play Billing, location permissions, AI processing, and account deletion.',
+};
+
+const cardSectionStyle: React.CSSProperties = {
+  padding: '18px 20px',
+  backgroundColor: 'rgba(255, 255, 255, 0.03)',
+  border: '1px solid rgba(255, 255, 255, 0.08)',
+  borderRadius: '12px',
+};
+
+const headingStyle: React.CSSProperties = {
+  fontSize: '18px',
+  fontWeight: 800,
+  color: '#FFFFFF',
+  margin: '0 0 10px',
+};
+
+const subheadingStyle: React.CSSProperties = {
+  fontSize: '15px',
+  fontWeight: 700,
+  color: '#F8FAFC',
+  margin: '14px 0 6px',
+};
+
+const listStyle: React.CSSProperties = {
+  paddingLeft: '20px',
+  margin: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '7px',
+  color: '#94A3B8',
+};
+
+const linkStyle: React.CSSProperties = {
+  color: '#F97316',
+  textDecoration: 'underline',
+  fontWeight: 600,
+};
+
+export default function PrivacyPolicyPage() {
+  return (
+    <CompanyPageLayout
+      badge="GOOGLE PLAY &amp; WEB PRIVACY POLICY"
+      title="Privacy Policy"
+      subtitle="Applies to the AstroRashi / AstroNex Android application (Package ID: com.astronex.app) and web platform operated by AstroNex."
+      effectiveDate="29-11-2026"
+    >
+      <article
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '28px',
+          color: '#CBD5E1',
+          fontSize: '14.5px',
+          lineHeight: 1.75,
+        }}
+      >
+        {/* Developer & Static HTML Link Banner */}
+        <section style={cardSectionStyle}>
+          <p style={{ margin: 0 }}>
+            <strong>App Name:</strong> AstroRashi (Android Package:{' '}
+            <code>com.astronex.app</code>) &nbsp;|&nbsp;{' '}
+            <strong>Developer / Entity:</strong> AstroNex &nbsp;|&nbsp;{' '}
+            <strong>Last Updated:</strong> November 29, 2026
+          </p>
+          <p style={{ margin: '8px 0 0', fontSize: '13.5px', color: '#94A3B8' }}>
+            A standalone static HTML copy of this policy for Google Play Console crawlers and external verification is also available at{' '}
+            <a href="/privacy-policy.html" style={linkStyle}>
+              /privacy-policy.html
+            </a>
+            .
+          </p>
+        </section>
+
+        {/* 1. Overview & Scope */}
+        <section>
+          <h2 style={headingStyle}>1. Overview &amp; Scope</h2>
+          <p style={{ margin: 0 }}>
+            Welcome to <strong>AstroRashi</strong>. This Privacy Policy describes how{' '}
+            <strong>AstroNex</strong> (&quot;AstroRashi&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) collects, uses, stores, shares, and protects your information when you use our Android mobile application distributed on the Google Play Store (<code>com.astronex.app</code>) and our associated web services.
+          </p>
+          <p style={{ margin: '10px 0 0' }}>
+            By downloading, accessing, or using AstroRashi, you acknowledge the data practices described in this Privacy Policy. If you do not agree with these practices, please discontinue use of the application and website.
+          </p>
+        </section>
+
+        {/* 2. Data Collection & Google Play Data Safety Summary */}
+        <section>
+          <h2 style={headingStyle}>2. Information We Collect (Google Play Data Safety)</h2>
+          <p style={{ margin: '0 0 12px' }}>
+            We collect only the categories of personal and technical data necessary to deliver astrology calculations, AI consultations, account synchronization, subscription management, and advertising (for Free-tier users):
+          </p>
+
+          <div style={{ overflowX: 'auto', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
+            <table
+              style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                fontSize: '13px',
+                textAlign: 'left',
+              }}
+            >
+              <thead>
+                <tr style={{ backgroundColor: 'rgba(249, 115, 22, 0.12)', color: '#FDBA74' }}>
+                  <th style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>Data Category</th>
+                  <th style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>Examples Collected</th>
+                  <th style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>Primary Purpose</th>
+                  <th style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>User Choice</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', color: '#FFFFFF', fontWeight: 600 }}>Personal Info</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Name, email address, user ID</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Account creation, authentication, support</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Optional for guest browsing; required for account sync</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', color: '#FFFFFF', fontWeight: 600 }}>Birth Details</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Date, time, and city/coordinates of birth</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Natal chart (Kundli), dasha, transit &amp; compatibility calculations</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Provided directly by user</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', color: '#FFFFFF', fontWeight: 600 }}>Location</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Approximate &amp; precise coordinates (when granted)</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Local Panchang, sunrise/sunset, birthplace lookup</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Optional; runtime permission prompt</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', color: '#FFFFFF', fontWeight: 600 }}>Messages &amp; Content</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>AI astrologer prompts, contact &amp; privacy request messages</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Delivering AI interpretations &amp; customer support</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Provided directly by user</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)', color: '#FFFFFF', fontWeight: 600 }}>Purchase &amp; Subscription Info</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Subscription plan tier, status, Play purchase token</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Google Play Billing verification, entitlement &amp; fraud prevention</td>
+                  <td style={{ padding: '10px 12px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>Required only for paid subscriptions</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '10px 12px', color: '#FFFFFF', fontWeight: 600 }}>Device &amp; Ad Identifiers</td>
+                  <td style={{ padding: '10px 12px' }}>Google Advertising ID (AD_ID), IP address, basic diagnostics</td>
+                  <td style={{ padding: '10px 12px' }}>Serving &amp; capping AdMob ads for Free users only; security</td>
+                  <td style={{ padding: '10px 12px' }}>Controlled via UMP consent &amp; Android Ad settings; disabled for Premium</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* 3. Android App Permissions */}
+        <section>
+          <h2 style={headingStyle}>3. Android Device Permissions We Request</h2>
+          <p style={{ margin: '0 0 10px' }}>
+            The Android application declares only the following permissions in <code>AndroidManifest.xml</code>:
+          </p>
+          <ul style={listStyle}>
+            <li>
+              <strong><code>INTERNET</code> &amp; <code>ACCESS_NETWORK_STATE</code>:</strong> Required to connect to AstroRashi backend APIs, calculate planetary ephemeris/charts, process AI astrologer requests, verify subscriptions, and load consent/ad configurations when online.
+            </li>
+            <li>
+              <strong><code>ACCESS_COARSE_LOCATION</code> &amp; <code>ACCESS_FINE_LOCATION</code> (Optional):</strong> Used only if you choose to detect your current city/coordinates for local Panchang timings or birth location lookup. We do <strong>not</strong> track device location continuously in the background.
+            </li>
+            <li>
+              <strong><code>com.google.android.gms.permission.AD_ID</code>:</strong> Used by Google AdMob exclusively for <strong>Free-tier users</strong> in compliance with UMP consent choices and Google Play Developer policies. Users can reset or delete their Advertising ID at any time in Android system settings.
+            </li>
+          </ul>
+        </section>
+
+        {/* 4. How We Use Information */}
+        <section>
+          <h2 style={headingStyle}>4. How We Use Your Information</h2>
+          <ul style={listStyle}>
+            <li>Create, authenticate, and maintain user accounts and saved birth profiles.</li>
+            <li>Compute Vedic (Sidereal/Lahiri) and Western (Tropical) horoscopes, Lagna charts, Kundli matching scores, Panchang calendars, and downloadable reports.</li>
+            <li>Generate personalized AI astrologer responses based on user-submitted questions and chart metadata.</li>
+            <li>Verify paid in-app purchases (including one-time ad removal) and subscriptions via Google Play Billing and enforce ad-free access for verified purchasers and Premium subscribers.</li>
+            <li>Display frequency-capped advertisements via Google AdMob strictly to eligible Free-tier users (never on excluded screens such as AI chat, specialist chat, login, checkout, or PDF export).</li>
+            <li>Respond to customer support enquiries, privacy requests, and account deletion requests.</li>
+            <li>Detect abuse, prevent fraud, enforce our Terms of Service, and satisfy legal obligations.</li>
+          </ul>
+        </section>
+
+        {/* 5. Advertising & Google UMP Consent */}
+        <section>
+          <h2 style={headingStyle}>5. Advertising, Google AdMob &amp; User Consent (UMP)</h2>
+          <p style={{ margin: 0 }}>
+            To support free access to core astrology tools, AstroRashi displays <strong>Google AdMob</strong> Interstitial and Inline Adaptive Banner advertisements strictly to <strong>Free-tier users</strong>.
+          </p>
+          <ul style={{ ...listStyle, marginTop: '10px' }}>
+            <li>
+              <strong>Ad-Free Experience for Premium &amp; Remove Ads Buyers:</strong> Once a Premium subscription or Remove Ads one-time purchase entitlement is verified active, all AdMob ad requests, banners, and interstitials are disabled immediately.
+            </li>
+            <li>
+              <strong>Google User Messaging Platform (UMP):</strong> Where required by law (such as the EEA, UK, Switzerland, and applicable US states), we request and honor your consent preferences through Google&apos;s UMP SDK before requesting ads.
+            </li>
+            <li>
+              <strong>Managing Consent &amp; Ad Personalization:</strong> You can update your privacy and ad consent preferences at any time via <strong>Profile &rarr; Privacy &amp; Ad Consent Preferences</strong> (when applicable in your region), via our{' '}
+              <Link href="/your-data-privacy" style={linkStyle}>
+                Your Data &amp; Privacy
+              </Link>{' '}
+              page, or through Android&apos;s <em>Settings &rarr; Google &rarr; Ads</em> controls.
+            </li>
+          </ul>
+        </section>
+
+        {/* 6. Third-Party SDKs & Service Providers */}
+        <section>
+          <h2 style={headingStyle}>6. Third-Party SDKs &amp; Service Providers</h2>
+          <p style={{ margin: '0 0 10px' }}>
+            We do not sell your personal information or birth chart details. We share limited data only with vetted infrastructure and SDK providers strictly to operate the service:
+          </p>
+          <ul style={listStyle}>
+            <li>
+              <strong>Google AdMob &amp; User Messaging Platform (UMP) SDK:</strong> Ad delivery (Free users only), frequency capping, and consent management.{' '}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                Google Privacy Policy
+              </a>
+            </li>
+            <li>
+              <strong>Google Play Billing Library:</strong> In-app one-time purchases (such as Remove Ads), subscription purchases, renewal validation, and purchase restoration.{' '}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                Google Play &amp; Payments Privacy
+              </a>
+            </li>
+            <li>
+              <strong>Google Firebase (Authentication &amp; Cloud Firestore, where configured):</strong> Secure user sign-in, session tokens, and synchronized profile storage.{' '}
+              <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                Firebase Privacy &amp; Security
+              </a>
+            </li>
+            <li>
+              <strong>Google Gemini AI API (Server-Side):</strong> Processes submitted astrology prompts over encrypted TLS connections without exposing API credentials to the client or using private birth details to train public foundation models.
+            </li>
+            <li>
+              <strong>Geocoding &amp; Hosting Infrastructure:</strong> Converts city/place names into latitude, longitude, and timezone coordinates for accurate chart calculations and hosts application APIs.
+            </li>
+          </ul>
+          <div
+            style={{
+              marginTop: '14px',
+              padding: '12px 14px',
+              backgroundColor: 'rgba(249, 115, 22, 0.1)',
+              border: '1px solid rgba(249, 115, 22, 0.3)',
+              borderRadius: '8px',
+              color: '#FDBA74',
+              fontWeight: 700,
+            }}
+          >
+            We do NOT sell users&apos; personal information or birth details to data brokers.
+          </div>
+        </section>
+
+        {/* 7. Payments & Billing */}
+        <section>
+          <h2 style={headingStyle}>7. Subscriptions, Payments &amp; Billing</h2>
+          <p style={{ margin: 0 }}>
+            Android in-app subscriptions are processed securely through <strong>Google Play Billing</strong>. AstroNex does <strong>not</strong> collect, view, or store your full payment card numbers or bank account credentials on our servers. We store only subscription status, plan tier, expiry timestamp, and Google Play verification tokens needed to grant or revoke Premium access.
+          </p>
+        </section>
+
+        {/* 8. Data Security & Encryption */}
+        <section>
+          <h2 style={headingStyle}>8. Data Security &amp; Encryption in Transit</h2>
+          <p style={{ margin: 0 }}>
+            All network communications between the AstroRashi Android app, our web frontend, backend API routes, and third-party services are encrypted in transit using industry-standard <strong>HTTPS / TLS</strong>. Authentication secrets and AI API keys remain isolated on secure servers and are never embedded in client builds. While we enforce strong technical and organizational safeguards, no digital transmission or storage system is 100% immune from risk.
+          </p>
+        </section>
+
+        {/* 9. Data Retention & Account Deletion (Google Play Account Deletion Compliance) */}
+        <section id="account-deletion">
+          <h2 style={headingStyle}>9. Data Retention &amp; Account Deletion</h2>
+          <h3 style={subheadingStyle}>Retention Periods</h3>
+          <p style={{ margin: 0 }}>
+            We retain account profile details, saved birth profiles, and preferences for as long as your account remains active or as required to provide the service. Support tickets and consent/billing verification logs are retained only as long as reasonably necessary for fraud prevention, tax/accounting compliance, or dispute resolution.
+          </p>
+
+          <h3 style={subheadingStyle}>How to Delete Your Account &amp; Data</h3>
+          <p style={{ margin: '0 0 8px' }}>
+            You may permanently delete your AstroRashi account and associated personal data (profile, saved birth charts, calculations, and AI chat preferences) at any time using any of the options below—including after uninstalling the app:
+          </p>
+          <ul style={listStyle}>
+            <li>
+              <strong>In-App Deletion (Instant):</strong> Open the AstroRashi app, go to{' '}
+              <strong>Profile &rarr; Account &amp; Data Deletion &rarr; Delete Account</strong>, type{' '}
+              <code>DELETE</code>, and confirm permanent deletion.
+            </li>
+            <li>
+              <strong>Online Self-Service Request Portal:</strong> Visit{' '}
+              <Link href="/your-data-privacy" style={linkStyle}>
+                /your-data-privacy
+              </Link>{' '}
+              and select <em>&quot;Delete Your Account &amp; Erase Birth Data&quot;</em>.
+            </li>
+            <li>
+              <strong>Email Request:</strong> Send an email from your registered address to{' '}
+              <a href="mailto:soumick.com@gmail.com?subject=AstroRashi%20Account%20Deletion%20Request" style={linkStyle}>
+                soumick.com@gmail.com
+              </a>{' '}
+              with the subject <em>&quot;Account Deletion Request&quot;</em>.
+            </li>
+          </ul>
+          <p style={{ margin: '10px 0 0', fontSize: '13.5px', color: '#94A3B8' }}>
+            Verified deletion requests are processed within <strong>30 days</strong>. Limited financial/transaction records required by law or Google Play accounting obligations may be retained in anonymized or restricted form for the statutory period.
+          </p>
+        </section>
+
+        {/* 10. Children's Privacy */}
+        <section>
+          <h2 style={headingStyle}>10. Children&apos;s Privacy</h2>
+          <p style={{ margin: 0 }}>
+            AstroRashi is intended for a general audience aged <strong>13 years and older</strong> (or the higher minimum age of digital consent in your jurisdiction, such as 16 in certain EEA member states). We do not knowingly collect personal information from children under the applicable minimum age. If you believe a child has provided personal data to us, please contact{' '}
+            <a href="mailto:soumick.com@gmail.com" style={linkStyle}>
+              soumick.com@gmail.com
+            </a>{' '}
+            and we will promptly delete it.
+          </p>
+        </section>
+
+        {/* 11. Regional Privacy Rights */}
+        <section>
+          <h2 style={headingStyle}>11. Your Privacy Rights (GDPR, UK GDPR, US State Laws &amp; India DPDP)</h2>
+          <p style={{ margin: '0 0 8px' }}>
+            Depending on your jurisdiction, you have the right to:
+          </p>
+          <ul style={listStyle}>
+            <li>Access and obtain a copy of personal data we hold about you.</li>
+            <li>Correct inaccurate or incomplete personal or birth details.</li>
+            <li>Request deletion/erasure of your account and personal information.</li>
+            <li>Withdraw consent for optional processing, cookies, location access, or personalized advertising at any time.</li>
+            <li>Lodge a complaint with your local data protection authority.</li>
+          </ul>
+          <p style={{ margin: '10px 0 0' }}>
+            Submit any rights request through{' '}
+            <Link href="/your-data-privacy" style={linkStyle}>
+              Your Data &amp; Privacy
+            </Link>{' '}
+            or by emailing{' '}
+            <a href="mailto:soumick.com@gmail.com" style={linkStyle}>
+              soumick.com@gmail.com
+            </a>
+            .
+          </p>
+        </section>
+
+        {/* 12. International Data Transfers */}
+        <section>
+          <h2 style={headingStyle}>12. International Data Transfers</h2>
+          <p style={{ margin: 0 }}>
+            Our cloud hosting, authentication, AI, and Google Play/AdMob partners may process data on servers located in countries outside your state or country of residence (including India, the United States, and the European Economic Area). Where required, we rely on appropriate contractual safeguards such as Standard Contractual Clauses or statutory adequacy mechanisms.
+          </p>
+        </section>
+
+        {/* 13. Changes to This Policy */}
+        <section>
+          <h2 style={headingStyle}>13. Updates to This Privacy Policy</h2>
+          <p style={{ margin: 0 }}>
+            We may update this Privacy Policy periodically to reflect new features, SDK updates, or regulatory changes. Any updates will be published at this URL and at{' '}
+            <a href="/privacy-policy.html" style={linkStyle}>
+              /privacy-policy.html
+            </a>{' '}
+            with a revised Effective Date.
+          </p>
+        </section>
+
+        {/* 14. Developer Contact Information */}
+        <section style={cardSectionStyle}>
+          <h2 style={headingStyle}>14. Contact Information (Data Controller)</h2>
+          <p style={{ margin: '0 0 10px' }}>
+            If you have questions, concerns, or requests regarding this Privacy Policy or Google Play Data Safety disclosures, please contact:
+          </p>
+          <address style={{ fontStyle: 'normal', display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '13.5px' }}>
+            <div>
+              <strong>Developer / Publisher:</strong> AstroNex (Application: AstroRashi — <code>com.astronex.app</code>)
+            </div>
+            <div>
+              <strong>Privacy &amp; Support Email:</strong>{' '}
+              <a href="mailto:soumick.com@gmail.com" style={linkStyle}>
+                soumick.com@gmail.com
+              </a>
+            </div>
+            <div>
+              <strong>Data Deletion &amp; Privacy Portal:</strong>{' '}
+              <Link href="/your-data-privacy" style={linkStyle}>
+                /your-data-privacy
+              </Link>
+            </div>
+            <div>
+              <strong>Jurisdiction:</strong> India
+            </div>
+          </address>
+        </section>
+      </article>
+    </CompanyPageLayout>
+  );
+}
+
+
+====================================================================================================
+ORIGINAL FILE PATH: app/refund-policy/page.tsx
+ORIGINAL BYTE LENGTH: 5848
+====================================================================================================
+
+import React from 'react';
+import type { Metadata } from 'next';
+import { CompanyPageLayout } from '@/components/company/CompanyPageLayout';
+
+export const metadata: Metadata = {
+  title: 'Refund Policy — AstroRashi',
+  description: 'Refund Policy for AstroRashi. Guidelines for digital services, subscriptions, and payment refunds.',
+};
+
+export default function RefundPolicyPage() {
+  return (
+    <CompanyPageLayout
+      badge="BILLING &amp; REFUNDS"
+      title="Refund Policy"
+      effectiveDate="15-11-2026"
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', color: '#CBD5E1', fontSize: '14.5px', lineHeight: 1.75 }}>
+        {/* Commitment */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            Our Refund Commitment
+          </h2>
+          <p style={{ margin: 0 }}>
+            At AstroRashi, we aim to provide a transparent subscription experience. This policy explains how refund requests for our digital services and subscriptions are handled.
+          </p>
+        </section>
+
+        {/* 1. Digital Services */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            1. Digital Services
+          </h2>
+          <p style={{ margin: 0 }}>
+            AstroRashi provides digital services, including AI astrology conversations, reports, calculations and premium features. Digital services may become available immediately after successful payment.
+          </p>
+        </section>
+
+        {/* 2. Refund Eligibility */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            2. Refund Eligibility
+          </h2>
+          <p style={{ margin: '0 0 10px' }}>Refund requests may be considered in situations such as:</p>
+          <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px', color: '#94A3B8' }}>
+            <li>Duplicate payments for the same subscription.</li>
+            <li>Successful payment without subscription activation due to a verified technical issue.</li>
+            <li>Incorrect charges or billing errors.</li>
+            <li>Other circumstances where a refund is required under applicable law.</li>
+          </ul>
+        </section>
+
+        {/* 3. Non-Refundable Situations */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            3. Non-Refundable Situations
+          </h2>
+          <p style={{ margin: '0 0 10px' }}>Subject to applicable consumer protection laws, refunds may not be available for:</p>
+          <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px', color: '#94A3B8' }}>
+            <li>Services that have already been accessed or consumed.</li>
+            <li>Completed digital reports or generated content.</li>
+            <li>Change of mind after accessing a digital service.</li>
+            <li>Failure to cancel before a disclosed automatic renewal date.</li>
+          </ul>
+        </section>
+
+        {/* 4. Subscription Cancellation */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            4. Subscription Cancellation
+          </h2>
+          <p style={{ margin: 0 }}>
+            You can cancel an active subscription to prevent future renewal charges. Cancellation does not necessarily result in a refund for the current billing period.
+          </p>
+        </section>
+
+        {/* 5. How to Request a Refund */}
+        <section style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            5. How to Request a Refund
+          </h2>
+          <p style={{ margin: '0 0 10px' }}>
+            Send an email to <a href="mailto:soumick.com@gmail.com" style={{ color: '#F97316', fontWeight: 700, textDecoration: 'underline' }}>soumick.com@gmail.com</a> with:
+          </p>
+          <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px', color: '#CBD5E1' }}>
+            <li>Registered email address.</li>
+            <li>Transaction ID.</li>
+            <li>Subscription plan.</li>
+            <li>Payment date.</li>
+            <li>Reason for requesting a refund.</li>
+          </ul>
+        </section>
+
+        {/* 6. Refund Processing */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            6. Refund Processing
+          </h2>
+          <p style={{ margin: 0 }}>
+            Eligible requests will be reviewed within 5–7 business days. Approved refunds will be processed through the original payment method wherever possible. The time taken for the amount to appear depends on the payment provider and banking institution.
+          </p>
+        </section>
+
+        {/* 7. Contact */}
+        <section style={{ padding: '16px', backgroundColor: 'rgba(249, 115, 22, 0.08)', borderRadius: '10px', border: '1px solid rgba(249, 115, 22, 0.25)' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 8px' }}>
+            7. Contact
+          </h2>
+          <p style={{ margin: 0 }}>
+            For refund-related assistance, contact{' '}
+            <a href="mailto:soumick.com@gmail.com" style={{ color: '#F97316', textDecoration: 'underline', fontWeight: 700 }}>
+              soumick.com@gmail.com
+            </a>
+            .
+          </p>
+        </section>
+      </div>
+    </CompanyPageLayout>
+  );
+}
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: app/terms-of-service/page.tsx
+ORIGINAL BYTE LENGTH: 8955
+====================================================================================================
+
+import React from 'react';
+import type { Metadata } from 'next';
+import { CompanyPageLayout } from '@/components/company/CompanyPageLayout';
+
+export const metadata: Metadata = {
+  title: 'Terms of Service — AstroRashi',
+  description: 'Terms of Service for AstroRashi. User agreement, astrological advisory terms, account policies and subscription rules.',
+};
+
+export default function TermsOfServicePage() {
+  return (
+    <CompanyPageLayout
+      badge="LEGAL &amp; AGREEMENTS"
+      title="Terms of Service"
+      effectiveDate="15-11-2026"
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '28px', color: '#CBD5E1', fontSize: '14.5px', lineHeight: 1.75 }}>
+        {/* 1. Acceptance */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            1. Acceptance of Terms
+          </h2>
+          <p style={{ margin: 0 }}>
+            By accessing or using AstroRashi, you agree to these Terms of Service. If you do not agree, please discontinue using our services.
+          </p>
+        </section>
+
+        {/* 2. Our Services */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            2. Our Services
+          </h2>
+          <p style={{ margin: 0 }}>
+            AstroRashi provides AI-powered astrology conversations, Vedic and Western astrology information, birth chart calculations, Panchang, horoscopes, calculators and related digital services.
+          </p>
+        </section>
+
+        {/* 3. User Accounts */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            3. User Accounts
+          </h2>
+          <p style={{ margin: '0 0 10px' }}>You agree to:</p>
+          <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px', color: '#94A3B8' }}>
+            <li>Provide accurate registration information.</li>
+            <li>Keep your login credentials secure.</li>
+            <li>Maintain the security of your account.</li>
+            <li>Notify us of unauthorized account access.</li>
+            <li>Avoid sharing accounts where prohibited by your subscription plan.</li>
+          </ul>
+        </section>
+
+        {/* 4. Birth Information */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            4. Birth Information
+          </h2>
+          <p style={{ margin: 0 }}>
+            You are responsible for providing accurate birth details. Incorrect birth dates, times or locations may affect the accuracy of calculated charts and interpretations.
+          </p>
+        </section>
+
+        {/* 5. AI-Generated Content */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            5. AI-Generated Content
+          </h2>
+          <p style={{ margin: 0 }}>
+            AstroRashi uses artificial intelligence to generate astrology-related responses and interpretations. AI responses may occasionally be inaccurate, incomplete or inconsistent. We do not guarantee that every response will be correct or suitable for your individual circumstances.
+          </p>
+        </section>
+
+        {/* 6. No Professional Advice */}
+        <section style={{ padding: '16px', backgroundColor: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '10px' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FCD34D', margin: '0 0 8px' }}>
+            6. No Professional Advice
+          </h2>
+          <p style={{ margin: 0, color: '#FEF3C7', fontSize: '14px' }}>
+            AstroRashi does not provide professional medical, legal, financial, investment or psychological advice. Astrological content should not be used as the sole basis for important life decisions.
+          </p>
+        </section>
+
+        {/* 7. Subscriptions and Payments */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            7. Subscriptions and Payments
+          </h2>
+          <p style={{ margin: 0 }}>
+            Paid features are available under the subscription plans displayed on our platform. Subscription pricing, billing periods, trial periods, renewal terms and applicable taxes will be disclosed before purchase. Where automatic renewal applies, the renewal terms will be presented during checkout.
+          </p>
+        </section>
+
+        {/* 8. Cancellation */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            8. Cancellation
+          </h2>
+          <p style={{ margin: 0 }}>
+            Users may cancel subscriptions through the available account or subscription management options. Cancellation generally prevents future renewals but does not automatically entitle users to a refund for an already-paid period, subject to applicable law and our Refund Policy.
+          </p>
+        </section>
+
+        {/* 9. Prohibited Activities */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            9. Prohibited Activities
+          </h2>
+          <p style={{ margin: '0 0 10px' }}>You must not:</p>
+          <ul style={{ paddingLeft: '20px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px', color: '#94A3B8' }}>
+            <li>Use the platform for unlawful purposes.</li>
+            <li>Attempt unauthorized access to our systems.</li>
+            <li>Distribute malicious software.</li>
+            <li>Interfere with platform functionality.</li>
+            <li>Copy, reproduce or commercially exploit protected content without permission.</li>
+            <li>Abuse or manipulate platform services.</li>
+          </ul>
+        </section>
+
+        {/* 10. Intellectual Property */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            10. Intellectual Property
+          </h2>
+          <p style={{ margin: 0 }}>
+            The AstroRashi name, branding, website design, software, original content and other protected materials belong to their respective owners and may not be used without authorization.
+          </p>
+        </section>
+
+        {/* 11. Service Availability */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            11. Service Availability
+          </h2>
+          <p style={{ margin: 0 }}>
+            We aim to maintain reliable services but cannot guarantee uninterrupted availability. Maintenance, technical issues or third-party service disruptions may temporarily affect access.
+          </p>
+        </section>
+
+        {/* 12. Limitation of Liability */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            12. Limitation of Liability
+          </h2>
+          <p style={{ margin: 0 }}>
+            To the extent permitted by applicable law, AstroRashi shall not be liable for indirect or consequential losses arising from the use of AI-generated astrology content or temporary service interruptions. Nothing in these terms excludes liability that cannot legally be excluded.
+          </p>
+        </section>
+
+        {/* 13. Changes to Terms */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            13. Changes to Terms
+          </h2>
+          <p style={{ margin: 0 }}>
+            We may revise these terms periodically. Updated terms will be published on this page.
+          </p>
+        </section>
+
+        {/* 14. Governing Law */}
+        <section>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 10px' }}>
+            14. Governing Law
+          </h2>
+          <p style={{ margin: 0 }}>
+            These terms are governed by the laws of India, subject to applicable consumer protection laws.
+          </p>
+        </section>
+
+        {/* 15. Contact */}
+        <section style={{ padding: '16px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '10px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 8px' }}>
+            15. Contact
+          </h2>
+          <p style={{ margin: 0 }}>
+            For questions about these terms, contact{' '}
+            <a href="mailto:soumick.com@gmail.com" style={{ color: '#F97316', textDecoration: 'underline', fontWeight: 650 }}>
+              soumick.com@gmail.com
+            </a>
+            .
+          </p>
+        </section>
+      </div>
+    </CompanyPageLayout>
+  );
+}
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: app/your-data-privacy/page.tsx
+ORIGINAL BYTE LENGTH: 15912
+====================================================================================================
+
+'use client';
+
+import React, { useState } from 'react';
+import { CompanyPageLayout } from '@/components/company/CompanyPageLayout';
+import Link from 'next/link';
+import {
+  Lock,
+  Eye,
+  Edit,
+  Trash2,
+  Sliders,
+  HelpCircle,
+  ShieldCheck,
+  Send,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+
+export default function YourDataPrivacyPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [requestType, setRequestType] = useState('Access Your Data');
+  const [details, setDetails] = useState('');
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [referenceId, setReferenceId] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (!name.trim()) {
+      setErrorMsg('Please enter your full name.');
+      return;
+    }
+    if (!email.trim() || !email.includes('@')) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/privacy-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          requestType,
+          message: details,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setIsSuccess(true);
+        setReferenceId(data.referenceId || `DPR-${Date.now().toString().slice(-6)}`);
+      } else {
+        setErrorMsg(data.error || 'Failed to submit privacy request.');
+      }
+    } catch (err: any) {
+      setErrorMsg('A network error occurred. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <CompanyPageLayout
+      badge="YOUR DATA & PRIVACY"
+      title="Your Data Belongs to You"
+      subtitle="At AstroRashi, we believe users should have transparency and control over their personal information. We aim to provide clear information about the data associated with your account and the ways you can manage it."
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '36px', color: '#CBD5E1', fontSize: '15px', lineHeight: 1.75 }}>
+        {/* What Information May We Collect? */}
+        <div>
+          <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 14px' }}>
+            What Information May We Collect?
+          </h2>
+          <ul style={{ paddingLeft: '22px', margin: 0, display: 'flex', flexDirection: 'column', gap: '8px', color: '#94A3B8' }}>
+            <li><strong style={{ color: '#E2E8F0' }}>Account information:</strong> such as your name and email address.</li>
+            <li><strong style={{ color: '#E2E8F0' }}>Birth details:</strong> including date, time and place of birth, when provided for astrology services.</li>
+            <li><strong style={{ color: '#E2E8F0' }}>User preferences:</strong> including selected languages and astrological calculation traditions.</li>
+            <li><strong style={{ color: '#E2E8F0' }}>Conversations and information:</strong> submitted to the AI astrologer.</li>
+            <li><strong style={{ color: '#E2E8F0' }}>Subscription and transaction information:</strong> plan tiers and billing records.</li>
+            <li><strong style={{ color: '#E2E8F0' }}>Technical information:</strong> such as device details, usage logs and cookie preferences.</li>
+          </ul>
+        </div>
+
+        {/* Your Data Controls */}
+        <div>
+          <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#FFFFFF', margin: '0 0 14px' }}>
+            Your Data Controls
+          </h2>
+          <p style={{ margin: '0 0 16px', color: '#94A3B8' }}>
+            Depending on the information and applicable law, you may request:
+          </p>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+            {/* 1. Access */}
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#F97316', fontWeight: 800, fontSize: '15px', marginBottom: '6px' }}>
+                <Eye size={18} />
+                <span>1. Access Your Data</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                Request a copy of the personal information associated with your account.
+              </p>
+            </div>
+
+            {/* 2. Correct */}
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#38BDF8', fontWeight: 800, fontSize: '15px', marginBottom: '6px' }}>
+                <Edit size={18} />
+                <span>2. Correct Your Information</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                Request corrections to inaccurate personal information.
+              </p>
+            </div>
+
+            {/* 3. Delete */}
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#EF4444', fontWeight: 800, fontSize: '15px', marginBottom: '6px' }}>
+                <Trash2 size={18} />
+                <span>3. Delete Your Account</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                Request account deletion and the removal of associated personal information, subject to applicable legal retention requirements.
+              </p>
+            </div>
+
+            {/* 4. Preferences */}
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#A855F7', fontWeight: 800, fontSize: '15px', marginBottom: '6px' }}>
+                <Sliders size={18} />
+                <span>4. Manage Your Preferences</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                Control available communication, language and cookie preferences.
+              </p>
+            </div>
+
+            {/* 5. Privacy Enquiries */}
+            <div style={{ padding: '18px', backgroundColor: 'rgba(255, 255, 255, 0.03)', borderRadius: '12px', border: '1px solid rgba(255, 255, 255, 0.08)', gridColumn: 'span 2' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#10B981', fontWeight: 800, fontSize: '15px', marginBottom: '6px' }}>
+                <HelpCircle size={18} />
+                <span>5. Privacy Enquiries</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13px', color: '#94A3B8' }}>
+                Contact us regarding questions about how your information is collected and processed.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Request Your Data Section & Form */}
+        <div
+          style={{
+            padding: '24px',
+            backgroundColor: 'rgba(255, 255, 255, 0.02)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '14px',
+          }}
+        >
+          <h3 style={{ margin: '0 0 10px', fontSize: '19px', fontWeight: 800, color: '#FFFFFF' }}>
+            Request Your Data
+          </h3>
+          <p style={{ margin: '0 0 20px', color: '#94A3B8', fontSize: '13.5px' }}>
+            Users can submit privacy-related requests through this form using the subject &quot;Privacy &amp; Data Request&quot;. We may need to verify your identity before processing certain requests.
+          </p>
+
+          {isSuccess ? (
+            <div
+              style={{
+                padding: '20px',
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                border: '1px solid rgba(16, 185, 129, 0.35)',
+                borderRadius: '10px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#6EE7B7', fontWeight: 800 }}>
+                <CheckCircle2 size={20} />
+                <span>Privacy Request Submitted Successfully</span>
+              </div>
+              <p style={{ margin: 0, fontSize: '13.5px', color: '#D1FAE5' }}>
+                Reference ID: <strong style={{ color: '#FFFFFF' }}>{referenceId}</strong>. We will review your request and contact you at <strong style={{ color: '#FFFFFF' }}>{email}</strong> within statutory timelines.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              {errorMsg && (
+                <div style={{ padding: '10px 14px', backgroundColor: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.35)', borderRadius: '8px', color: '#FCA5A5', fontSize: '13px' }}>
+                  {errorMsg}
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '12.5px', fontWeight: 700, color: '#CBD5E1' }}>Full Name *</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your legal name"
+                    required
+                    style={{
+                      padding: '10px 12px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      borderRadius: '8px',
+                      color: '#FFFFFF',
+                      fontSize: '13.5px',
+                    }}
+                  />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '12.5px', fontWeight: 700, color: '#CBD5E1' }}>Registered Email Address *</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="account.email@example.com"
+                    required
+                    style={{
+                      padding: '10px 12px',
+                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.15)',
+                      borderRadius: '8px',
+                      color: '#FFFFFF',
+                      fontSize: '13.5px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, color: '#CBD5E1' }}>Request Type *</label>
+                <select
+                  value={requestType}
+                  onChange={(e) => setRequestType(e.target.value)}
+                  style={{
+                    padding: '10px 12px',
+                    backgroundColor: '#12141F',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    borderRadius: '8px',
+                    color: '#FFFFFF',
+                    fontSize: '13.5px',
+                  }}
+                >
+                  <option value="Access Your Data">Access Your Data (Export personal record)</option>
+                  <option value="Correct Your Information">Correct Your Information (Rectify stored details)</option>
+                  <option value="Delete Your Account">Delete Your Account &amp; Erase Birth Data</option>
+                  <option value="Manage Your Preferences">Manage Communication &amp; Cookie Preferences</option>
+                  <option value="Privacy Enquiry">General Privacy Enquiry</option>
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '12.5px', fontWeight: 700, color: '#CBD5E1' }}>Request Details / Verification Context</label>
+                <textarea
+                  value={details}
+                  onChange={(e) => setDetails(e.target.value)}
+                  placeholder="Provide any additional account identifiers or specifics regarding your request..."
+                  rows={3}
+                  style={{
+                    padding: '10px 12px',
+                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid rgba(255, 255, 255, 0.15)',
+                    borderRadius: '8px',
+                    color: '#FFFFFF',
+                    fontSize: '13.5px',
+                    resize: 'vertical',
+                    fontFamily: 'inherit',
+                  }}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                style={{
+                  alignSelf: 'flex-start',
+                  padding: '10px 24px',
+                  background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  color: '#FFFFFF',
+                  fontWeight: 700,
+                  fontSize: '13.5px',
+                  cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                }}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={15} className="animate-spin" />
+                    <span>Submitting Request...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={14} />
+                    <span>Submit Privacy Request</span>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Our Commitment */}
+        <div
+          style={{
+            padding: '20px',
+            backgroundColor: 'rgba(16, 185, 129, 0.08)',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+            borderRadius: '12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#6EE7B7', fontWeight: 800, fontSize: '15px' }}>
+            <ShieldCheck size={18} />
+            <span>Our Commitment</span>
+          </div>
+          <p style={{ margin: 0, fontSize: '13.5px', color: '#D1FAE5', lineHeight: 1.65 }}>
+            We aim to use appropriate technical and organizational safeguards to protect user information. We do not sell users&apos; personal birth details. For complete information, please read our{' '}
+            <Link href="/privacy-policy" style={{ color: '#F97316', fontWeight: 700, textDecoration: 'underline' }}>
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        </div>
+      </div>
+    </CompanyPageLayout>
+  );
+}
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/.guides/config.json
+ORIGINAL BYTE LENGTH: 236
+====================================================================================================
+
+{
+  "description": "A set of guides for interacting with the generated firebase dataconnect sdk",
+  "mcpServers": {
+    "firebase": {
+      "command": "npx",
+      "args": ["-y", "firebase-tools@latest", "experimental:mcp"]
+    }
+  }
+}
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/.guides/setup.md
+ORIGINAL BYTE LENGTH: 583
+====================================================================================================
+
+# Setup
+
+If the user hasn't already installed the SDK, always run the user's node package manager of choice, and install the package in the directory ../package.json.
+For more information on where the library is located, look at the connector.yaml file.
+
+```ts
+import { initializeApp } from 'firebase/app';
+
+initializeApp({
+  // fill in your project config here using the values from your Firebase project or from the `firebase_get_sdk_config` tool from the Firebase MCP server.
+});
+```
+
+Then, you can run the SDK as needed.
+```ts
+import { ... } from '@astronex/dataconnect';
+```
+
+
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/.guides/usage.md
+ORIGINAL BYTE LENGTH: 1596
+====================================================================================================
+
+# Basic Usage
+
+Always prioritize using a supported framework over using the generated SDK
+directly. Supported frameworks simplify the developer experience and help ensure
+best practices are followed.
+
+
+
+
+
+## Advanced Usage
+If a user is not using a supported framework, they can use the generated SDK directly.
+
+Here's an example of how to use it with the first 5 operations:
+
+```js
+import { upsertUser, createConsultationSession, addConsultationMessage, getUser, listUserSessions, getSessionMessages } from '@astronex/dataconnect';
+
+
+// Operation UpsertUser:  For variables, look at type UpsertUserVars in ../index.d.ts
+const { data } = await UpsertUser(dataConnect, upsertUserVars);
+
+// Operation CreateConsultationSession:  For variables, look at type CreateConsultationSessionVars in ../index.d.ts
+const { data } = await CreateConsultationSession(dataConnect, createConsultationSessionVars);
+
+// Operation AddConsultationMessage:  For variables, look at type AddConsultationMessageVars in ../index.d.ts
+const { data } = await AddConsultationMessage(dataConnect, addConsultationMessageVars);
+
+// Operation GetUser:  For variables, look at type GetUserVars in ../index.d.ts
+const { data } = await GetUser(dataConnect, getUserVars);
+
+// Operation ListUserSessions:  For variables, look at type ListUserSessionsVars in ../index.d.ts
+const { data } = await ListUserSessions(dataConnect, listUserSessionsVars);
+
+// Operation GetSessionMessages:  For variables, look at type GetSessionMessagesVars in ../index.d.ts
+const { data } = await GetSessionMessages(dataConnect, getSessionMessagesVars);
+
+
+```
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/README.md
+ORIGINAL BYTE LENGTH: 35237
+====================================================================================================
+
+# Generated TypeScript README
+This README will guide you through the process of using the generated JavaScript SDK package for the connector `astronex-connector`. It will also provide examples on how to use your generated SDK to call your Data Connect queries and mutations.
+
+***NOTE:** This README is generated alongside the generated SDK. If you make changes to this file, they will be overwritten when the SDK is regenerated.*
+
+# Table of Contents
+- [**Overview**](#generated-javascript-readme)
+- [**Accessing the connector**](#accessing-the-connector)
+  - [*Connecting to the local Emulator*](#connecting-to-the-local-emulator)
+- [**Queries**](#queries)
+  - [*GetUser*](#getuser)
+  - [*ListUserSessions*](#listusersessions)
+  - [*GetSessionMessages*](#getsessionmessages)
+- [**Mutations**](#mutations)
+  - [*UpsertUser*](#upsertuser)
+  - [*CreateConsultationSession*](#createconsultationsession)
+  - [*AddConsultationMessage*](#addconsultationmessage)
+
+# Accessing the connector
+A connector is a collection of Queries and Mutations. One SDK is generated for each connector - this SDK is generated for the connector `astronex-connector`. You can find more information about connectors in the [Data Connect documentation](https://firebase.google.com/docs/data-connect#how-does).
+
+You can use this generated SDK by importing from the package `@astronex/dataconnect` as shown below. Both CommonJS and ESM imports are supported.
+
+You can also follow the instructions from the [Data Connect documentation](https://firebase.google.com/docs/data-connect/web-sdk#set-client).
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@astronex/dataconnect';
+
+const dataConnect = getDataConnect(connectorConfig);
+```
+
+## Connecting to the local Emulator
+By default, the connector will connect to the production service.
+
+To connect to the emulator, you can use the following code.
+You can also follow the emulator instructions from the [Data Connect documentation](https://firebase.google.com/docs/data-connect/web-sdk#instrument-clients).
+
+```typescript
+import { connectDataConnectEmulator, getDataConnect } from 'firebase/data-connect';
+import { connectorConfig } from '@astronex/dataconnect';
+
+const dataConnect = getDataConnect(connectorConfig);
+connectDataConnectEmulator(dataConnect, 'localhost', 9399);
+```
+
+After it's initialized, you can call your Data Connect [queries](#queries) and [mutations](#mutations) from your generated SDK.
+
+# Queries
+
+There are two ways to execute a Data Connect Query using the generated Web SDK:
+- Using a Query Reference function, which returns a `QueryRef`
+  - The `QueryRef` can be used as an argument to `executeQuery()`, which will execute the Query and return a `QueryPromise`
+- Using an action shortcut function, which returns a `QueryPromise`
+  - Calling the action shortcut function will execute the Query and return a `QueryPromise`
+
+The following is true for both the action shortcut function and the `QueryRef` function:
+- The `QueryPromise` returned will resolve to the result of the Query once it has finished executing
+- If the Query accepts arguments, both the action shortcut function and the `QueryRef` function accept a single argument: an object that contains all the required variables (and the optional variables) for the Query
+- Both functions can be called with or without passing in a `DataConnect` instance as an argument. If no `DataConnect` argument is passed in, then the generated SDK will call `getDataConnect(connectorConfig)` behind the scenes for you.
+
+Below are examples of how to use the `astronex-connector` connector's generated functions to execute each query. You can also follow the examples from the [Data Connect documentation](https://firebase.google.com/docs/data-connect/web-sdk#using-queries).
+
+## GetUser
+You can execute the `GetUser` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-sdk/index.d.ts](./index.d.ts):
+```typescript
+getUser(vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
+
+interface GetUserRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetUserVariables): QueryRef<GetUserData, GetUserVariables>;
+}
+export const getUserRef: GetUserRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getUser(dc: DataConnect, vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
+
+interface GetUserRef {
+  ...
+  (dc: DataConnect, vars: GetUserVariables): QueryRef<GetUserData, GetUserVariables>;
+}
+export const getUserRef: GetUserRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getUserRef:
+```typescript
+const name = getUserRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetUser` query requires an argument of type `GetUserVariables`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetUserVariables {
+  id: string;
+}
+```
+### Return Type
+Recall that executing the `GetUser` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetUserData`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetUserData {
+  user?: {
+    id: string;
+    email: string;
+    name: string;
+    phone?: string | null;
+    birthDate: string;
+    birthTime: string;
+    birthPlace: string;
+    latitude?: number | null;
+    longitude?: number | null;
+    timezone?: string | null;
+    gender?: string | null;
+    astrologySystem: string;
+    houseSystem: string;
+    zodiacSystem: string;
+    planTier: string;
+    isPremium: boolean;
+    avatarUrl?: string | null;
+    createdAt: TimestampString;
+    lastLoginAt: TimestampString;
+  } & User_Key;
+}
+```
+### Using `GetUser`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getUser, GetUserVariables } from '@astronex/dataconnect';
+
+// The `GetUser` query requires an argument of type `GetUserVariables`:
+const getUserVars: GetUserVariables = {
+  id: ..., 
+};
+
+// Call the `getUser()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getUser(getUserVars);
+// Variables can be defined inline as well.
+const { data } = await getUser({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getUser(dataConnect, getUserVars);
+
+console.log(data.user);
+
+// Or, you can use the `Promise` API.
+getUser(getUserVars).then((response) => {
+  const data = response.data;
+  console.log(data.user);
+});
+```
+
+### Using `GetUser`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getUserRef, GetUserVariables } from '@astronex/dataconnect';
+
+// The `GetUser` query requires an argument of type `GetUserVariables`:
+const getUserVars: GetUserVariables = {
+  id: ..., 
+};
+
+// Call the `getUserRef()` function to get a reference to the query.
+const ref = getUserRef(getUserVars);
+// Variables can be defined inline as well.
+const ref = getUserRef({ id: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getUserRef(dataConnect, getUserVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.user);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.user);
+});
+```
+
+## ListUserSessions
+You can execute the `ListUserSessions` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-sdk/index.d.ts](./index.d.ts):
+```typescript
+listUserSessions(vars: ListUserSessionsVariables, options?: ExecuteQueryOptions): QueryPromise<ListUserSessionsData, ListUserSessionsVariables>;
+
+interface ListUserSessionsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListUserSessionsVariables): QueryRef<ListUserSessionsData, ListUserSessionsVariables>;
+}
+export const listUserSessionsRef: ListUserSessionsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listUserSessions(dc: DataConnect, vars: ListUserSessionsVariables, options?: ExecuteQueryOptions): QueryPromise<ListUserSessionsData, ListUserSessionsVariables>;
+
+interface ListUserSessionsRef {
+  ...
+  (dc: DataConnect, vars: ListUserSessionsVariables): QueryRef<ListUserSessionsData, ListUserSessionsVariables>;
+}
+export const listUserSessionsRef: ListUserSessionsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listUserSessionsRef:
+```typescript
+const name = listUserSessionsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListUserSessions` query requires an argument of type `ListUserSessionsVariables`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListUserSessionsVariables {
+  userId: string;
+}
+```
+### Return Type
+Recall that executing the `ListUserSessions` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListUserSessionsData`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListUserSessionsData {
+  consultationSessions: ({
+    id: UUIDString;
+    specialistId: string;
+    specialistName: string;
+    startedAt: TimestampString;
+    updatedAt: TimestampString;
+  } & ConsultationSession_Key)[];
+}
+```
+### Using `ListUserSessions`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listUserSessions, ListUserSessionsVariables } from '@astronex/dataconnect';
+
+// The `ListUserSessions` query requires an argument of type `ListUserSessionsVariables`:
+const listUserSessionsVars: ListUserSessionsVariables = {
+  userId: ..., 
+};
+
+// Call the `listUserSessions()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listUserSessions(listUserSessionsVars);
+// Variables can be defined inline as well.
+const { data } = await listUserSessions({ userId: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listUserSessions(dataConnect, listUserSessionsVars);
+
+console.log(data.consultationSessions);
+
+// Or, you can use the `Promise` API.
+listUserSessions(listUserSessionsVars).then((response) => {
+  const data = response.data;
+  console.log(data.consultationSessions);
+});
+```
+
+### Using `ListUserSessions`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listUserSessionsRef, ListUserSessionsVariables } from '@astronex/dataconnect';
+
+// The `ListUserSessions` query requires an argument of type `ListUserSessionsVariables`:
+const listUserSessionsVars: ListUserSessionsVariables = {
+  userId: ..., 
+};
+
+// Call the `listUserSessionsRef()` function to get a reference to the query.
+const ref = listUserSessionsRef(listUserSessionsVars);
+// Variables can be defined inline as well.
+const ref = listUserSessionsRef({ userId: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listUserSessionsRef(dataConnect, listUserSessionsVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.consultationSessions);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.consultationSessions);
+});
+```
+
+## GetSessionMessages
+You can execute the `GetSessionMessages` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-sdk/index.d.ts](./index.d.ts):
+```typescript
+getSessionMessages(vars: GetSessionMessagesVariables, options?: ExecuteQueryOptions): QueryPromise<GetSessionMessagesData, GetSessionMessagesVariables>;
+
+interface GetSessionMessagesRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetSessionMessagesVariables): QueryRef<GetSessionMessagesData, GetSessionMessagesVariables>;
+}
+export const getSessionMessagesRef: GetSessionMessagesRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+getSessionMessages(dc: DataConnect, vars: GetSessionMessagesVariables, options?: ExecuteQueryOptions): QueryPromise<GetSessionMessagesData, GetSessionMessagesVariables>;
+
+interface GetSessionMessagesRef {
+  ...
+  (dc: DataConnect, vars: GetSessionMessagesVariables): QueryRef<GetSessionMessagesData, GetSessionMessagesVariables>;
+}
+export const getSessionMessagesRef: GetSessionMessagesRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the getSessionMessagesRef:
+```typescript
+const name = getSessionMessagesRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `GetSessionMessages` query requires an argument of type `GetSessionMessagesVariables`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface GetSessionMessagesVariables {
+  sessionId: UUIDString;
+}
+```
+### Return Type
+Recall that executing the `GetSessionMessages` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `GetSessionMessagesData`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface GetSessionMessagesData {
+  consultationMessages: ({
+    id: UUIDString;
+    role: string;
+    content: string;
+    thinking?: string | null;
+    groundingQuery?: string | null;
+    createdAt: TimestampString;
+  } & ConsultationMessage_Key)[];
+}
+```
+### Using `GetSessionMessages`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, getSessionMessages, GetSessionMessagesVariables } from '@astronex/dataconnect';
+
+// The `GetSessionMessages` query requires an argument of type `GetSessionMessagesVariables`:
+const getSessionMessagesVars: GetSessionMessagesVariables = {
+  sessionId: ..., 
+};
+
+// Call the `getSessionMessages()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await getSessionMessages(getSessionMessagesVars);
+// Variables can be defined inline as well.
+const { data } = await getSessionMessages({ sessionId: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await getSessionMessages(dataConnect, getSessionMessagesVars);
+
+console.log(data.consultationMessages);
+
+// Or, you can use the `Promise` API.
+getSessionMessages(getSessionMessagesVars).then((response) => {
+  const data = response.data;
+  console.log(data.consultationMessages);
+});
+```
+
+### Using `GetSessionMessages`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, getSessionMessagesRef, GetSessionMessagesVariables } from '@astronex/dataconnect';
+
+// The `GetSessionMessages` query requires an argument of type `GetSessionMessagesVariables`:
+const getSessionMessagesVars: GetSessionMessagesVariables = {
+  sessionId: ..., 
+};
+
+// Call the `getSessionMessagesRef()` function to get a reference to the query.
+const ref = getSessionMessagesRef(getSessionMessagesVars);
+// Variables can be defined inline as well.
+const ref = getSessionMessagesRef({ sessionId: ..., });
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = getSessionMessagesRef(dataConnect, getSessionMessagesVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.consultationMessages);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.consultationMessages);
+});
+```
+
+# Mutations
+
+There are two ways to execute a Data Connect Mutation using the generated Web SDK:
+- Using a Mutation Reference function, which returns a `MutationRef`
+  - The `MutationRef` can be used as an argument to `executeMutation()`, which will execute the Mutation and return a `MutationPromise`
+- Using an action shortcut function, which returns a `MutationPromise`
+  - Calling the action shortcut function will execute the Mutation and return a `MutationPromise`
+
+The following is true for both the action shortcut function and the `MutationRef` function:
+- The `MutationPromise` returned will resolve to the result of the Mutation once it has finished executing
+- If the Mutation accepts arguments, both the action shortcut function and the `MutationRef` function accept a single argument: an object that contains all the required variables (and the optional variables) for the Mutation
+- Both functions can be called with or without passing in a `DataConnect` instance as an argument. If no `DataConnect` argument is passed in, then the generated SDK will call `getDataConnect(connectorConfig)` behind the scenes for you.
+
+Below are examples of how to use the `astronex-connector` connector's generated functions to execute each mutation. You can also follow the examples from the [Data Connect documentation](https://firebase.google.com/docs/data-connect/web-sdk#using-mutations).
+
+## UpsertUser
+You can execute the `UpsertUser` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-sdk/index.d.ts](./index.d.ts):
+```typescript
+upsertUser(vars: UpsertUserVariables): MutationPromise<UpsertUserData, UpsertUserVariables>;
+
+interface UpsertUserRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpsertUserVariables): MutationRef<UpsertUserData, UpsertUserVariables>;
+}
+export const upsertUserRef: UpsertUserRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+upsertUser(dc: DataConnect, vars: UpsertUserVariables): MutationPromise<UpsertUserData, UpsertUserVariables>;
+
+interface UpsertUserRef {
+  ...
+  (dc: DataConnect, vars: UpsertUserVariables): MutationRef<UpsertUserData, UpsertUserVariables>;
+}
+export const upsertUserRef: UpsertUserRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the upsertUserRef:
+```typescript
+const name = upsertUserRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `UpsertUser` mutation requires an argument of type `UpsertUserVariables`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface UpsertUserVariables {
+  id: string;
+  email: string;
+  name: string;
+  phone?: string | null;
+  birthDate: string;
+  birthTime: string;
+  birthPlace: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  timezone?: string | null;
+  gender?: string | null;
+  astrologySystem?: string | null;
+  houseSystem?: string | null;
+  zodiacSystem?: string | null;
+  planTier?: string | null;
+  isPremium?: boolean | null;
+  avatarUrl?: string | null;
+}
+```
+### Return Type
+Recall that executing the `UpsertUser` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `UpsertUserData`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface UpsertUserData {
+  user_upsert: User_Key;
+}
+```
+### Using `UpsertUser`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, upsertUser, UpsertUserVariables } from '@astronex/dataconnect';
+
+// The `UpsertUser` mutation requires an argument of type `UpsertUserVariables`:
+const upsertUserVars: UpsertUserVariables = {
+  id: ..., 
+  email: ..., 
+  name: ..., 
+  phone: ..., // optional
+  birthDate: ..., 
+  birthTime: ..., 
+  birthPlace: ..., 
+  latitude: ..., // optional
+  longitude: ..., // optional
+  timezone: ..., // optional
+  gender: ..., // optional
+  astrologySystem: ..., // optional
+  houseSystem: ..., // optional
+  zodiacSystem: ..., // optional
+  planTier: ..., // optional
+  isPremium: ..., // optional
+  avatarUrl: ..., // optional
+};
+
+// Call the `upsertUser()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await upsertUser(upsertUserVars);
+// Variables can be defined inline as well.
+const { data } = await upsertUser({ id: ..., email: ..., name: ..., phone: ..., birthDate: ..., birthTime: ..., birthPlace: ..., latitude: ..., longitude: ..., timezone: ..., gender: ..., astrologySystem: ..., houseSystem: ..., zodiacSystem: ..., planTier: ..., isPremium: ..., avatarUrl: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await upsertUser(dataConnect, upsertUserVars);
+
+console.log(data.user_upsert);
+
+// Or, you can use the `Promise` API.
+upsertUser(upsertUserVars).then((response) => {
+  const data = response.data;
+  console.log(data.user_upsert);
+});
+```
+
+### Using `UpsertUser`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, upsertUserRef, UpsertUserVariables } from '@astronex/dataconnect';
+
+// The `UpsertUser` mutation requires an argument of type `UpsertUserVariables`:
+const upsertUserVars: UpsertUserVariables = {
+  id: ..., 
+  email: ..., 
+  name: ..., 
+  phone: ..., // optional
+  birthDate: ..., 
+  birthTime: ..., 
+  birthPlace: ..., 
+  latitude: ..., // optional
+  longitude: ..., // optional
+  timezone: ..., // optional
+  gender: ..., // optional
+  astrologySystem: ..., // optional
+  houseSystem: ..., // optional
+  zodiacSystem: ..., // optional
+  planTier: ..., // optional
+  isPremium: ..., // optional
+  avatarUrl: ..., // optional
+};
+
+// Call the `upsertUserRef()` function to get a reference to the mutation.
+const ref = upsertUserRef(upsertUserVars);
+// Variables can be defined inline as well.
+const ref = upsertUserRef({ id: ..., email: ..., name: ..., phone: ..., birthDate: ..., birthTime: ..., birthPlace: ..., latitude: ..., longitude: ..., timezone: ..., gender: ..., astrologySystem: ..., houseSystem: ..., zodiacSystem: ..., planTier: ..., isPremium: ..., avatarUrl: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = upsertUserRef(dataConnect, upsertUserVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.user_upsert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.user_upsert);
+});
+```
+
+## CreateConsultationSession
+You can execute the `CreateConsultationSession` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-sdk/index.d.ts](./index.d.ts):
+```typescript
+createConsultationSession(vars: CreateConsultationSessionVariables): MutationPromise<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+
+interface CreateConsultationSessionRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateConsultationSessionVariables): MutationRef<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+}
+export const createConsultationSessionRef: CreateConsultationSessionRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+createConsultationSession(dc: DataConnect, vars: CreateConsultationSessionVariables): MutationPromise<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+
+interface CreateConsultationSessionRef {
+  ...
+  (dc: DataConnect, vars: CreateConsultationSessionVariables): MutationRef<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+}
+export const createConsultationSessionRef: CreateConsultationSessionRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the createConsultationSessionRef:
+```typescript
+const name = createConsultationSessionRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `CreateConsultationSession` mutation requires an argument of type `CreateConsultationSessionVariables`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface CreateConsultationSessionVariables {
+  userId: string;
+  specialistId: string;
+  specialistName: string;
+}
+```
+### Return Type
+Recall that executing the `CreateConsultationSession` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `CreateConsultationSessionData`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface CreateConsultationSessionData {
+  consultationSession_insert: ConsultationSession_Key;
+}
+```
+### Using `CreateConsultationSession`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, createConsultationSession, CreateConsultationSessionVariables } from '@astronex/dataconnect';
+
+// The `CreateConsultationSession` mutation requires an argument of type `CreateConsultationSessionVariables`:
+const createConsultationSessionVars: CreateConsultationSessionVariables = {
+  userId: ..., 
+  specialistId: ..., 
+  specialistName: ..., 
+};
+
+// Call the `createConsultationSession()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await createConsultationSession(createConsultationSessionVars);
+// Variables can be defined inline as well.
+const { data } = await createConsultationSession({ userId: ..., specialistId: ..., specialistName: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await createConsultationSession(dataConnect, createConsultationSessionVars);
+
+console.log(data.consultationSession_insert);
+
+// Or, you can use the `Promise` API.
+createConsultationSession(createConsultationSessionVars).then((response) => {
+  const data = response.data;
+  console.log(data.consultationSession_insert);
+});
+```
+
+### Using `CreateConsultationSession`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, createConsultationSessionRef, CreateConsultationSessionVariables } from '@astronex/dataconnect';
+
+// The `CreateConsultationSession` mutation requires an argument of type `CreateConsultationSessionVariables`:
+const createConsultationSessionVars: CreateConsultationSessionVariables = {
+  userId: ..., 
+  specialistId: ..., 
+  specialistName: ..., 
+};
+
+// Call the `createConsultationSessionRef()` function to get a reference to the mutation.
+const ref = createConsultationSessionRef(createConsultationSessionVars);
+// Variables can be defined inline as well.
+const ref = createConsultationSessionRef({ userId: ..., specialistId: ..., specialistName: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = createConsultationSessionRef(dataConnect, createConsultationSessionVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.consultationSession_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.consultationSession_insert);
+});
+```
+
+## AddConsultationMessage
+You can execute the `AddConsultationMessage` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-sdk/index.d.ts](./index.d.ts):
+```typescript
+addConsultationMessage(vars: AddConsultationMessageVariables): MutationPromise<AddConsultationMessageData, AddConsultationMessageVariables>;
+
+interface AddConsultationMessageRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: AddConsultationMessageVariables): MutationRef<AddConsultationMessageData, AddConsultationMessageVariables>;
+}
+export const addConsultationMessageRef: AddConsultationMessageRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+addConsultationMessage(dc: DataConnect, vars: AddConsultationMessageVariables): MutationPromise<AddConsultationMessageData, AddConsultationMessageVariables>;
+
+interface AddConsultationMessageRef {
+  ...
+  (dc: DataConnect, vars: AddConsultationMessageVariables): MutationRef<AddConsultationMessageData, AddConsultationMessageVariables>;
+}
+export const addConsultationMessageRef: AddConsultationMessageRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the addConsultationMessageRef:
+```typescript
+const name = addConsultationMessageRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `AddConsultationMessage` mutation requires an argument of type `AddConsultationMessageVariables`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface AddConsultationMessageVariables {
+  sessionId: UUIDString;
+  role: string;
+  content: string;
+  thinking?: string | null;
+  groundingQuery?: string | null;
+}
+```
+### Return Type
+Recall that executing the `AddConsultationMessage` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `AddConsultationMessageData`, which is defined in [dataconnect-sdk/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface AddConsultationMessageData {
+  consultationMessage_insert: ConsultationMessage_Key;
+}
+```
+### Using `AddConsultationMessage`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, addConsultationMessage, AddConsultationMessageVariables } from '@astronex/dataconnect';
+
+// The `AddConsultationMessage` mutation requires an argument of type `AddConsultationMessageVariables`:
+const addConsultationMessageVars: AddConsultationMessageVariables = {
+  sessionId: ..., 
+  role: ..., 
+  content: ..., 
+  thinking: ..., // optional
+  groundingQuery: ..., // optional
+};
+
+// Call the `addConsultationMessage()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await addConsultationMessage(addConsultationMessageVars);
+// Variables can be defined inline as well.
+const { data } = await addConsultationMessage({ sessionId: ..., role: ..., content: ..., thinking: ..., groundingQuery: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await addConsultationMessage(dataConnect, addConsultationMessageVars);
+
+console.log(data.consultationMessage_insert);
+
+// Or, you can use the `Promise` API.
+addConsultationMessage(addConsultationMessageVars).then((response) => {
+  const data = response.data;
+  console.log(data.consultationMessage_insert);
+});
+```
+
+### Using `AddConsultationMessage`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, addConsultationMessageRef, AddConsultationMessageVariables } from '@astronex/dataconnect';
+
+// The `AddConsultationMessage` mutation requires an argument of type `AddConsultationMessageVariables`:
+const addConsultationMessageVars: AddConsultationMessageVariables = {
+  sessionId: ..., 
+  role: ..., 
+  content: ..., 
+  thinking: ..., // optional
+  groundingQuery: ..., // optional
+};
+
+// Call the `addConsultationMessageRef()` function to get a reference to the mutation.
+const ref = addConsultationMessageRef(addConsultationMessageVars);
+// Variables can be defined inline as well.
+const ref = addConsultationMessageRef({ sessionId: ..., role: ..., content: ..., thinking: ..., groundingQuery: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = addConsultationMessageRef(dataConnect, addConsultationMessageVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.consultationMessage_insert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.consultationMessage_insert);
+});
+```
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/esm/index.esm.js
+ORIGINAL BYTE LENGTH: 3853
+====================================================================================================
+
+import { queryRef, executeQuery, validateArgsWithOptions, mutationRef, executeMutation, validateArgs } from 'firebase/data-connect';
+
+export const connectorConfig = {
+  connector: 'astronex-connector',
+  service: 'astronex-service',
+  location: 'us-central1'
+};
+export const upsertUserRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpsertUser', inputVars);
+}
+upsertUserRef.operationName = 'UpsertUser';
+
+export function upsertUser(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(upsertUserRef(dcInstance, inputVars));
+}
+
+export const createConsultationSessionRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateConsultationSession', inputVars);
+}
+createConsultationSessionRef.operationName = 'CreateConsultationSession';
+
+export function createConsultationSession(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createConsultationSessionRef(dcInstance, inputVars));
+}
+
+export const addConsultationMessageRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'AddConsultationMessage', inputVars);
+}
+addConsultationMessageRef.operationName = 'AddConsultationMessage';
+
+export function addConsultationMessage(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(addConsultationMessageRef(dcInstance, inputVars));
+}
+
+export const getUserRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetUser', inputVars);
+}
+getUserRef.operationName = 'GetUser';
+
+export function getUser(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getUserRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
+export const listUserSessionsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListUserSessions', inputVars);
+}
+listUserSessionsRef.operationName = 'ListUserSessions';
+
+export function listUserSessions(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(listUserSessionsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
+export const getSessionMessagesRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetSessionMessages', inputVars);
+}
+getSessionMessagesRef.operationName = 'GetSessionMessages';
+
+export function getSessionMessages(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getSessionMessagesRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/esm/package.json
+ORIGINAL BYTE LENGTH: 17
+====================================================================================================
+
+{"type":"module"}
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/index.cjs.js
+ORIGINAL BYTE LENGTH: 4296
+====================================================================================================
+
+const { queryRef, executeQuery, validateArgsWithOptions, mutationRef, executeMutation, validateArgs } = require('firebase/data-connect');
+
+const connectorConfig = {
+  connector: 'astronex-connector',
+  service: 'astronex-service',
+  location: 'us-central1'
+};
+exports.connectorConfig = connectorConfig;
+
+const upsertUserRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpsertUser', inputVars);
+}
+upsertUserRef.operationName = 'UpsertUser';
+exports.upsertUserRef = upsertUserRef;
+
+exports.upsertUser = function upsertUser(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(upsertUserRef(dcInstance, inputVars));
+}
+;
+
+const createConsultationSessionRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'CreateConsultationSession', inputVars);
+}
+createConsultationSessionRef.operationName = 'CreateConsultationSession';
+exports.createConsultationSessionRef = createConsultationSessionRef;
+
+exports.createConsultationSession = function createConsultationSession(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(createConsultationSessionRef(dcInstance, inputVars));
+}
+;
+
+const addConsultationMessageRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'AddConsultationMessage', inputVars);
+}
+addConsultationMessageRef.operationName = 'AddConsultationMessage';
+exports.addConsultationMessageRef = addConsultationMessageRef;
+
+exports.addConsultationMessage = function addConsultationMessage(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(addConsultationMessageRef(dcInstance, inputVars));
+}
+;
+
+const getUserRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetUser', inputVars);
+}
+getUserRef.operationName = 'GetUser';
+exports.getUserRef = getUserRef;
+
+exports.getUser = function getUser(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getUserRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const listUserSessionsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListUserSessions', inputVars);
+}
+listUserSessionsRef.operationName = 'ListUserSessions';
+exports.listUserSessionsRef = listUserSessionsRef;
+
+exports.listUserSessions = function listUserSessions(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(listUserSessionsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+const getSessionMessagesRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'GetSessionMessages', inputVars);
+}
+getSessionMessagesRef.operationName = 'GetSessionMessages';
+exports.getSessionMessagesRef = getSessionMessagesRef;
+
+exports.getSessionMessages = function getSessionMessages(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, true);
+  return executeQuery(getSessionMessagesRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+;
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/index.d.ts
+ORIGINAL BYTE LENGTH: 7544
+====================================================================================================
+
+import { ConnectorConfig, DataConnect, QueryRef, QueryPromise, ExecuteQueryOptions, MutationRef, MutationPromise } from 'firebase/data-connect';
+
+export const connectorConfig: ConnectorConfig;
+
+export type TimestampString = string;
+export type UUIDString = string;
+export type Int64String = string;
+export type DateString = string;
+
+
+
+
+export interface AddConsultationMessageData {
+  consultationMessage_insert: ConsultationMessage_Key;
+}
+
+export interface AddConsultationMessageVariables {
+  sessionId: UUIDString;
+  role: string;
+  content: string;
+  thinking?: string | null;
+  groundingQuery?: string | null;
+}
+
+export interface ConsultationMessage_Key {
+  id: UUIDString;
+  __typename?: 'ConsultationMessage_Key';
+}
+
+export interface ConsultationSession_Key {
+  id: UUIDString;
+  __typename?: 'ConsultationSession_Key';
+}
+
+export interface CreateConsultationSessionData {
+  consultationSession_insert: ConsultationSession_Key;
+}
+
+export interface CreateConsultationSessionVariables {
+  userId: string;
+  specialistId: string;
+  specialistName: string;
+}
+
+export interface GetSessionMessagesData {
+  consultationMessages: ({
+    id: UUIDString;
+    role: string;
+    content: string;
+    thinking?: string | null;
+    groundingQuery?: string | null;
+    createdAt: TimestampString;
+  } & ConsultationMessage_Key)[];
+}
+
+export interface GetSessionMessagesVariables {
+  sessionId: UUIDString;
+}
+
+export interface GetUserData {
+  user?: {
+    id: string;
+    email: string;
+    name: string;
+    phone?: string | null;
+    birthDate: string;
+    birthTime: string;
+    birthPlace: string;
+    latitude?: number | null;
+    longitude?: number | null;
+    timezone?: string | null;
+    gender?: string | null;
+    astrologySystem: string;
+    houseSystem: string;
+    zodiacSystem: string;
+    planTier: string;
+    isPremium: boolean;
+    avatarUrl?: string | null;
+    createdAt: TimestampString;
+    lastLoginAt: TimestampString;
+  } & User_Key;
+}
+
+export interface GetUserVariables {
+  id: string;
+}
+
+export interface ListUserSessionsData {
+  consultationSessions: ({
+    id: UUIDString;
+    specialistId: string;
+    specialistName: string;
+    startedAt: TimestampString;
+    updatedAt: TimestampString;
+  } & ConsultationSession_Key)[];
+}
+
+export interface ListUserSessionsVariables {
+  userId: string;
+}
+
+export interface UpsertUserData {
+  user_upsert: User_Key;
+}
+
+export interface UpsertUserVariables {
+  id: string;
+  email: string;
+  name: string;
+  phone?: string | null;
+  birthDate: string;
+  birthTime: string;
+  birthPlace: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  timezone?: string | null;
+  gender?: string | null;
+  astrologySystem?: string | null;
+  houseSystem?: string | null;
+  zodiacSystem?: string | null;
+  planTier?: string | null;
+  isPremium?: boolean | null;
+  avatarUrl?: string | null;
+}
+
+export interface User_Key {
+  id: string;
+  __typename?: 'User_Key';
+}
+
+interface UpsertUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpsertUserVariables): MutationRef<UpsertUserData, UpsertUserVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpsertUserVariables): MutationRef<UpsertUserData, UpsertUserVariables>;
+  operationName: string;
+}
+export const upsertUserRef: UpsertUserRef;
+
+export function upsertUser(vars: UpsertUserVariables): MutationPromise<UpsertUserData, UpsertUserVariables>;
+export function upsertUser(dc: DataConnect, vars: UpsertUserVariables): MutationPromise<UpsertUserData, UpsertUserVariables>;
+
+interface CreateConsultationSessionRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: CreateConsultationSessionVariables): MutationRef<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: CreateConsultationSessionVariables): MutationRef<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+  operationName: string;
+}
+export const createConsultationSessionRef: CreateConsultationSessionRef;
+
+export function createConsultationSession(vars: CreateConsultationSessionVariables): MutationPromise<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+export function createConsultationSession(dc: DataConnect, vars: CreateConsultationSessionVariables): MutationPromise<CreateConsultationSessionData, CreateConsultationSessionVariables>;
+
+interface AddConsultationMessageRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: AddConsultationMessageVariables): MutationRef<AddConsultationMessageData, AddConsultationMessageVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: AddConsultationMessageVariables): MutationRef<AddConsultationMessageData, AddConsultationMessageVariables>;
+  operationName: string;
+}
+export const addConsultationMessageRef: AddConsultationMessageRef;
+
+export function addConsultationMessage(vars: AddConsultationMessageVariables): MutationPromise<AddConsultationMessageData, AddConsultationMessageVariables>;
+export function addConsultationMessage(dc: DataConnect, vars: AddConsultationMessageVariables): MutationPromise<AddConsultationMessageData, AddConsultationMessageVariables>;
+
+interface GetUserRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetUserVariables): QueryRef<GetUserData, GetUserVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetUserVariables): QueryRef<GetUserData, GetUserVariables>;
+  operationName: string;
+}
+export const getUserRef: GetUserRef;
+
+export function getUser(vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
+export function getUser(dc: DataConnect, vars: GetUserVariables, options?: ExecuteQueryOptions): QueryPromise<GetUserData, GetUserVariables>;
+
+interface ListUserSessionsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: ListUserSessionsVariables): QueryRef<ListUserSessionsData, ListUserSessionsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: ListUserSessionsVariables): QueryRef<ListUserSessionsData, ListUserSessionsVariables>;
+  operationName: string;
+}
+export const listUserSessionsRef: ListUserSessionsRef;
+
+export function listUserSessions(vars: ListUserSessionsVariables, options?: ExecuteQueryOptions): QueryPromise<ListUserSessionsData, ListUserSessionsVariables>;
+export function listUserSessions(dc: DataConnect, vars: ListUserSessionsVariables, options?: ExecuteQueryOptions): QueryPromise<ListUserSessionsData, ListUserSessionsVariables>;
+
+interface GetSessionMessagesRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: GetSessionMessagesVariables): QueryRef<GetSessionMessagesData, GetSessionMessagesVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: GetSessionMessagesVariables): QueryRef<GetSessionMessagesData, GetSessionMessagesVariables>;
+  operationName: string;
+}
+export const getSessionMessagesRef: GetSessionMessagesRef;
+
+export function getSessionMessages(vars: GetSessionMessagesVariables, options?: ExecuteQueryOptions): QueryPromise<GetSessionMessagesData, GetSessionMessagesVariables>;
+export function getSessionMessages(dc: DataConnect, vars: GetSessionMessagesVariables, options?: ExecuteQueryOptions): QueryPromise<GetSessionMessagesData, GetSessionMessagesVariables>;
+
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/dataconnect-sdk/package.json
+ORIGINAL BYTE LENGTH: 625
+====================================================================================================
+
+{
+  "name": "@astronex/dataconnect",
+  "version": "1.0.0",
+  "author": "Firebase <firebase-support@google.com> (https://firebase.google.com/)",
+  "description": "Generated SDK For astronex-connector",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": " >=18.0"
+  },
+  "typings": "index.d.ts",
+  "module": "esm/index.esm.js",
+  "main": "index.cjs.js",
+  "browser": "esm/index.esm.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.cjs.js",
+      "default": "./esm/index.esm.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "firebase": "^12.11.0"
+  }
+}
+
+
+====================================================================================================
+ORIGINAL FILE PATH: lib/mock/seed-data.ts
+ORIGINAL BYTE LENGTH: 5918
+====================================================================================================
+
+import {
+  CommunityPost,
+  NotificationItem,
+  SubscriptionPlan,
+  UserProfile,
+} from '@/types';
+
+export const INITIAL_USER: UserProfile = {
+  id: 'usr_astronex_demo',
+  name: 'Arya Sharma',
+  email: 'arya.sharma@example.com',
+  avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  birthDate: '1996-09-12',
+  birthTime: '14:30',
+  birthPlace: 'Varanasi, India',
+  latitude: 25.3176,
+  longitude: 82.9739,
+  timezone: 'Asia/Kolkata',
+  gender: 'Non-binary / Prefer not to say',
+  astrologySystem: 'western',
+  zodiacSystem: 'tropical',
+  houseSystem: 'placidus',
+  preferredLanguage: 'en',
+  isPremium: false,
+  planTier: 'free',
+  createdAt: '2024-01-15T10:00:00Z',
+};
+
+export const INITIAL_GUEST_USER: UserProfile = {
+  id: '',
+  name: 'Guest Traveler',
+  email: '',
+  avatarUrl: undefined,
+  birthDate: '',
+  birthTime: '',
+  birthPlace: '',
+  latitude: 28.6139,
+  longitude: 77.209,
+  timezone: 'Asia/Kolkata',
+  gender: undefined,
+  astrologySystem: 'vedic',
+  zodiacSystem: 'sidereal',
+  houseSystem: 'whole-sign',
+  preferredLanguage: 'en',
+  isPremium: false,
+  planTier: 'free',
+  createdAt: new Date().toISOString(),
+};
+
+export const SAMPLE_COMMUNITY_POSTS: CommunityPost[] = [
+  {
+    id: 'post_1',
+    authorId: 'usr_elena',
+    authorName: 'Elena Rostova',
+    authorAvatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&auto=format&fit=crop&q=80',
+    authorSign: 'Scorpio',
+    isVerified: true,
+    createdAt: '2 hours ago',
+    title: 'Navigating the upcoming Mercury Retrograde in Earth Signs',
+    content:
+      'Mercury stations retrograde in Virgo next week. Unlike popular myth, retrograde isn’t a curse—it is cosmic quality control. In earth signs, it invites an audit of your everyday routines, contracts, and fine print. What areas are you feeling called to reorganize?',
+    hashtags: ['#MercuryRetrograde', '#VirgoSeason', '#CosmicTiming'],
+    astrologyTag: 'Transits & Timing',
+    likes: 124,
+    isLiked: false,
+    isSaved: true,
+    commentCount: 18,
+    comments: [
+      {
+        id: 'c_1',
+        postId: 'post_1',
+        authorId: 'usr_maya',
+        authorName: 'Maya Sen',
+        authorAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80',
+        authorSign: 'Taurus',
+        content: 'Totally resonates! I already feel the urge to clean up my balance sheets and declutter my workspace.',
+        createdAt: '1 hour ago',
+        likes: 12,
+      },
+      {
+        id: 'c_2',
+        postId: 'post_1',
+        authorId: 'usr_rahul',
+        authorName: 'Rahul Verma',
+        authorAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&auto=format&fit=crop&q=80',
+        authorSign: 'Virgo',
+        content: 'Having my natal Mercury here, these periods are strangely some of my most creatively productive writing sprints.',
+        createdAt: '45 mins ago',
+        likes: 8,
+      },
+    ],
+  },
+  {
+    id: 'post_2',
+    authorId: 'usr_devika',
+    authorName: 'Dr. Devika Shastri',
+    authorAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
+    authorSign: 'Cancer',
+    isVerified: true,
+    createdAt: '5 hours ago',
+    title: 'Jupiter in Rohini Nakshatra: Abundance through Grounded Creativity',
+    content:
+      'In Vedic sidereal astrology, Jupiter’s transit through Rohini Nakshatra (ruled by the Moon) activates fertile, grounded creation. When expansion meets nurture, sustainable growth takes root. Focus on long-term stewardship over quick speculative leaps.',
+    hashtags: ['#VedicAstrology', '#RohiniNakshatra', '#JupiterTransit'],
+    astrologyTag: 'Vedic Wisdom',
+    likes: 218,
+    isLiked: true,
+    isSaved: false,
+    commentCount: 32,
+    comments: [
+      {
+        id: 'c_3',
+        postId: 'post_2',
+        authorId: 'usr_sam',
+        authorName: 'Sameer J.',
+        authorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80',
+        authorSign: 'Pisces',
+        content: 'Fascinating perspective Devika-ji. How does this influence those running Rahu Mahadasha?',
+        createdAt: '3 hours ago',
+        likes: 15,
+      },
+    ],
+  },
+  {
+    id: 'post_3',
+    authorId: 'usr_alex',
+    authorName: 'Alex Mercer',
+    authorAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+    authorSign: 'Aquarius',
+    isVerified: false,
+    createdAt: '1 day ago',
+    title: 'The AI + Astrology convergence is blowing my mind',
+    content:
+      'I was skeptical about asking an AI about my 7th house Saturn. But the AstroNex assistant connected my natal placement with my current Jupiter transit and gave me the exact psychological mirror I needed for my business partnership conversation today. Absolutely stunning synthesis.',
+    hashtags: ['#AIAstrology', '#SaturnIn7th', '#TechMeetsCosmos'],
+    astrologyTag: 'AI Insights',
+    likes: 89,
+    isLiked: false,
+    isSaved: false,
+    commentCount: 14,
+  },
+];
+
+export const SAMPLE_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: 'notif_1',
+    title: "Today's Cosmic Energy is Live",
+    body: 'Moon trines Saturn today: a peak window for strategic planning and grounded conversations.',
+    timestamp: '2 hours ago',
+    type: 'insight',
+    isRead: false,
+  },
+  {
+    id: 'notif_2',
+    title: 'AI Astrologer Specialist Ready',
+    body: 'AstroNex Classic AI is ready for your chart analysis and life timing.',
+    timestamp: '5 hours ago',
+    type: 'specialist',
+    isRead: false,
+  },
+  {
+    id: 'notif_3',
+    title: 'Community Response',
+    body: 'Elena Rostova liked your comment on the Mercury Retrograde thread.',
+    timestamp: '1 day ago',
+    type: 'community',
+    isRead: true,
+  },
+];
+
+export { SUBSCRIPTION_PLANS } from '@/lib/subscription/plans';
+
+
+====================================================================================================
+ORIGINAL FILE PATH: public/celestial-pattern.svg
+ORIGINAL BYTE LENGTH: 4772
+====================================================================================================
+
+<svg width="800" height="800" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" opacity="0.35">
+  <defs>
+    <!-- Radiant Star Symbol -->
+    <g id="sparkle-star">
+      <path d="M 0,-16 Q 0,0 16,0 Q 0,0 0,16 Q 0,0 -16,0 Q 0,0 0,-16 Z" fill="#F5D061" opacity="0.75" />
+      <circle cx="0" cy="0" r="2.5" fill="#FFFDE8" />
+    </g>
+    <!-- Small Star -->
+    <g id="tiny-star">
+      <circle cx="0" cy="0" r="1.5" fill="#FCE7A6" opacity="0.65" />
+    </g>
+  </defs>
+
+  <!-- Constellation Lines: Ursa Major / Great Bear -->
+  <g stroke="#E5B842" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.4" fill="none">
+    <path d="M 80,120 L 140,110 L 200,150 L 250,210 L 320,200 L 340,260 L 240,270 L 200,210" />
+    <path d="M 520,80 L 590,130 L 640,110 L 710,170" />
+    <path d="M 120,540 L 190,510 L 240,560 L 220,640 L 140,660 Z" />
+    <path d="M 580,520 L 640,480 L 700,530 L 720,620 L 620,670 Z" />
+  </g>
+
+  <!-- Constellation Nodes (Stars) -->
+  <circle cx="80" cy="120" r="3" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="140" cy="110" r="2.5" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="200" cy="150" r="3.5" fill="#FFF" opacity="0.9" />
+  <circle cx="250" cy="210" r="3" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="320" cy="200" r="2.5" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="340" cy="260" r="4" fill="#FFEAA7" opacity="0.9" />
+  <circle cx="240" cy="270" r="3" fill="#FFEAA7" opacity="0.8" />
+
+  <circle cx="520" cy="80" r="3" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="590" cy="130" r="3.5" fill="#FFF" opacity="0.9" />
+  <circle cx="640" cy="110" r="2" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="710" cy="170" r="4" fill="#FFEAA7" opacity="0.9" />
+
+  <circle cx="120" cy="540" r="3.5" fill="#FFF" opacity="0.8" />
+  <circle cx="190" cy="510" r="2.5" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="240" cy="560" r="3" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="220" cy="640" r="3" fill="#FFEAA7" opacity="0.8" />
+  <circle cx="140" cy="660" r="4" fill="#FFEAA7" opacity="0.9" />
+
+  <!-- Celestial Zodiac Ring Motif -->
+  <g transform="translate(400, 400)" opacity="0.25">
+    <circle cx="0" cy="0" r="160" fill="none" stroke="#F5D061" stroke-width="1.2" />
+    <circle cx="0" cy="0" r="145" fill="none" stroke="#E5B842" stroke-width="0.8" stroke-dasharray="4,6" />
+    <circle cx="0" cy="0" r="120" fill="none" stroke="#F5D061" stroke-width="0.8" />
+    <circle cx="0" cy="0" r="70" fill="none" stroke="#E5B842" stroke-width="0.6" />
+    
+    <!-- 12 Radiating Rays -->
+    <line x1="0" y1="-160" x2="0" y2="-120" stroke="#F5D061" stroke-width="1" />
+    <line x1="0" y1="120" x2="0" y2="160" stroke="#F5D061" stroke-width="1" />
+    <line x1="-160" y1="0" x2="-120" y2="0" stroke="#F5D061" stroke-width="1" />
+    <line x1="120" y1="0" x2="160" y2="0" stroke="#F5D061" stroke-width="1" />
+    <line x1="-113" y1="-113" x2="-85" y2="-85" stroke="#F5D061" stroke-width="1" />
+    <line x1="85" y1="85" x2="113" y2="113" stroke="#F5D061" stroke-width="1" />
+    <line x1="113" y1="-113" x2="85" y2="-85" stroke="#F5D061" stroke-width="1" />
+    <line x1="-85" y1="85" x2="-113" y2="113" stroke="#F5D061" stroke-width="1" />
+
+    <!-- Radiant Sun-Moon Center Face Silhouette -->
+    <path d="M 0,-40 C 22,-40 40,-22 40,0 C 40,22 22,40 0,40 C -8,40 -16,37 -23,32 C -10,25 -2,12 -2,0 C -2,-12 -10,-25 -23,-32 C -16,-37 -8,-40 0,-40 Z" fill="#F5D061" opacity="0.6" />
+  </g>
+
+  <!-- Dispersed Sparkling Golden Stars -->
+  <use href="#sparkle-star" x="60" y="240" transform="scale(0.8)" />
+  <use href="#sparkle-star" x="720" y="320" transform="scale(1)" />
+  <use href="#sparkle-star" x="480" y="700" transform="scale(0.7)" />
+  <use href="#sparkle-star" x="180" y="750" transform="scale(0.9)" />
+  <use href="#sparkle-star" x="680" y="60" transform="scale(0.8)" />
+  <use href="#sparkle-star" x="380" y="100" transform="scale(1.1)" />
+
+  <!-- Tiny Stars -->
+  <use href="#tiny-star" x="40" y="40" />
+  <use href="#tiny-star" x="150" y="80" />
+  <use href="#tiny-star" x="290" y="50" />
+  <use href="#tiny-star" x="440" y="30" />
+  <use href="#tiny-star" x="520" y="180" />
+  <use href="#tiny-star" x="610" y="250" />
+  <use href="#tiny-star" x="760" y="190" />
+  <use href="#tiny-star" x="780" y="420" />
+  <use href="#tiny-star" x="710" y="560" />
+  <use href="#tiny-star" x="640" y="740" />
+  <use href="#tiny-star" x="520" y="600" />
+  <use href="#tiny-star" x="330" y="720" />
+  <use href="#tiny-star" x="220" y="690" />
+  <use href="#tiny-star" x="90" y="620" />
+  <use href="#tiny-star" x="40" y="480" />
+  <use href="#tiny-star" x="120" y="360" />
+  <use href="#tiny-star" x="250" y="430" />
+  <use href="#tiny-star" x="530" y="370" />
+  <use href="#tiny-star" x="470" y="250" />
+  <use href="#tiny-star" x="310" y="310" />
+</svg>
+

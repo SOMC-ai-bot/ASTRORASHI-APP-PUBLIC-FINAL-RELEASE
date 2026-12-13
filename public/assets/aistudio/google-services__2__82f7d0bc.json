@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "508186466966",
+    "firebase_url": "https://astronex-e7413-default-rtdb.firebaseio.com",
+    "project_id": "astronex-e7413",
+    "storage_bucket": "astronex-e7413.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:508186466966:android:0a854b303634c9ad4800b7",
+        "android_client_info": {
+          "package_name": "com.astronex.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "508186466966-55aq81vn6l42t07chttobotjdgmeum6g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFnPlpsX6URu02nXJil1XY_S_kCLXO5Uo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "508186466966-55aq81vn6l42t07chttobotjdgmeum6g.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

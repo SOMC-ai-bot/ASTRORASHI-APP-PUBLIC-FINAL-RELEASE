@@ -1,0 +1,6 @@
+{
+  "name": "AstroRashi",
+  "description": "AstroRashi — Modern Vedic Astrology & Cosmic Intelligence",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
