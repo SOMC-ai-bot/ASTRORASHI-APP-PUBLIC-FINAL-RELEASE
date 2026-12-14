@@ -69,11 +69,7 @@ object FirebaseRepository {
             if (FirebaseApp.getApps(appCtx).isNotEmpty()) {
                 true
             } else {
-                val appIdVal = appCtx.getString(R.string.google_app_id)
-                val dbIdVal = appCtx.getString(R.string.firestore_database_id)
-                appIdVal.isNotBlank() &&
-                    dbIdVal.isNotBlank() &&
-                    FirebaseApp.initializeApp(appCtx) != null
+                FirebaseApp.initializeApp(appCtx) != null
             }
         } catch (t: Throwable) {
             Log.w(REPO_TAG, "Firebase initialization check failed: ${t.message}")
