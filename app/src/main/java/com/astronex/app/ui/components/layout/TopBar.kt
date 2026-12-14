@@ -30,6 +30,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.astronex.app.data.SeedData
+import com.astronex.app.i18n.localizedMessage
+import com.astronex.app.i18n.localizedTime
+import com.astronex.app.i18n.localizedTitle
 import com.astronex.app.model.LanguageCode
 import com.astronex.app.model.NavTab
 import com.astronex.app.model.UserProfile
@@ -228,7 +231,7 @@ fun TopBar(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Language,
-                                contentDescription = "Select Language",
+                                contentDescription = t("header.select_language"),
                                 tint = MysticSky,
                                 modifier = Modifier.size(13.dp)
                             )
@@ -354,7 +357,7 @@ fun TopBar(
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = user.email.ifEmpty { "Vedic Seeker" },
+                                        text = user.email.ifEmpty { t("common.free_tier") },
                                         color = AstroTextSecondary,
                                         fontSize = 11.5.sp
                                     )
@@ -398,7 +401,7 @@ fun TopBar(
                                         ) {
                                             Icon(Icons.Default.Notifications, null, tint = MysticGold, modifier = Modifier.size(15.dp))
                                             Text(
-                                                text = if (unreadNotificationsCount > 0) "Cosmic Alerts ($unreadNotificationsCount)" else "Cosmic Alerts",
+                                                text = if (unreadNotificationsCount > 0) "${t("header.cosmic_alerts")} ($unreadNotificationsCount)" else t("header.cosmic_alerts"),
                                                 color = AstroTextPrimary,
                                                 fontSize = 12.5.sp
                                             )
@@ -493,7 +496,7 @@ fun TopBar(
                         ) {
                             Icon(
                                 imageVector = if (showMobileDrawer) Icons.Default.Close else Icons.Default.Menu,
-                                contentDescription = "Toggle Navigation Menu",
+                                contentDescription = t("header.toggle_menu"),
                                 tint = AstroPrimary,
                                 modifier = Modifier.size(19.dp)
                             )
@@ -552,7 +555,7 @@ fun TopBar(
                                 .testTag("close_mobile_drawer_button"),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = "Close Menu", tint = AstroTextPrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Close, contentDescription = t("header.close_menu"), tint = AstroTextPrimary, modifier = Modifier.size(18.dp))
                         }
                     }
 
@@ -721,13 +724,13 @@ fun TopBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Cosmic Alerts & Transit Updates",
+                        text = t("header.cosmic_alerts_title"),
                         color = Color.White,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        text = "Mark all read",
+                        text = t("header.mark_all_read"),
                         color = AstroPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
@@ -758,9 +761,9 @@ fun TopBar(
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(note.title, color = if (!note.isRead) MysticGold else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text(note.message, color = AstroTextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
-                        Text(note.time, color = AstroTextMuted, fontSize = 10.5.sp)
+                        Text(note.localizedTitle(language), color = if (!note.isRead) MysticGold else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(note.localizedMessage(language), color = AstroTextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+                        Text(note.localizedTime(language), color = AstroTextMuted, fontSize = 10.5.sp)
                     }
                 }
 
@@ -772,7 +775,7 @@ fun TopBar(
                         .clickable { showNotificationsModal = false }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Text("Close", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(t("common.close"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

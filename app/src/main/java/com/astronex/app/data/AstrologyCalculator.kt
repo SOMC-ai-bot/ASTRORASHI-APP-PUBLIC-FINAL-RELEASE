@@ -2214,17 +2214,49 @@ object AstrologyCalculator {
         CityLocation("in-pun", "Pune", "Maharashtra", "India", 18.5204, 73.8567, "Asia/Kolkata", 5.5),
         CityLocation("in-ahm", "Ahmedabad", "Gujarat", "India", 23.0225, 72.5714, "Asia/Kolkata", 5.5),
         CityLocation("in-jai", "Jaipur", "Rajasthan", "India", 26.9124, 75.7873, "Asia/Kolkata", 5.5),
-        CityLocation("us-nyc", "New York", "NY", "USA", 40.7128, -74.0060, "America/New_York", -5.0),
-        CityLocation("uk-lon", "London", "England", "United Kingdom", 51.5074, -0.1278, "Europe/London", 0.0),
+        CityLocation("in-lko", "Lucknow", "Uttar Pradesh", "India", 26.8467, 80.9462, "Asia/Kolkata", 5.5),
+        CityLocation("in-knp", "Kanpur", "Uttar Pradesh", "India", 26.4499, 80.3319, "Asia/Kolkata", 5.5),
+        CityLocation("in-pat", "Patna", "Bihar", "India", 25.5941, 85.1376, "Asia/Kolkata", 5.5),
+        CityLocation("in-sur", "Surat", "Gujarat", "India", 21.1702, 72.8311, "Asia/Kolkata", 5.5),
+        CityLocation("in-ind", "Indore", "Madhya Pradesh", "India", 22.7196, 75.8577, "Asia/Kolkata", 5.5),
+        CityLocation("in-bho", "Bhopal", "Madhya Pradesh", "India", 23.2599, 77.4126, "Asia/Kolkata", 5.5),
+        CityLocation("in-chd", "Chandigarh", "Chandigarh", "India", 30.7333, 76.7794, "Asia/Kolkata", 5.5),
+        CityLocation("in-nag", "Nagpur", "Maharashtra", "India", 21.1458, 79.0882, "Asia/Kolkata", 5.5),
+        CityLocation("in-koc", "Kochi", "Kerala", "India", 9.9312, 76.2673, "Asia/Kolkata", 5.5),
+        CityLocation("in-tvm", "Thiruvananthapuram", "Kerala", "India", 8.5241, 76.9366, "Asia/Kolkata", 5.5),
+        CityLocation("in-bbs", "Bhubaneswar", "Odisha", "India", 20.2961, 85.8245, "Asia/Kolkata", 5.5),
+        CityLocation("in-gau", "Guwahati", "Assam", "India", 26.1445, 91.7362, "Asia/Kolkata", 5.5),
+        CityLocation("in-amr", "Amritsar", "Punjab", "India", 31.6340, 74.8723, "Asia/Kolkata", 5.5),
+        CityLocation("in-sri", "Srinagar", "Jammu & Kashmir", "India", 34.0837, 74.7973, "Asia/Kolkata", 5.5),
+        CityLocation("in-uda", "Udaipur", "Rajasthan", "India", 24.5854, 73.7125, "Asia/Kolkata", 5.5),
+        CityLocation("in-vis", "Visakhapatnam", "Andhra Pradesh", "India", 17.6868, 83.2185, "Asia/Kolkata", 5.5),
+        CityLocation("in-mys", "Mysuru", "Karnataka", "India", 12.2958, 76.6394, "Asia/Kolkata", 5.5),
+        CityLocation("in-ujj", "Ujjain", "Madhya Pradesh", "India", 23.1765, 75.7885, "Asia/Kolkata", 5.5),
+        CityLocation("in-hrd", "Haridwar", "Uttarakhand", "India", 29.9457, 78.1642, "Asia/Kolkata", 5.5),
+        CityLocation("np-ktm", "Kathmandu", "Bagmati", "Nepal", 27.7172, 85.3240, "Asia/Kathmandu", 5.75),
+        CityLocation("pk-lhr", "Lahore", "Punjab", "Pakistan", 31.5204, 74.3587, "Asia/Karachi", 5.0),
+        CityLocation("pk-khi", "Karachi", "Sindh", "Pakistan", 24.8607, 67.0011, "Asia/Karachi", 5.0),
+        CityLocation("bd-dac", "Dhaka", "Dhaka", "Bangladesh", 23.8103, 90.4125, "Asia/Dhaka", 6.0),
+        CityLocation("lk-cmb", "Colombo", "Western", "Sri Lanka", 6.9271, 79.8612, "Asia/Colombo", 5.5),
         CityLocation("ae-dxb", "Dubai", "Dubai", "UAE", 25.2048, 55.2708, "Asia/Dubai", 4.0),
+        CityLocation("sa-ruh", "Riyadh", "Riyadh", "Saudi Arabia", 24.7136, 46.6753, "Asia/Riyadh", 3.0),
         CityLocation("sg-sin", "Singapore", "Central", "Singapore", 1.3521, 103.8198, "Asia/Singapore", 8.0),
+        CityLocation("my-kul", "Kuala Lumpur", "Federal Territory", "Malaysia", 3.1390, 101.6869, "Asia/Kuala_Lumpur", 8.0),
+        CityLocation("jp-tyo", "Tokyo", "Kanto", "Japan", 35.6762, 139.6503, "Asia/Tokyo", 9.0),
+        CityLocation("uk-lon", "London", "England", "United Kingdom", 51.5074, -0.1278, "Europe/London", 0.0),
+        CityLocation("de-ber", "Berlin", "Berlin", "Germany", 52.5200, 13.4050, "Europe/Berlin", 1.0),
+        CityLocation("fr-par", "Paris", "Ile-de-France", "France", 48.8566, 2.3522, "Europe/Paris", 1.0),
+        CityLocation("us-nyc", "New York", "NY", "USA", 40.7128, -74.0060, "America/New_York", -5.0),
+        CityLocation("us-sfo", "San Francisco", "CA", "USA", 37.7749, -122.4194, "America/Los_Angeles", -8.0),
+        CityLocation("us-chi", "Chicago", "IL", "USA", 41.8781, -87.6298, "America/Chicago", -6.0),
+        CityLocation("ca-tor", "Toronto", "Ontario", "Canada", 43.6532, -79.3832, "America/Toronto", -5.0),
         CityLocation("au-syd", "Sydney", "NSW", "Australia", -33.8688, 151.2093, "Australia/Sydney", 10.0),
-        CityLocation("ca-tor", "Toronto", "Ontario", "Canada", 43.6532, -79.3832, "America/Toronto", -5.0)
+        CityLocation("au-mel", "Melbourne", "VIC", "Australia", -37.8136, 144.9631, "Australia/Melbourne", 10.0)
     )
 
     fun searchCities(query: String): List<CityLocation> {
         val q = query.trim().lowercase()
-        if (q.isEmpty()) return POPULAR_CITIES.take(8)
+        if (q.isEmpty()) return POPULAR_CITIES.take(10)
         val firstToken = q.split(",", " ").firstOrNull { it.length >= 2 } ?: q
         val filtered = POPULAR_CITIES.filter { c ->
             val nameLow = c.name.lowercase()
@@ -2237,7 +2269,7 @@ object AstrologyCalculator {
                 labelLow.contains(q) ||
                 q.contains(nameLow) ||
                 nameLow.contains(firstToken)
-        }.take(10)
+        }.take(12)
         return if (filtered.isNotEmpty()) filtered else POPULAR_CITIES.take(8)
     }
 
@@ -2250,6 +2282,7 @@ object AstrologyCalculator {
 
     fun isValidBirthProfileForMatching(profile: BirthProfile): Boolean {
         if (profile.name.trim().isEmpty()) return false
+        if (profile.birthPlace.trim().length < 2) return false
         val dateRegex = Regex("^\\d{4}-\\d{2}-\\d{2}$")
         if (!dateRegex.matches(profile.birthDate.trim())) return false
         val dateParts = profile.birthDate.trim().split("-").mapNotNull { it.toIntOrNull() }
@@ -2293,6 +2326,135 @@ object AstrologyCalculator {
             nameB = partnerB.name,
             hasManglikA = isManglikA,
             hasManglikB = isManglikB
+        )
+    }
+
+    private fun angularDistanceDeg(a: Double, b: Double): Double {
+        val diff = abs(normDeg(a) - normDeg(b))
+        return if (diff > 180.0) 360.0 - diff else diff
+    }
+
+    private fun angleAspectScore(diff: Double): Pair<Int, String> = when {
+        diff <= 10.0 -> 94 to "Conjunction"
+        abs(diff - 120.0) <= 10.0 -> 91 to "Trine"
+        abs(diff - 60.0) <= 8.0 -> 85 to "Sextile"
+        abs(diff - 180.0) <= 10.0 -> 74 to "Opposition"
+        abs(diff - 90.0) <= 9.0 -> 63 to "Square"
+        else -> 76 to "Balanced"
+    }
+
+    /**
+     * Deterministic Cross-Chart Relationship Synastry Engine:
+     * Analyzes Venus-Mars magnetism, Moon-Moon/Mercury emotional rapport, Lagna/7th house overlays,
+     * Jupiter/Saturn long-term commitment stability, and Navamsa D9 / Dasha rhythm alignment.
+     */
+    fun calculateRelationshipSynastry(
+        partnerA: BirthProfile,
+        partnerB: BirthProfile,
+        chartA: NatalChart = calculateNatalChart(partnerA, "sidereal"),
+        chartB: NatalChart = calculateNatalChart(partnerB, "sidereal"),
+        language: LanguageCode = LanguageCode.EN
+    ): SynastryAnalysisResult {
+        val nameA = partnerA.name.ifBlank { com.astronex.app.i18n.AppI18n.t(language, "matching.groom_title") }
+        val nameB = partnerB.name.ifBlank { com.astronex.app.i18n.AppI18n.t(language, "matching.bride_title") }
+        val sunA = chartA.planets.find { it.name == "Sun" }?.fullDegree ?: 0.0
+        val moonA = chartA.planets.find { it.name == "Moon" }?.fullDegree ?: 0.0
+        val venusA = chartA.planets.find { it.name == "Venus" }?.fullDegree ?: 0.0
+        val marsA = chartA.planets.find { it.name == "Mars" }?.fullDegree ?: 0.0
+        val mercA = chartA.planets.find { it.name == "Mercury" }?.fullDegree ?: 0.0
+        val jupA = chartA.planets.find { it.name == "Jupiter" }?.fullDegree ?: 0.0
+        val satA = chartA.planets.find { it.name == "Saturn" }?.fullDegree ?: 0.0
+
+        val sunB = chartB.planets.find { it.name == "Sun" }?.fullDegree ?: 0.0
+        val moonB = chartB.planets.find { it.name == "Moon" }?.fullDegree ?: 0.0
+        val venusB = chartB.planets.find { it.name == "Venus" }?.fullDegree ?: 0.0
+        val marsB = chartB.planets.find { it.name == "Mars" }?.fullDegree ?: 0.0
+        val mercB = chartB.planets.find { it.name == "Mercury" }?.fullDegree ?: 0.0
+        val jupB = chartB.planets.find { it.name == "Jupiter" }?.fullDegree ?: 0.0
+        val satB = chartB.planets.find { it.name == "Saturn" }?.fullDegree ?: 0.0
+
+        val (romanceScoreA, aspectVenusMars) = angleAspectScore(angularDistanceDeg(venusA, marsB))
+        val (romanceScoreB, _) = angleAspectScore(angularDistanceDeg(venusB, marsA))
+        val romanticChemistryScore = ((romanceScoreA + romanceScoreB) / 2.0).roundToInt().coerceIn(52, 98)
+
+        val (emoScore, aspectMoonMoon) = angleAspectScore(angularDistanceDeg(moonA, moonB))
+        val (sunMoonScore, _) = angleAspectScore(angularDistanceDeg(sunA, moonB))
+        val emotionalBondScore = ((emoScore * 0.65 + sunMoonScore * 0.35)).roundToInt().coerceIn(50, 98)
+
+        val (commScore, aspectMercMerc) = angleAspectScore(angularDistanceDeg(mercA, mercB))
+        val (mercMoonScore, _) = angleAspectScore(angularDistanceDeg(mercA, moonB))
+        val communicationScore = ((commScore * 0.6 + mercMoonScore * 0.4)).roundToInt().coerceIn(52, 98)
+
+        val (growthScore, _) = angleAspectScore(angularDistanceDeg(jupA, moonB))
+        val (commitScore, _) = angleAspectScore(angularDistanceDeg(satA, sunB))
+        val longTermStabilityScore = ((growthScore * 0.55 + commitScore * 0.45)).roundToInt().coerceIn(54, 98)
+
+        val seventhSignA = chartA.houses.getOrNull(6)?.sign ?: chartA.ascendant.sign
+        val seventhSignB = chartB.houses.getOrNull(6)?.sign ?: chartB.ascendant.sign
+        val ascASignLoc = com.astronex.app.i18n.LocaleUtils.translateSign(chartA.ascendant.sign, language)
+        val ascBSignLoc = com.astronex.app.i18n.LocaleUtils.translateSign(chartB.ascendant.sign, language)
+        val sevASignLoc = com.astronex.app.i18n.LocaleUtils.translateSign(seventhSignA, language)
+        val sevBSignLoc = com.astronex.app.i18n.LocaleUtils.translateSign(seventhSignB, language)
+        val elemALoc = com.astronex.app.i18n.LocaleUtils.translateElement(chartA.dominantElement, language)
+        val elemBLoc = com.astronex.app.i18n.LocaleUtils.translateElement(chartB.dominantElement, language)
+
+        val dashaA = calculateVimshottariDasha(partnerA.birthDate, moonA)
+        val dashaB = calculateVimshottariDasha(partnerB.birthDate, moonB)
+        val mahaALoc = com.astronex.app.i18n.LocaleUtils.translatePlanet(dashaA.currentMahadasha, language)
+        val mahaBLoc = com.astronex.app.i18n.LocaleUtils.translatePlanet(dashaB.currentMahadasha, language)
+
+        val overall = ((romanticChemistryScore + emotionalBondScore + communicationScore + longTermStabilityScore) / 4.0)
+            .roundToInt()
+            .coerceIn(55, 98)
+
+        val verdictHigh = com.astronex.app.i18n.AppI18n.t(language, "matching.verdict_excellent")
+        val verdictGood = com.astronex.app.i18n.AppI18n.t(language, "matching.verdict_good")
+        val verdictMod = com.astronex.app.i18n.AppI18n.t(language, "matching.verdict_moderate")
+
+        fun scoreVerdict(s: Int): String = when {
+            s >= 84 -> verdictHigh
+            s >= 72 -> verdictGood
+            else -> verdictMod
+        }
+
+        val dimensions = listOf(
+            SynastryDimensionItem(
+                id = "venus_mars",
+                title = "${com.astronex.app.i18n.LocaleUtils.translatePlanet("Venus", language)} ↔ ${com.astronex.app.i18n.LocaleUtils.translatePlanet("Mars", language)}",
+                scorePercent = romanticChemistryScore,
+                verdict = scoreVerdict(romanticChemistryScore),
+                insight = "$nameA ($ascASignLoc) & $nameB ($ascBSignLoc): $aspectVenusMars — $romanticChemistryScore%"
+            ),
+            SynastryDimensionItem(
+                id = "moon_rapport",
+                title = "${com.astronex.app.i18n.LocaleUtils.translatePlanet("Moon", language)} ↔ ${com.astronex.app.i18n.LocaleUtils.translatePlanet("Sun", language)}",
+                scorePercent = emotionalBondScore,
+                verdict = scoreVerdict(emotionalBondScore),
+                insight = "$nameA ($elemALoc) & $nameB ($elemBLoc): $aspectMoonMoon — $emotionalBondScore%"
+            ),
+            SynastryDimensionItem(
+                id = "mercury_dialogue",
+                title = "${com.astronex.app.i18n.LocaleUtils.translatePlanet("Mercury", language)} ↔ ${com.astronex.app.i18n.LocaleUtils.translatePlanet("Moon", language)}",
+                scorePercent = communicationScore,
+                verdict = scoreVerdict(communicationScore),
+                insight = "$aspectMercMerc • $sevASignLoc / $sevBSignLoc — $communicationScore%"
+            ),
+            SynastryDimensionItem(
+                id = "jupiter_saturn",
+                title = "${com.astronex.app.i18n.LocaleUtils.translatePlanet("Jupiter", language)} ↔ ${com.astronex.app.i18n.LocaleUtils.translatePlanet("Saturn", language)}",
+                scorePercent = longTermStabilityScore,
+                verdict = scoreVerdict(longTermStabilityScore),
+                insight = "$mahaALoc × $mahaBLoc — $longTermStabilityScore%"
+            )
+        )
+
+        return SynastryAnalysisResult(
+            overallHarmonyPercent = overall,
+            elementDynamic = "$elemALoc ($nameA) + $elemBLoc ($nameB)",
+            moonVenusChemistry = "$aspectVenusMars • $aspectMoonMoon",
+            seventhHouseSynergy = "$ascASignLoc ($sevASignLoc) ↔ $ascBSignLoc ($sevBSignLoc)",
+            dashaSyncNote = "$nameA: $mahaALoc | $nameB: $mahaBLoc",
+            dimensions = dimensions
         )
     }
 

@@ -44,9 +44,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.astronex.app.ads.InlineAdaptiveBanner
 import com.astronex.app.data.AstrologyCalculator
+import com.astronex.app.i18n.ChartsUiTranslations
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
 import com.astronex.app.i18n.appT
 import com.astronex.app.model.*
 import com.astronex.app.ui.components.charts.*
+import com.astronex.app.ui.components.common.M3BirthDateField
+import com.astronex.app.ui.components.common.M3BirthTimeField
+import com.astronex.app.ui.components.common.OptionalGenderSelector
+import com.astronex.app.ui.components.common.VerifiedPlaceAutocompleteField
 import com.astronex.app.ui.theme.*
 import com.astronex.app.utils.BirthChartPdfGenerator
 
@@ -92,6 +99,7 @@ fun ChartsScreen(
     onSaveToProfile: (() -> String?)? = null
 ) {
     val context = LocalContext.current
+    val lang = LocalAppLanguage.current
     val isVedic = chartSystem != "tropical" && chartSystem != "western"
     var chartStyle by remember(defaultChartStyle) { mutableStateOf(defaultChartStyle) }
     var subChartTab by remember { mutableStateOf("lagna") }
@@ -180,7 +188,7 @@ fun ChartsScreen(
                 !activeProfile.name.equals("Guest Traveler", ignoreCase = true)
             Text(
                 text = buildAnnotatedString {
-                    if (showProfileOwnerName) {
+                    if (showProfileOwnerName && lang == LanguageCode.EN) {
                         withStyle(SpanStyle(color = AstroTextSecondary)) {
                             append("Viewing ${if (isVedic) "Vedic" else "Western"} horoscope for: ")
                         }
@@ -192,7 +200,16 @@ fun ChartsScreen(
                         }
                     } else {
                         withStyle(SpanStyle(color = AstroTextSecondary)) {
-                            append("${if (isVedic) "Vedic" else "Western"} Horoscope • Born ${activeProfile.birthDate} at ${activeProfile.birthTime} (${activeProfile.birthPlace})")
+                            append(
+                                ChartsUiTranslations.contextLine(
+                                    lang = lang,
+                                    isVedic = isVedic,
+                                    ownerName = if (showProfileOwnerName) activeProfile.name else null,
+                                    birthDate = activeProfile.birthDate,
+                                    birthTime = activeProfile.birthTime,
+                                    birthPlace = activeProfile.birthPlace
+                                )
+                            )
                         }
                     }
                 },
@@ -206,10 +223,10 @@ fun ChartsScreen(
             )
 
             val heroTitle = when {
-                !isVedic -> "WESTERN NATAL\nCHART"
-                subChartTab == "navamsa" -> "NAVAMSA CHART\n(D9 KUNDLI)"
-                subChartTab == "moon" -> "CHANDRA LAGNA\n(MOON CHART)"
-                subChartTab == "venus" -> "SHUKRA LAGNA\n(VENUS CHART)"
+                !isVedic -> ChartsUiTranslations.heroTitleWestern(lang)
+                subChartTab == "navamsa" -> ChartsUiTranslations.heroTitleNavamsa(lang)
+                subChartTab == "moon" -> ChartsUiTranslations.heroTitleMoon(lang)
+                subChartTab == "venus" -> ChartsUiTranslations.heroTitleVenus(lang)
                 else -> appT("charts.title")
             }
             Text(
@@ -265,7 +282,7 @@ fun ChartsScreen(
                     ) {
                         Icon(Icons.Default.BookmarkAdd, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(15.dp))
                         Text(
-                            text = "Save to Profile",
+                            text = appT("charts.save_to_profile"),
                             color = AstroPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold
@@ -330,7 +347,7 @@ fun ChartsScreen(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = "${profile.name} (${profile.relation})",
+                            text = "${profile.name} (${LocaleUtils.translateRelation(profile.relation, lang)})",
                             color = if (isActive) Color.White else AstroTextSecondary,
                             fontSize = 11.5.sp,
                             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
@@ -338,7 +355,7 @@ fun ChartsScreen(
                         if (isDeletable && user.savedProfiles.size > 1) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Delete ${profile.name}",
+                                contentDescription = "${appT("common.delete")} ${profile.name}",
                                 tint = AstroTextMuted,
                                 modifier = Modifier
                                     .size(14.dp)
@@ -361,7 +378,7 @@ fun ChartsScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(14.dp))
-                        Text("Add Family Profile", color = AstroPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        Text(appT("profile.add_profile"), color = AstroPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -409,7 +426,7 @@ fun ChartsScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Western (Tropical)",
+                        text = appT("charts.western_tropical"),
                         color = if (!isVedic) Color.White else AstroTextSecondary,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Bold,
@@ -430,10 +447,10 @@ fun ChartsScreen(
                 contentAlignment = Alignment.Center
             ) {
                 val subTabs = listOf(
-                    "lagna" to "Lagna (D1)",
-                    "moon" to "Moon",
-                    "venus" to "Venus",
-                    "navamsa" to "Navamsa (D9)"
+                    "lagna" to ChartsUiTranslations.subTabLagna(lang),
+                    "moon" to LocaleUtils.translatePlanet("Moon", lang),
+                    "venus" to LocaleUtils.translatePlanet("Venus", lang),
+                    "navamsa" to appT("charts.tab_d9")
                 )
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -485,7 +502,7 @@ fun ChartsScreen(
             ) {
                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                 Text(
-                    text = "Ask about this Kundli",
+                    text = appT("charts.ask_kundli"),
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -516,7 +533,7 @@ fun ChartsScreen(
                         .padding(3.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    listOf("north" to "North", "south" to "South", "east" to "East").forEach { (styleId, label) ->
+                    listOf("north" to appT("charts.north"), "south" to appT("charts.south"), "east" to appT("charts.east")).forEach { (styleId, label) ->
                         val active = chartStyle == styleId
                         Box(
                             modifier = Modifier
@@ -539,7 +556,7 @@ fun ChartsScreen(
                 }
             } else {
                 Text(
-                    text = "Western Tropical Wheel • Ecliptic",
+                    text = if (lang == LanguageCode.EN) "Western Tropical Wheel • Ecliptic" else appT("charts.western_tropical"),
                     color = OrangeAccent,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold
@@ -600,14 +617,14 @@ fun ChartsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "✦ ${selectedPlanets.size} PLANET${if (selectedPlanets.size > 1) "S" else ""} SELECTED:",
+                            text = ChartsUiTranslations.selectedPlanetsHeader(selectedPlanets.size, lang),
                             color = OrangeAccent,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             modifier = Modifier.weight(1f).padding(end = 8.dp)
                         )
                         Text(
-                            text = "Clear Selection",
+                            text = ChartsUiTranslations.clearSelection(lang),
                             color = AstroTextSecondary,
                             fontSize = 11.5.sp,
                             textDecoration = TextDecoration.Underline,
@@ -633,7 +650,11 @@ fun ChartsScreen(
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                             ) {
                                 Text(
-                                    text = "${PLANET_ICONS[p.name] ?: "✨"} ${p.name} in ${p.sign} (H${p.house})",
+                                    text = if (lang == LanguageCode.EN) {
+                                        "${PLANET_ICONS[p.name] ?: "✨"} ${p.name} in ${p.sign} (H${p.house})"
+                                    } else {
+                                        "${PLANET_ICONS[p.name] ?: "✨"} ${LocaleUtils.translatePlanet(p.name, lang)} • ${LocaleUtils.translateSign(p.sign, lang)} (${appT("charts.house")} ${LocaleUtils.formatInt(p.house, lang)})"
+                                    },
                                     color = Color.White,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
@@ -663,11 +684,10 @@ fun ChartsScreen(
                         Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (selectedPlanets.size == 1) {
-                                "Ask Astrologer About ${selectedPlanets.first()}"
-                            } else {
-                                "Ask Astrologer About Selected Planets"
-                            },
+                            text = ChartsUiTranslations.askSelectedBtn(
+                                singlePlanetLoc = if (selectedPlanets.size == 1) LocaleUtils.translatePlanet(selectedPlanets.first(), lang) else null,
+                                lang = lang
+                            ),
                             color = Color.White,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -678,7 +698,7 @@ fun ChartsScreen(
                 }
             } else {
                 Text(
-                    text = "Tip: Tap one or more planets in the chart or table to inspect and ask the AI Astrologer.",
+                    text = ChartsUiTranslations.tapPlanetTip(lang),
                     color = AstroTextMuted,
                     fontSize = 11.sp,
                     textAlign = TextAlign.Center
@@ -703,7 +723,7 @@ fun ChartsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "🪐 PLANET POSITIONS",
+                    text = "🪐 ${appT("charts.planet_positions")}",
                     color = Color.White,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -711,7 +731,7 @@ fun ChartsScreen(
                     modifier = Modifier.weight(1f).padding(end = 8.dp)
                 )
                 Text(
-                    text = "Tap multiple to compare",
+                    text = ChartsUiTranslations.tapMultipleCompare(lang),
                     color = AstroTextSecondary,
                     fontSize = 11.sp,
                     textAlign = TextAlign.End
@@ -749,7 +769,7 @@ fun ChartsScreen(
                             fontSize = 15.sp
                         )
                         Text(
-                            text = planet.name,
+                            text = LocaleUtils.translatePlanet(planet.name, lang),
                             color = Color.White,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
@@ -781,7 +801,7 @@ fun ChartsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "${planet.sign} ${planet.degree}°${planet.minute.toString().padStart(2, '0')}'",
+                            text = "${LocaleUtils.translateSign(planet.sign, lang)} ${LocaleUtils.formatInt(planet.degree, lang)}°${LocaleUtils.formatInt(planet.minute, lang).padStart(2, '0')}'",
                             color = EmeraldGreen,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
@@ -795,7 +815,7 @@ fun ChartsScreen(
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         ) {
                             Text(
-                                text = "H${planet.house}",
+                                text = if (lang == LanguageCode.EN) "H${planet.house}" else "${appT("charts.house")} ${LocaleUtils.formatInt(planet.house, lang)}",
                                 color = OrangeAccent,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
@@ -825,7 +845,7 @@ fun ChartsScreen(
                 ) {
                     Text(text = "⬆️", fontSize = 14.sp)
                     Text(
-                        text = "Ascendant (Lagna)",
+                        text = appT("dashboard.ascendant"),
                         color = OrangeAccent,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
@@ -838,7 +858,7 @@ fun ChartsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "${activeChart.ascendant.sign} ${activeChart.ascendant.degree}°${activeChart.ascendant.minute.toString().padStart(2, '0')}'",
+                        text = "${LocaleUtils.translateSign(activeChart.ascendant.sign, lang)} ${LocaleUtils.formatInt(activeChart.ascendant.degree, lang)}°${LocaleUtils.formatInt(activeChart.ascendant.minute, lang).padStart(2, '0')}'",
                         color = EmeraldGreen,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
@@ -852,7 +872,7 @@ fun ChartsScreen(
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = "H1",
+                            text = if (lang == LanguageCode.EN) "H1" else "${appT("charts.house")} ${LocaleUtils.formatInt(1, lang)}",
                             color = OrangeAccent,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -869,7 +889,7 @@ fun ChartsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "✦ COMPLETE VEDIC & ASTRONOMICAL ANALYSIS SUITE",
+                text = ChartsUiTranslations.analysisSuiteHeader(lang),
                 color = OrangeAccent,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -877,12 +897,12 @@ fun ChartsScreen(
             )
 
             val analysisTabs = listOf(
-                "grahas" to "Graha & Nakshatras",
-                "dasha" to "Vimshottari Dasha",
-                "yogas" to "Yogas & Doshas",
-                "jaimini_kp" to "Jaimini & KP",
-                "ashtakavarga" to "Ashtakavarga",
-                "bhava_aspects" to "Bhava Chalit & Aspects"
+                "grahas" to appT("charts.tab_placements"),
+                "dasha" to appT("charts.tab_dasha"),
+                "yogas" to appT("charts.tab_yogas"),
+                "jaimini_kp" to appT("charts.tab_jaimini_kp"),
+                "ashtakavarga" to appT("charts.tab_ashtakavarga"),
+                "bhava_aspects" to appT("charts.tab_bhava")
             )
 
             Row(
@@ -1126,10 +1146,10 @@ fun ChartsScreen(
 
             if (lastExportedPdfName != null && !isPdfLocked) {
                 val suffix = if (isAuthenticated && activeProfile.name.isNotBlank() && !activeProfile.name.equals("Guest Traveler", ignoreCase = true)) {
-                    " for ${activeProfile.name}"
+                    " (${activeProfile.name})"
                 } else ""
                 Text(
-                    text = "✓ Generated $lastExportedPdfName$suffix",
+                    text = "✓ ${appT("common.saved")}: $lastExportedPdfName$suffix",
                     color = EmeraldGreen,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold,
@@ -1190,8 +1210,23 @@ private fun EditActiveBirthDetailsDialog(
     var birthDate by remember(profile.id) { mutableStateOf(profile.birthDate) }
     var birthTime by remember(profile.id) { mutableStateOf(profile.birthTime) }
     var birthPlace by remember(profile.id) { mutableStateOf(profile.birthPlace) }
-    var gender by remember(profile.id) { mutableStateOf(profile.gender.orEmpty()) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var selectedCity by remember(profile.id) {
+        mutableStateOf<CityLocation?>(
+            if (profile.birthPlace.isNotBlank()) AstrologyCalculator.resolveCityFromPlaceName(profile.birthPlace) else null
+        )
+    }
+    var gender by remember(profile.id) {
+        mutableStateOf(
+            profile.gender?.trim()?.lowercase()?.takeIf { it in setOf("male", "female", "other") }
+        )
+    }
+    var dateError by remember { mutableStateOf<String?>(null) }
+    var timeError by remember { mutableStateOf<String?>(null) }
+    var placeError by remember { mutableStateOf<String?>(null) }
+
+    val invalidDateMsg = appT("common.invalid_date")
+    val invalidTimeMsg = appT("common.invalid_time")
+    val invalidPlaceMsg = appT("common.location_unverified_error")
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -1203,72 +1238,73 @@ private fun EditActiveBirthDetailsDialog(
                 .verticalScroll(rememberScrollState())
                 .padding(18.dp)
                 .testTag("edit_birth_details_dialog"),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Edit Birth Chart Details",
+                text = appT("charts.edit_dialog_title"),
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.ExtraBold
             )
-            if (errorText != null) {
-                Text(errorText!!, color = Color(0xFFFCA5A5), fontSize = 12.sp)
-            }
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Full Name") },
+                label = { Text(appT("charts.profile_name_label")) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("edit_chart_name_input")
             )
-            OutlinedTextField(
-                value = birthDate,
-                onValueChange = { birthDate = it },
-                label = { Text("Birth Date (YYYY-MM-DD)") },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
-                modifier = Modifier.fillMaxWidth().testTag("edit_chart_date_input")
+            M3BirthDateField(
+                label = appT("common.date_of_birth"),
+                isoDate = birthDate,
+                onDateSelected = {
+                    birthDate = it
+                    dateError = null
+                },
+                accentColor = OrangeAccent,
+                errorMessage = dateError,
+                testTag = "edit_chart_date_input"
             )
-            OutlinedTextField(
-                value = birthTime,
-                onValueChange = { birthTime = it },
-                label = { Text("Birth Time (HH:mm 24h)") },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
-                modifier = Modifier.fillMaxWidth().testTag("edit_chart_time_input")
+            M3BirthTimeField(
+                label = appT("common.birth_time"),
+                hhMm = birthTime,
+                onTimeSelected = {
+                    birthTime = it
+                    timeError = null
+                },
+                accentColor = OrangeAccent,
+                errorMessage = timeError,
+                testTag = "edit_chart_time_input"
             )
-            OutlinedTextField(
-                value = birthPlace,
-                onValueChange = { birthPlace = it },
-                label = { Text("Birth City, Country") },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
-                modifier = Modifier.fillMaxWidth().testTag("edit_chart_place_input")
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                AstrologyCalculator.POPULAR_CITIES.take(6).forEach { city ->
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFF1A1D28))
-                            .clickable { birthPlace = city.displayLabel }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                    ) {
-                        Text(city.name, color = AstroTextSecondary, fontSize = 11.sp)
+            VerifiedPlaceAutocompleteField(
+                label = appT("common.birth_city"),
+                placeText = birthPlace,
+                isVerified = selectedCity != null || birthPlace.isNotBlank(),
+                accentColor = OrangeAccent,
+                errorMessage = placeError,
+                onPlaceTextChange = { text ->
+                    birthPlace = text
+                    selectedCity = AstrologyCalculator.POPULAR_CITIES.firstOrNull {
+                        it.displayLabel.equals(text.trim(), ignoreCase = true) ||
+                            it.name.equals(text.trim(), ignoreCase = true)
                     }
-                }
-            }
-            OutlinedTextField(
-                value = gender,
-                onValueChange = { gender = it },
-                label = { Text("Gender (optional)") },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
-                modifier = Modifier.fillMaxWidth()
+                    placeError = null
+                },
+                onCitySelected = { city ->
+                    birthPlace = city.displayLabel
+                    selectedCity = city
+                    placeError = null
+                },
+                inputTestTag = "edit_chart_place_input",
+                toggleTestTag = "edit_chart_place_toggle",
+                listTestTag = "edit_chart_place_list",
+                optionTagPrefix = "edit_chart_place_option"
+            )
+            OptionalGenderSelector(
+                selectedGender = gender,
+                onGenderChange = { gender = it },
+                accentColor = OrangeAccent,
+                testTagPrefix = "edit_chart_gender"
             )
 
             Row(
@@ -1283,7 +1319,7 @@ private fun EditActiveBirthDetailsDialog(
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Cancel", color = AstroTextSecondary, fontSize = 12.5.sp)
+                    Text(appT("common.cancel"), color = AstroTextSecondary, fontSize = 12.5.sp)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
@@ -1295,31 +1331,35 @@ private fun EditActiveBirthDetailsDialog(
                             val d = birthDate.trim()
                             val t = birthTime.trim()
                             if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
-                                errorText = "Use YYYY-MM-DD format for birth date."
+                                dateError = invalidDateMsg
                                 return@clickable
                             }
                             if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(t)) {
-                                errorText = "Use 24-hour HH:mm format for birth time."
+                                timeError = invalidTimeMsg
                                 return@clickable
                             }
-                            val resolved = AstrologyCalculator.resolveCityFromPlaceName(birthPlace)
+                            if (birthPlace.trim().length < 2) {
+                                placeError = invalidPlaceMsg
+                                return@clickable
+                            }
+                            val resolved = selectedCity ?: AstrologyCalculator.resolveCityFromPlaceName(birthPlace)
                             onSave(
-                                name,
+                                name.trim(),
                                 relation,
                                 d,
                                 t,
-                                birthPlace.ifBlank { resolved.displayLabel },
+                                birthPlace.trim().ifBlank { resolved.displayLabel },
                                 resolved.latitude,
                                 resolved.longitude,
                                 resolved.timezone,
-                                gender.trim().takeIf { it.isNotBlank() }
+                                gender
                             )
                         }
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                         .testTag("save_edit_birth_details_button"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Apply & Compute", color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text(appT("common.save"), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1336,6 +1376,16 @@ private fun AddFamilyProfileDialog(
     var birthDate by remember { mutableStateOf("1998-11-24") }
     var birthTime by remember { mutableStateOf("08:15") }
     var birthPlace by remember { mutableStateOf("New Delhi, India") }
+    var selectedCity by remember {
+        mutableStateOf<CityLocation?>(AstrologyCalculator.resolveCityFromPlaceName("New Delhi, India"))
+    }
+    var dateError by remember { mutableStateOf<String?>(null) }
+    var timeError by remember { mutableStateOf<String?>(null) }
+    var placeError by remember { mutableStateOf<String?>(null) }
+
+    val invalidDateMsg = appT("common.invalid_date")
+    val invalidTimeMsg = appT("common.invalid_time")
+    val invalidPlaceMsg = appT("common.location_unverified_error")
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -1344,12 +1394,13 @@ private fun AddFamilyProfileDialog(
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color(0xFF12131B))
                 .border(1.dp, OrangeAccent.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
+                .verticalScroll(rememberScrollState())
                 .padding(18.dp)
                 .testTag("add_family_profile_dialog"),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Add Family Birth Profile",
+                text = appT("charts.add_profile_title"),
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.ExtraBold
@@ -1357,37 +1408,64 @@ private fun AddFamilyProfileDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Full Name") },
+                label = { Text(appT("charts.profile_name_label")) },
                 singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("new_profile_name_input")
             )
             OutlinedTextField(
                 value = relation,
                 onValueChange = { relation = it },
-                label = { Text("Relation (Me, Partner, Parent, Child, Sibling)") },
+                label = { Text(appT("charts.relation_label")) },
                 singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("new_profile_relation_input")
             )
-            OutlinedTextField(
-                value = birthDate,
-                onValueChange = { birthDate = it },
-                label = { Text("Birth Date (YYYY-MM-DD)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("new_profile_date_input")
+            M3BirthDateField(
+                label = appT("common.date_of_birth"),
+                isoDate = birthDate,
+                onDateSelected = {
+                    birthDate = it
+                    dateError = null
+                },
+                accentColor = OrangeAccent,
+                errorMessage = dateError,
+                testTag = "new_profile_date_input"
             )
-            OutlinedTextField(
-                value = birthTime,
-                onValueChange = { birthTime = it },
-                label = { Text("Birth Time (HH:mm)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("new_profile_time_input")
+            M3BirthTimeField(
+                label = appT("common.birth_time"),
+                hhMm = birthTime,
+                onTimeSelected = {
+                    birthTime = it
+                    timeError = null
+                },
+                accentColor = OrangeAccent,
+                errorMessage = timeError,
+                testTag = "new_profile_time_input"
             )
-            OutlinedTextField(
-                value = birthPlace,
-                onValueChange = { birthPlace = it },
-                label = { Text("Birth City, Country") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("new_profile_place_input")
+            VerifiedPlaceAutocompleteField(
+                label = appT("common.birth_city"),
+                placeText = birthPlace,
+                isVerified = selectedCity != null || birthPlace.isNotBlank(),
+                accentColor = OrangeAccent,
+                errorMessage = placeError,
+                onPlaceTextChange = { text ->
+                    birthPlace = text
+                    selectedCity = AstrologyCalculator.POPULAR_CITIES.firstOrNull {
+                        it.displayLabel.equals(text.trim(), ignoreCase = true) ||
+                            it.name.equals(text.trim(), ignoreCase = true)
+                    }
+                    placeError = null
+                },
+                onCitySelected = { city ->
+                    birthPlace = city.displayLabel
+                    selectedCity = city
+                    placeError = null
+                },
+                inputTestTag = "new_profile_place_input",
+                toggleTestTag = "new_profile_place_toggle",
+                listTestTag = "new_profile_place_list",
+                optionTagPrefix = "new_profile_place_option"
             )
 
             Row(
@@ -1396,24 +1474,43 @@ private fun AddFamilyProfileDialog(
             ) {
                 Box(
                     modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .clickable(onClick = onDismiss)
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Cancel", color = AstroTextSecondary, fontSize = 12.5.sp)
+                    Text(appT("common.cancel"), color = AstroTextSecondary, fontSize = 12.5.sp)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(OrangeAccent)
                         .clickable {
-                            onSave(name, relation, birthDate, birthTime, birthPlace)
+                            val d = birthDate.trim()
+                            val t = birthTime.trim()
+                            if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
+                                dateError = invalidDateMsg
+                                return@clickable
+                            }
+                            if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(t)) {
+                                timeError = invalidTimeMsg
+                                return@clickable
+                            }
+                            if (birthPlace.trim().length < 2) {
+                                placeError = invalidPlaceMsg
+                                return@clickable
+                            }
+                            val resolved = selectedCity ?: AstrologyCalculator.resolveCityFromPlaceName(birthPlace)
+                            onSave(name.trim(), relation.trim(), d, t, birthPlace.trim().ifBlank { resolved.displayLabel })
                         }
                         .padding(horizontal = 16.dp, vertical = 10.dp)
-                        .testTag("save_family_profile_button")
+                        .testTag("save_family_profile_button"),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Save & Compute Kundli", color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text(appT("common.save"), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

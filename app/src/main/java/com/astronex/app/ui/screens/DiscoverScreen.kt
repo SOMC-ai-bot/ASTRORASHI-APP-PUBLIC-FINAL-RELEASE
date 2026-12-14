@@ -53,7 +53,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astronex.app.data.SeedData
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.i18n.MysticUiTranslations
 import com.astronex.app.model.BirthProfile
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.model.NatalChart
 import com.astronex.app.model.NavTab
 import com.astronex.app.model.UserProfile
@@ -86,14 +90,15 @@ fun DiscoverScreen(
     t: (String) -> String,
     modifier: Modifier = Modifier
 ) {
+    val language = LocalAppLanguage.current
     val firstName = user.name.trim().split(" ").firstOrNull()
-    var timeInfo by remember(firstName, isAuthenticated) {
-        mutableStateOf(SeedData.getRealTimeGreeting(if (isAuthenticated) firstName else null))
+    var timeInfo by remember(firstName, isAuthenticated, language) {
+        mutableStateOf(SeedData.getRealTimeGreeting(if (isAuthenticated) firstName else null, language))
     }
 
-    LaunchedEffect(firstName, isAuthenticated) {
+    LaunchedEffect(firstName, isAuthenticated, language) {
         while (true) {
-            timeInfo = SeedData.getRealTimeGreeting(if (isAuthenticated) firstName else null)
+            timeInfo = SeedData.getRealTimeGreeting(if (isAuthenticated) firstName else null, language)
             delay(30_000L)
         }
     }
@@ -172,7 +177,7 @@ fun DiscoverScreen(
                 }
 
                 Text(
-                    text = "${timeInfo.fullGreeting} • ${timeInfo.timeString} (${timeInfo.periodLabel})",
+                    text = "${timeInfo.fullGreeting} • ${timeInfo.timeString} (${MysticUiTranslations.periodLabel(timeInfo.periodLabel, language)})",
                     color = Color(0xFFE4DCF9),
                     fontSize = 12.sp,
                     fontFamily = FontSans,
@@ -346,7 +351,7 @@ fun DiscoverScreen(
         ) {
             FeaturePortalCard(
                 title = t("nav.tools"),
-                badgeText = "33+ Tools",
+                badgeText = MysticUiTranslations.badgeToolsCount(language),
                 description = t("tools.subtitle"),
                 ctaLabel = t("tools.calculate"),
                 accentColor = Color(0xFFC084FC),
@@ -357,7 +362,7 @@ fun DiscoverScreen(
 
             FeaturePortalCard(
                 title = t("nav.reports"),
-                badgeText = "10 Dossiers",
+                badgeText = MysticUiTranslations.badgeReportsCount(language),
                 description = t("reports.subtitle"),
                 ctaLabel = t("reports.generate_view"),
                 accentColor = Color(0xFFC084FC),
@@ -414,11 +419,17 @@ private fun MandalaPitchContent(
     onLearnMore: () -> Unit,
     isCentered: Boolean
 ) {
+    val language = LocalAppLanguage.current
+    val locSunSign = LocaleUtils.translateSign(sunSign, language)
+    val locMoonSign = LocaleUtils.translateSign(moonSign, language)
+    val locAscSign = LocaleUtils.translateSign(ascSign, language)
+    val ascPrefix = if (language == LanguageCode.EN) "AC " else "${LocaleUtils.translatePlanet("Ascendant", language)} "
+
     Column(
         horizontalAlignment = if (isCentered) Alignment.CenterHorizontally else Alignment.Start
     ) {
         Text(
-            text = "✦ DIVINE TIMING & KARMIC ROADMAPS",
+            text = MysticUiTranslations.mandalaPitchBadge(language),
             color = Color(0xFFC084FC),
             fontSize = 11.sp,
             fontFamily = FontSans,
@@ -430,7 +441,7 @@ private fun MandalaPitchContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "We Can Help Find Your Future With Authentic Vedic Astrology",
+            text = MysticUiTranslations.mandalaPitchTitle(language),
             color = Color.White,
             fontSize = 24.sp,
             fontFamily = FontDisplay,
@@ -442,7 +453,7 @@ private fun MandalaPitchContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = "Our calculation engine cross-references real-time sidereal planetary degrees with classical Vedic Jyotish principles. Receive pinpoint timelines for career ascendance, marriage muhurats, and Shani Sade Sati remedies.",
+            text = MysticUiTranslations.mandalaPitchDesc(language),
             color = Color(0xFFA79BBF),
             fontSize = 14.sp,
             fontFamily = FontSans,
@@ -463,7 +474,7 @@ private fun MandalaPitchContent(
             )
         ) {
             Text(
-                text = "Learn More",
+                text = MysticUiTranslations.learnMore(language),
                 fontSize = 13.sp,
                 fontFamily = FontSans,
                 fontWeight = FontWeight.SemiBold
@@ -495,7 +506,7 @@ private fun MandalaPitchContent(
                 ) {
                     Text(text = "☀️", fontSize = 13.sp)
                     Text(
-                        text = sunSign,
+                        text = locSunSign,
                         color = Color(0xFFFBBF24),
                         fontSize = 12.sp,
                         fontFamily = FontSans,
@@ -516,7 +527,7 @@ private fun MandalaPitchContent(
                 ) {
                     Text(text = "🌙", fontSize = 13.sp)
                     Text(
-                        text = moonSign,
+                        text = locMoonSign,
                         color = Color(0xFF38BDF8),
                         fontSize = 12.sp,
                         fontFamily = FontSans,
@@ -537,7 +548,7 @@ private fun MandalaPitchContent(
                 ) {
                     Text(text = "🧭", fontSize = 13.sp)
                     Text(
-                        text = "AC $ascSign",
+                        text = "$ascPrefix$locAscSign",
                         color = Color(0xFF10B981),
                         fontSize = 12.sp,
                         fontFamily = FontSans,

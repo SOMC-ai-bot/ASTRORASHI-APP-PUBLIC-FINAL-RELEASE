@@ -30,6 +30,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.i18n.appT
+import com.astronex.app.i18n.localizedHighlight
+import com.astronex.app.i18n.localizedReview
+import com.astronex.app.i18n.localizedRole
+import com.astronex.app.i18n.localizedService
 import com.astronex.app.model.PlanTier
 import com.astronex.app.model.UserProfile
 import com.astronex.app.ui.theme.*
@@ -168,7 +175,7 @@ private fun MemberCirclePortal(
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = if (isPaidMember) "${planTier.id.uppercase()} VIP Active" else "Become A Member",
+            text = if (isPaidMember) "${planTier.id.uppercase()} ${appT("header.ProActive")}" else appT("home.mystic_member_title"),
             fontFamily = FontDisplay,
             fontSize = 18.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -180,9 +187,9 @@ private fun MemberCirclePortal(
 
         Text(
             text = if (isPaidMember) {
-                "All 33+ Vedic calculation tools, certified PDF dossiers and unlimited consults are active on your account."
+                appT("home.mystic_member_vip_desc")
             } else {
-                "Unlock certified birth chart dossiers, unlimited transit forecasts, and sacred muhurat alerts."
+                appT("home.mystic_member_free_desc")
             },
             fontSize = 11.5.sp,
             color = MysticMutedViolet,
@@ -203,7 +210,7 @@ private fun MemberCirclePortal(
                 .padding(horizontal = 16.dp, vertical = 7.dp)
         ) {
             Text(
-                text = if (isPaidMember) "View Benefits" else "Join Membership",
+                text = if (isPaidMember) appT("home.mystic_view_benefits") else appT("home.mystic_join_membership"),
                 color = Color.White,
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Bold,
@@ -255,7 +262,7 @@ private fun MatchingCirclePortal(
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "Kundli Matching",
+            text = appT("home.mystic_matching_title"),
             fontFamily = FontDisplay,
             fontSize = 18.sp,
             fontWeight = FontWeight.ExtraBold,
@@ -266,7 +273,7 @@ private fun MatchingCirclePortal(
         Spacer(modifier = Modifier.height(6.dp))
 
         Text(
-            text = "Calculate authentic 36 Ashtakoot Guna Milan compatibility, Nadi Dosha, and Manglik balance.",
+            text = appT("home.mystic_matching_desc"),
             fontSize = 11.5.sp,
             color = Color(0xFFFED7AA),
             lineHeight = 16.sp,
@@ -286,7 +293,7 @@ private fun MatchingCirclePortal(
                 .padding(horizontal = 16.dp, vertical = 7.dp)
         ) {
             Text(
-                text = "Match Charts",
+                text = appT("home.mystic_match_charts"),
                 color = Color.White,
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Bold,
@@ -389,6 +396,7 @@ val ORIGINAL_TESTIMONIALS = listOf(
 fun TestimonialsSection(
     modifier: Modifier = Modifier
 ) {
+    val language = LocalAppLanguage.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -408,7 +416,7 @@ fun TestimonialsSection(
                     .padding(horizontal = 14.dp, vertical = 5.dp)
             ) {
                 Text(
-                    text = "✦ REAL CLIENT EXPERIENCES & TRUST",
+                    text = appT("home.testimonials_badge"),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MysticGold,
@@ -417,7 +425,7 @@ fun TestimonialsSection(
                 )
             }
             Text(
-                text = "What My Clients Say",
+                text = appT("home.testimonials_title"),
                 fontSize = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
@@ -425,7 +433,7 @@ fun TestimonialsSection(
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "Enduring trust earned through mathematical rigor, classical Parashari Jyotish, and compassionate life solutions.",
+                text = appT("home.testimonials_subtitle"),
                 fontSize = 13.5.sp,
                 color = Color(0xFFCBD5E1),
                 textAlign = TextAlign.Center,
@@ -487,7 +495,7 @@ fun TestimonialsSection(
                                             fontSize = 14.sp
                                         )
                                         Text(
-                                            text = "5.0",
+                                            text = LocaleUtils.formatDecimal(5.0, 1, language),
                                             color = MysticGold,
                                             fontSize = 11.5.sp,
                                             fontWeight = FontWeight.Bold
@@ -509,7 +517,7 @@ fun TestimonialsSection(
                                             modifier = Modifier.size(11.dp)
                                         )
                                         Text(
-                                            text = "Verified Seeker",
+                                            text = appT("home.verified_seeker"),
                                             color = MysticEmeraldLight,
                                             fontSize = 10.5.sp,
                                             fontWeight = FontWeight.Bold
@@ -519,7 +527,7 @@ fun TestimonialsSection(
 
                                 // Highlight Quote Line
                                 Text(
-                                    text = "“${rev.highlight}”",
+                                    text = "“${rev.localizedHighlight(language)}”",
                                     fontSize = 14.5.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = Color(0xFFF8FAFC),
@@ -529,7 +537,7 @@ fun TestimonialsSection(
 
                                 // Main Review Text
                                 Text(
-                                    text = rev.review,
+                                    text = rev.localizedReview(language),
                                     fontSize = 13.sp,
                                     color = Color(0xFFCBD5E1),
                                     lineHeight = 21.sp,
@@ -579,7 +587,7 @@ fun TestimonialsSection(
                                                 fontFamily = FontSans
                                             )
                                             Text(
-                                                text = "${rev.role} • ${rev.city}",
+                                                text = "${rev.localizedRole(language)} • ${rev.city}",
                                                 fontSize = 11.5.sp,
                                                 color = Color(0xFF94A3B8),
                                                 fontFamily = FontSans
@@ -596,7 +604,7 @@ fun TestimonialsSection(
                                         .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
                                     Text(
-                                        text = rev.service,
+                                        text = rev.localizedService(language),
                                         fontSize = 10.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MysticGold,

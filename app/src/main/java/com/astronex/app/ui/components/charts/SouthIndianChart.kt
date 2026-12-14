@@ -17,6 +17,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astronex.app.i18n.ChartsUiTranslations
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.model.NatalChart
 import com.astronex.app.model.PlanetPosition
 import com.astronex.app.ui.theme.AstroPrimary
@@ -52,6 +56,7 @@ fun SouthIndianChart(
     selectedPlanets: List<String> = emptyList(),
     onSelectPlacement: ((PlanetPosition) -> Unit)? = null
 ) {
+    val lang = LocalAppLanguage.current
     val goldBorder = Color(0xFFD8C58A).copy(alpha = 0.45f)
     val cellGap = 2.dp
     val cellSize = (size - cellGap * 3) / 4
@@ -73,6 +78,12 @@ fun SouthIndianChart(
                 val occupants = chart.planets.filter { it.sign == cell.sign }
                 val offsetX = (cellSize + cellGap) * cell.col
                 val offsetY = (cellSize + cellGap) * cell.row
+                val localizedSign = LocaleUtils.translateSign(cell.sign, lang)
+                val shortSign = if (lang == LanguageCode.EN) {
+                    cell.sign.take(3).uppercase()
+                } else {
+                    localizedSign.substringBefore(" ").take(4)
+                }
 
                 Column(
                     modifier = Modifier
@@ -92,10 +103,11 @@ fun SouthIndianChart(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = cell.sign.take(3).uppercase(),
+                            text = shortSign,
                             color = AstroPrimary,
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                         if (isAscendant) {
                             Box(
@@ -105,7 +117,7 @@ fun SouthIndianChart(
                                     .padding(horizontal = 4.dp, vertical = 1.dp)
                             ) {
                                 Text(
-                                    text = "ASC",
+                                    text = if (lang == LanguageCode.EN) "ASC" else LocaleUtils.translatePlanet("Ascendant", lang).take(4),
                                     color = Color.White,
                                     fontSize = 7.5.sp,
                                     fontWeight = FontWeight.ExtraBold
@@ -125,6 +137,8 @@ fun SouthIndianChart(
                             ) {
                                 rowPlanets.forEach { p ->
                                     val isSelected = selectedPlanets.contains(p.name)
+                                    val pShort = LocaleUtils.translatePlanet(p.name, lang).substringBefore(" ").take(2)
+                                    val degStr = LocaleUtils.formatInt(p.degree, lang)
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(4.dp))
@@ -139,7 +153,7 @@ fun SouthIndianChart(
                                             .testTag("south_planet_${p.name.lowercase()}")
                                     ) {
                                         Text(
-                                            text = "${p.name.take(2)}${if (p.isRetrograde) "®" else ""} ${p.degree}°",
+                                            text = "$pShort${if (p.isRetrograde) "®" else ""} $degStr°",
                                             color = when {
                                                 isSelected -> Color(0xFFF97316)
                                                 p.isRetrograde -> Color(0xFFFB7185)
@@ -169,7 +183,7 @@ fun SouthIndianChart(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "ASTRONEX",
+                    text = "ASTRORASHI",
                     color = AstroPrimary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
@@ -178,15 +192,17 @@ fun SouthIndianChart(
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = "South Indian Kundli",
+                    text = ChartsUiTranslations.southTitle(lang),
                     color = Color.White,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(3.dp))
+                val lagnaLabel = LocaleUtils.translatePlanet("Ascendant", lang)
+                val ascSignLoc = LocaleUtils.translateSign(chart.ascendant.sign, lang)
                 Text(
-                    text = "Fixed Sign Grid • Lagna: ${chart.ascendant.sign}",
+                    text = "$lagnaLabel: $ascSignLoc",
                     color = AstroTextMuted,
                     fontSize = 9.5.sp,
                     textAlign = TextAlign.Center
@@ -197,10 +213,11 @@ fun SouthIndianChart(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "✦ Classical South Indian Fixed-Sign Chart • Clockwise from Aries",
+            text = ChartsUiTranslations.southFooter(lang),
             color = AstroTextMuted,
             fontSize = 11.sp,
-            fontFamily = FontSans
+            fontFamily = FontSans,
+            textAlign = TextAlign.Center
         )
     }
 }

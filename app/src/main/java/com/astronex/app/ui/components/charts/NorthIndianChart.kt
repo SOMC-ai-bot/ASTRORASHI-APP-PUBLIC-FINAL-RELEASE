@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astronex.app.data.AstrologyCalculator
+import com.astronex.app.i18n.ChartsUiTranslations
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
 import com.astronex.app.model.NatalChart
 import com.astronex.app.model.PlanetPosition
 import com.astronex.app.ui.theme.AstroPrimary
@@ -51,6 +54,7 @@ fun NorthIndianChart(
     onSelectPlacement: ((PlanetPosition) -> Unit)? = null,
     onSelectHouse: ((Int) -> Unit)? = null
 ) {
+    val lang = LocalAppLanguage.current
     val ascIndex = AstrologyCalculator.ZODIAC_SIGNS.indexOf(chart.ascendant.sign).coerceAtLeast(0)
 
     val houseCoords = remember {
@@ -164,7 +168,7 @@ fun NorthIndianChart(
                         val occupants = chart.planets.filter { it.house == hc.houseNumber }
 
                         canvas.nativeCanvas.drawText(
-                            signNumber.toString(),
+                            LocaleUtils.formatInt(signNumber, lang),
                             s(hc.labelX),
                             s(hc.labelY + 4f),
                             signPaint
@@ -180,7 +184,9 @@ fun NorthIndianChart(
                                 p.isRetrograde -> android.graphics.Color.parseColor("#FB7185")
                                 else -> android.graphics.Color.WHITE
                             }
-                            val label = "${p.name.take(2)}${if (p.isRetrograde) "®" else ""} ${p.degree}°"
+                            val pShort = LocaleUtils.translatePlanet(p.name, lang).substringBefore(" ").take(2)
+                            val degStr = LocaleUtils.formatInt(p.degree, lang)
+                            val label = "$pShort${if (p.isRetrograde) "®" else ""} $degStr°"
                             canvas.nativeCanvas.drawText(
                                 label,
                                 s(hc.planetX),
@@ -196,7 +202,7 @@ fun NorthIndianChart(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "✦ Classical North Indian Diamond Kundli (D1 Lagna) • Tap any house or planet",
+            text = ChartsUiTranslations.northFooter(lang),
             color = AstroTextMuted,
             fontSize = 11.sp,
             fontFamily = FontSans

@@ -39,11 +39,119 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.astronex.app.data.FirebaseRepository
+import com.astronex.app.i18n.LocalAppLanguage
 import com.astronex.app.i18n.appT
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.state.AuthActionResponse
 import com.astronex.app.ui.theme.FontOutfit
 import com.astronex.app.ui.theme.FontSans
 import kotlinx.coroutines.launch
+
+private fun localizedAuthValidationMsg(code: String, lang: LanguageCode, extra: String = ""): String = when (code) {
+    "missing_creds" -> when (lang) {
+        LanguageCode.EN -> "Please enter both email and password."
+        LanguageCode.HI -> "कृपया ईमेल और पासवर्ड दोनों दर्ज करें।"
+        LanguageCode.HINGLISH -> "Kripya email aur password dono enter karein."
+        LanguageCode.BN -> "অনুগ্রহ করে ইমেল এবং পাসওয়ার্ড উভয়ই লিখুন।"
+        LanguageCode.TA -> "மின்னஞ்சல் மற்றும் கடவுச்சொல் இரண்டையும் உள்ளிடவும்."
+        LanguageCode.TE -> "దయచేసి ఇమెయిల్ మరియు పాస్‌వర్డ్ రెండింటినీ నమోదు చేయండి."
+        LanguageCode.MR -> "कृपया ईमेल आणि पासवर्ड दोन्ही प्रविष्ट करा."
+        LanguageCode.GU -> "કૃપા કરીને ઈમેલ અને પાસવર્ડ બંને દાખલ કરો."
+        LanguageCode.KN -> "ದಯವಿಟ್ಟು ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಎರಡನ್ನೂ ನಮೂದಿಸಿ."
+        LanguageCode.ML -> "ഇമെയിലും പാസ്‌വേഡും നൽകുക."
+        LanguageCode.PA -> "ਕਿਰਪਾ ਕਰਕੇ ਈਮੇਲ ਅਤੇ ਪਾਸਵਰਡ ਦੋਵੇਂ ਦਰਜ ਕਰੋ।"
+        LanguageCode.OR -> "ଦୟାକରି ଇମେଲ୍ ଏବଂ ପାସୱାର୍ଡ ଉଭୟ ଦିଅନ୍ତୁ।"
+        LanguageCode.AS -> "অনুগ্ৰহ কৰি ইমেইল আৰু পাছৱৰ্ড দুয়োটাই লিখক।"
+        LanguageCode.UR -> "براہ کرم ای میل اور پاس ورڈ دونوں درج کریں۔"
+        LanguageCode.AR -> "يرجى إدخال البريد الإلكتروني وكلمة المرور معاً."
+    }
+    "missing_name" -> when (lang) {
+        LanguageCode.EN -> "Please enter your name."
+        LanguageCode.HI -> "कृपया अपना नाम दर्ज करें।"
+        LanguageCode.HINGLISH -> "Kripya apna naam enter karein."
+        LanguageCode.BN -> "অনুগ্রহ করে আপনার নাম লিখুন।"
+        LanguageCode.TA -> "உங்கள் பெயரை உள்ளிடவும்."
+        LanguageCode.TE -> "దయచేసి మీ పేరు నమోదు చేయండి."
+        LanguageCode.MR -> "कृपया तुमचे नाव प्रविष्ट करा."
+        LanguageCode.GU -> "કૃપા કરીને તમારું નામ દાખલ કરો."
+        LanguageCode.KN -> "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ."
+        LanguageCode.ML -> "നിങ്ങളുടെ പേര് നൽകുക."
+        LanguageCode.PA -> "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਨਾਮ ਦਰਜ ਕਰੋ।"
+        LanguageCode.OR -> "ଦୟାକରି ଆପଣଙ୍କ ନାମ ଦିଅନ୍ତୁ।"
+        LanguageCode.AS -> "অনুগ্ৰহ কৰি আপোনাৰ নাম লিখক।"
+        LanguageCode.UR -> "براہ کرم اپنا نام درج کریں۔"
+        LanguageCode.AR -> "يرجى إدخال اسمك."
+    }
+    "invalid_email" -> when (lang) {
+        LanguageCode.EN -> "Please enter a valid email address."
+        LanguageCode.HI -> "कृपया एक मान्य ईमेल पता दर्ज करें।"
+        LanguageCode.HINGLISH -> "Kripya sahi email address enter karein."
+        LanguageCode.BN -> "অনুগ্রহ করে একটি বৈধ ইমেল ঠিকানা লিখুন।"
+        LanguageCode.TA -> "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்."
+        LanguageCode.TE -> "దయచేసి సరైన ఇమెయిల్ చిరునామాను నమోదు చేయండి."
+        LanguageCode.MR -> "कृपया वैध ईमेल पत्ता प्रविष्ट करा."
+        LanguageCode.GU -> "કૃપા કરીને માન્ય ઈમેલ સરનામું દાખલ કરો."
+        LanguageCode.KN -> "ದಯವಿಟ್ಟು ಮಾನ್ಯ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ."
+        LanguageCode.ML -> "സാധുവായ ഒരു ഇമെയിൽ വിലാസം നൽകുക."
+        LanguageCode.PA -> "ਕਿਰਪਾ ਕਰਕੇ ਸਹੀ ਈਮੇਲ ਪਤਾ ਦਰਜ ਕਰੋ।"
+        LanguageCode.OR -> "ଦୟାକରି ଏକ ବୈଧ ଇମେଲ୍ ଠିକଣା ଦିଅନ୍ତୁ।"
+        LanguageCode.AS -> "অনুগ্ৰহ কৰি এটা বৈধ ইমেইল ঠিকনা লিখক।"
+        LanguageCode.UR -> "براہ کرم درست ای میل پتہ درج کریں۔"
+        LanguageCode.AR -> "يرجى إدخال عنوان بريد إلكتروني صحيح."
+    }
+    "short_password" -> when (lang) {
+        LanguageCode.EN -> "Password must be at least 6 characters long."
+        LanguageCode.HI -> "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।"
+        LanguageCode.HINGLISH -> "Password kam se kam 6 characters ka hona chahiye."
+        LanguageCode.BN -> "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"
+        LanguageCode.TA -> "கடவுச்சொல் குறைந்தது 6 எழுத்துகள் இருக்க வேண்டும்."
+        LanguageCode.TE -> "పాస్‌వర్డ్ కనీసం 6 అక్షరాలు ఉండాలి."
+        LanguageCode.MR -> "पासवर्ड किमान ६ अक्षरांचा असावा."
+        LanguageCode.GU -> "પાસવર્ડ ઓછામાં ઓછા ૬ અક્ષરોનો હોવો જોઈએ."
+        LanguageCode.KN -> "ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು."
+        LanguageCode.ML -> "പാസ്‌വേഡിൽ കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ ഉണ്ടായിരിക്കണം."
+        LanguageCode.PA -> "ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।"
+        LanguageCode.OR -> "ପାସୱାର୍ଡ ଅତି କମରେ ୬ ଅକ୍ଷରର ହେବା ଆବଶ্যକ।"
+        LanguageCode.AS -> "পাছৱৰ্ড কমেও ৬টা আখৰৰ হ'ব লাগিব।"
+        LanguageCode.UR -> "پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔"
+        LanguageCode.AR -> "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل."
+    }
+    "password_mismatch" -> when (lang) {
+        LanguageCode.EN -> "Passwords do not match."
+        LanguageCode.HI -> "दोनों पासवर्ड मेल नहीं खाते।"
+        LanguageCode.HINGLISH -> "Dono passwords match nahi ho rahe."
+        LanguageCode.BN -> "পাসওয়ার্ড দুটি মেলেনি।"
+        LanguageCode.TA -> "கடவுச்சொற்கள் பொருந்தவில்லை."
+        LanguageCode.TE -> "పాస్‌వర్డ్‌లు సరిపోలలేదు."
+        LanguageCode.MR -> "पासवर्ड जुळत नाहीत."
+        LanguageCode.GU -> "પાસવર્ડ મેળ ખાતા નથી."
+        LanguageCode.KN -> "ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ."
+        LanguageCode.ML -> "പാസ്‌വേഡുകൾ തമ്മിൽ പൊരുത്തപ്പെടുന്നില്ല."
+        LanguageCode.PA -> "ਪਾਸਵਰਡ ਮੇਲ ਨਹੀਂ ਖਾਂਦੇ।"
+        LanguageCode.OR -> "ପାସୱାର୍ଡ ଦୁଇଟି ମେଳ ଖାଉନାହିଁ।"
+        LanguageCode.AS -> "পাছৱৰ্ড দুটা মিলা নাই।"
+        LanguageCode.UR -> "پاس ورڈز آپس میں میل نہیں کھاتے۔"
+        LanguageCode.AR -> "كلمتا المرور غير متطابقتين."
+    }
+    "reset_sent" -> when (lang) {
+        LanguageCode.EN -> "Password reset instructions sent to $extra."
+        LanguageCode.HI -> "पासवर्ड रीसेट निर्देश $extra पर भेज दिए गए हैं।"
+        LanguageCode.HINGLISH -> "Password reset instructions $extra par bhej diye gaye hain."
+        LanguageCode.BN -> "$extra-এ পাসওয়ার্ড রিসেট নির্দেশাবলী পাঠানো হয়েছে।"
+        LanguageCode.TA -> "கடவுச்சொல் மீட்டமைப்பு வழிமுறைகள் $extra-க்கு அனுப்பப்பட்டன."
+        LanguageCode.TE -> "పాస్‌వర్డ్ రీసెట్ సూచనలు $extra కు పంపబడ్డాయి."
+        LanguageCode.MR -> "पासवर्ड रीसेट सूचना $extra वर पाठवल्या आहेत."
+        LanguageCode.GU -> "પાસવર્ડ રીસેટ સૂચનાઓ $extra પર મોકલવામાં આવી છે."
+        LanguageCode.KN -> "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಸೂಚನೆಗಳನ್ನು $extra ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."
+        LanguageCode.ML -> "പാസ്‌വേഡ് റീസെറ്റ് നിർദ്ദേശങ്ങൾ $extra-ലേക്ക് അയച്ചു."
+        LanguageCode.PA -> "ਪਾਸਵਰਡ ਰੀਸੈੱਟ ਨਿਰਦੇਸ਼ $extra ਨੂੰ ਭੇਜੇ ਗਏ ਹਨ।"
+        LanguageCode.OR -> "ପାସୱାର୍ଡ ରିସେଟ୍ ସୂଚନା $extra କୁ ପଠାଯାଇଛି।"
+        LanguageCode.AS -> "পাছৱৰ্ড ৰিছেট নিৰ্দেশনা $extra লৈ পঠিওৱা হৈছে।"
+        LanguageCode.UR -> "پاس ورڈ ری سیٹ کی ہدایات $extra پر بھیج دی گئی ہیں۔"
+        LanguageCode.AR -> "تم إرسال تعليمات إعادة تعيين كلمة المرور إلى $extra."
+    }
+    else -> extra
+}
 
 /**
  * AuthModal supporting both Email/Password (Login & Sign Up) and Google Sign-In,
@@ -63,6 +171,7 @@ fun AuthModal(
     if (!isOpen) return
 
     val context = LocalContext.current
+    val language = LocalAppLanguage.current
     val coroutineScope = rememberCoroutineScope()
     var errorMsg by remember(isOpen) { mutableStateOf<String?>(null) }
     var successMsg by remember(isOpen) { mutableStateOf<String?>(null) }
@@ -102,7 +211,7 @@ fun AuthModal(
             errorMsg = null
             successMsg = null
             if (emailInput.isBlank() || passwordInput.isBlank()) {
-                errorMsg = "Please enter both email and password."
+                errorMsg = localizedAuthValidationMsg("missing_creds", language)
             } else if (onEmailLoginAsync != null) {
                 isSubmitting = true
                 coroutineScope.launch {
@@ -123,13 +232,13 @@ fun AuthModal(
             errorMsg = null
             successMsg = null
             if (nameInput.isBlank()) {
-                errorMsg = "Please enter your name."
+                errorMsg = localizedAuthValidationMsg("missing_name", language)
             } else if (emailInput.isBlank() || !emailInput.contains("@")) {
-                errorMsg = "Please enter a valid email address."
+                errorMsg = localizedAuthValidationMsg("invalid_email", language)
             } else if (passwordInput.length < 6) {
-                errorMsg = "Password must be at least 6 characters long."
+                errorMsg = localizedAuthValidationMsg("short_password", language)
             } else if (passwordInput != confirmPasswordInput) {
-                errorMsg = "Passwords do not match."
+                errorMsg = localizedAuthValidationMsg("password_mismatch", language)
             } else if (onEmailRegisterAsync != null) {
                 isSubmitting = true
                 coroutineScope.launch {
@@ -150,14 +259,14 @@ fun AuthModal(
             errorMsg = null
             successMsg = null
             if (emailInput.isBlank() || !emailInput.contains("@")) {
-                errorMsg = "Please enter your registered email address."
+                errorMsg = localizedAuthValidationMsg("invalid_email", language)
             } else if (onPasswordResetAsync != null) {
                 isSubmitting = true
                 coroutineScope.launch {
                     val res = onPasswordResetAsync(emailInput)
                     isSubmitting = false
                     if (res.success) {
-                        successMsg = "Password reset instructions sent to $emailInput."
+                        successMsg = localizedAuthValidationMsg("reset_sent", language, emailInput)
                     } else {
                         errorMsg = res.error ?: "Failed to send password reset email."
                     }
@@ -228,7 +337,7 @@ fun AuthModal(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Close",
+                                contentDescription = appT("common.close"),
                                 tint = Color.White.copy(alpha = 0.88f),
                                 modifier = Modifier.size(16.dp)
                             )
@@ -266,8 +375,8 @@ fun AuthModal(
 
                     if (isForgotPasswordMode) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(text = "Reset Password", fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, fontFamily = FontOutfit)
-                            Text(text = "Enter your email address to receive password reset instructions.", fontSize = 13.sp, color = Color.White.copy(alpha = 0.62f), fontFamily = FontSans)
+                            Text(text = appT("auth.reset_password_title"), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, fontFamily = FontOutfit)
+                            Text(text = appT("auth.reset_password_desc"), fontSize = 13.sp, color = Color.White.copy(alpha = 0.62f), fontFamily = FontSans)
                         }
                     } else if (!isSignUpMode) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -340,7 +449,7 @@ fun AuthModal(
                             if (isSubmitting) {
                                 CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             } else {
-                                Text("Send Reset Instructions", fontWeight = FontWeight.Bold, fontFamily = FontSans)
+                                Text(appT("auth.send_reset"), fontWeight = FontWeight.Bold, fontFamily = FontSans)
                             }
                         }
 
@@ -348,7 +457,7 @@ fun AuthModal(
                             onClick = { isForgotPasswordMode = false; errorMsg = null; successMsg = null },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Back to Login", color = Color(0xFF8378FF), fontFamily = FontSans)
+                            Text(appT("auth.back_to_login"), color = Color(0xFF8378FF), fontFamily = FontSans)
                         }
                     } else if (!isSignUpMode) {
                         // ── LOGIN VIEW (matching wireframe) ──
@@ -459,7 +568,7 @@ fun AuthModal(
                             value = nameInput,
                             onValueChange = { nameInput = it },
                             label = { Text(appT("auth.name_label"), color = Color.White.copy(alpha = 0.7f)) },
-                            placeholder = { Text("Enter your full name", color = Color.White.copy(alpha = 0.3f)) },
+                            placeholder = { Text(appT("matching.name_placeholder"), color = Color.White.copy(alpha = 0.3f)) },
                             leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color(0xFF8378FF)) },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
@@ -508,7 +617,7 @@ fun AuthModal(
                         OutlinedTextField(
                             value = confirmPasswordInput,
                             onValueChange = { confirmPasswordInput = it },
-                            label = { Text("Confirm Password", color = Color.White.copy(alpha = 0.7f)) },
+                            label = { Text(appT("auth.confirm_password_label"), color = Color.White.copy(alpha = 0.7f)) },
                             placeholder = { Text("••••••••", color = Color.White.copy(alpha = 0.3f)) },
                             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color(0xFF8378FF)) },
                             singleLine = true,
@@ -568,7 +677,7 @@ fun AuthModal(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "I am already a member",
+                                    text = appT("auth.already_member"),
                                     color = Color(0xFF8378FF),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -585,7 +694,7 @@ fun AuthModal(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Divider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.15f))
-                        Text(text = "or", color = Color.White.copy(alpha = 0.4f), fontSize = 12.sp, fontFamily = FontSans)
+                        Text(text = appT("auth.or"), color = Color.White.copy(alpha = 0.4f), fontSize = 12.sp, fontFamily = FontSans)
                         Divider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.15f))
                     }
 
@@ -627,10 +736,12 @@ fun AuthModal(
                         )
                     }
 
+                    val agreePrefix = appT("auth.terms_agree_prefix")
+                    val termsLink = appT("auth.terms_link")
                     Text(
                         text = buildAnnotatedString {
                             withStyle(SpanStyle(color = Color.White.copy(alpha = 0.42f))) {
-                                append("By continuing you agree to our ")
+                                append(agreePrefix)
                             }
                             withStyle(
                                 SpanStyle(
@@ -638,7 +749,7 @@ fun AuthModal(
                                     textDecoration = TextDecoration.Underline
                                 )
                             ) {
-                                append("Terms and Conditions")
+                                append(termsLink)
                             }
                         },
                         fontSize = 11.5.sp,

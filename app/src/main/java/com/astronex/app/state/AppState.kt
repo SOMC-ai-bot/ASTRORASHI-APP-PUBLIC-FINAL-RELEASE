@@ -308,6 +308,7 @@ class AstroRashiViewModel : ViewModel() {
         val preserveKeys = setOf(
             KEY_COOKIE_CONSENT,
             KEY_ANALYTICS_CONSENT,
+            KEY_LANGUAGE,
             KEY_SESSION_ACTIVE,
             KEY_ONBOARDED_V1,
             KEY_EMAIL_SIGNIN_PENDING
@@ -342,6 +343,14 @@ class AstroRashiViewModel : ViewModel() {
         // Never restore fake local_seed_demo profiles or previous user PII for unauthenticated Guests.
         _hasCookieConsent.value = prefs.getBoolean(KEY_COOKIE_CONSENT, false)
         _analyticsConsent.value = prefs.getBoolean(KEY_ANALYTICS_CONSENT, false)
+        val savedLangCode = prefs.getString(KEY_LANGUAGE, null)
+        if (!savedLangCode.isNullOrBlank()) {
+            val restoredLang = LanguageCode.entries.find {
+                it.code.equals(savedLangCode, ignoreCase = true)
+            } ?: LanguageCode.EN
+            _language.value = restoredLang
+            _user.value = _user.value.copy(language = restoredLang)
+        }
 
         if (!FirebaseRepository.isFirebaseConfigured(context) ||
             FirebaseRepository.currentSignedInUidOrNull(context) == null
@@ -506,9 +515,9 @@ class AstroRashiViewModel : ViewModel() {
     fun setLanguage(lang: LanguageCode, context: Context? = null) {
         _language.value = lang
         _user.value = _user.value.copy(language = lang)
-        if (!_isAuthenticated.value || _authSessionMode.value == "unauthenticated") return
         val prefs = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) ?: appPrefs
         prefs?.edit()?.putString(KEY_LANGUAGE, lang.code)?.apply()
+        if (!_isAuthenticated.value || _authSessionMode.value == "unauthenticated") return
         val ctx = context?.applicationContext ?: appContextRef
         if (ctx != null && _authSessionMode.value == "firebase_cloud") {
             viewModelScope.launch {
@@ -827,7 +836,7 @@ class AstroRashiViewModel : ViewModel() {
         _showConfirmSaveGuestChartDialog.value = false
         _authPromptReason.value = null
         _emailVerificationFeedback.value = null
-        _language.value = LanguageCode.EN
+        val preservedLang = _language.value
         _chartSystem.value = "sidereal"
         _ayanamsa.value = "Chitra Paksha (Lahiri)"
         _houseSystemPref.value = "Whole Sign (Bhavartha)"
@@ -838,7 +847,8 @@ class AstroRashiViewModel : ViewModel() {
             isPremium = billingPrem,
             isAdFree = billingAdFree,
             planTier = if (billingPrem) PlanTier.PREMIUM else PlanTier.FREE,
-            subscriptionPlan = if (billingPrem) "premium_monthly" else "free"
+            subscriptionPlan = if (billingPrem) "premium_monthly" else "free",
+            language = preservedLang
         )
         _activeProfile.value = SeedData.INITIAL_GUEST_PROFILE
         recalculateChart(SeedData.INITIAL_GUEST_PROFILE, _chartSystem.value)

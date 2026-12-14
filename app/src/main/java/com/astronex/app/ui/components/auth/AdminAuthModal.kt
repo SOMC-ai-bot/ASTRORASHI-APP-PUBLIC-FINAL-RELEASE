@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.astronex.app.i18n.appT
 import com.astronex.app.state.AdminManager
 import com.astronex.app.ui.theme.*
 
@@ -86,15 +87,15 @@ fun AdminAuthModal(
                             Icon(Icons.Default.Security, contentDescription = null, tint = MysticGold, modifier = Modifier.size(18.dp))
                         }
                         Column {
-                            Text("Super Admin Console", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontSerif)
-                            Text("Authorised Developer Gateway", color = MysticGold, fontSize = 11.sp)
+                            Text(appT("profile.admin_console"), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontSerif)
+                            Text(appT("admin.title"), color = MysticGold, fontSize = 11.sp)
                         }
                     }
                     IconButton(
                         onClick = onClose,
                         modifier = Modifier.testTag("close_admin_auth_modal")
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = AstroTextSecondary)
+                        Icon(Icons.Default.Close, contentDescription = appT("common.close"), tint = AstroTextSecondary)
                     }
                 }
 
@@ -117,7 +118,7 @@ fun AdminAuthModal(
                 OutlinedTextField(
                     value = nameInput,
                     onValueChange = { nameInput = it },
-                    label = { Text("Administrator Name") },
+                    label = { Text(appT("auth.name_label")) },
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = AstroPrimary) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -132,7 +133,7 @@ fun AdminAuthModal(
                 OutlinedTextField(
                     value = emailInput,
                     onValueChange = { emailInput = it },
-                    label = { Text("Administrator Email") },
+                    label = { Text(appT("auth.email_label")) },
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null, tint = AstroPrimary) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -147,7 +148,7 @@ fun AdminAuthModal(
                 OutlinedTextField(
                     value = codeInput,
                     onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) codeInput = it },
-                    label = { Text("6-Digit Access Code") },
+                    label = { Text(appT("admin.code_label")) },
                     placeholder = { Text("••••••") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = MysticGold) },
                     singleLine = true,
@@ -183,7 +184,7 @@ fun AdminAuthModal(
                     if (isVerifying) {
                         CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Text("Verify & Open Admin Console", fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                        Text(appT("common.submit"), fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                     }
                 }
             }

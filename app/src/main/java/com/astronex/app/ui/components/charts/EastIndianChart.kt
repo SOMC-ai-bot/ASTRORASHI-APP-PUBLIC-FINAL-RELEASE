@@ -26,6 +26,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astronex.app.i18n.AppI18n
+import com.astronex.app.i18n.ChartsUiTranslations
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.model.NatalChart
 import com.astronex.app.model.PlanetPosition
 import com.astronex.app.ui.theme.AstroPrimary
@@ -64,6 +69,7 @@ fun EastIndianChart(
     selectedPlanets: List<String> = emptyList(),
     onSelectPlacement: ((PlanetPosition) -> Unit)? = null
 ) {
+    val lang = LocalAppLanguage.current
     val eastSigns = remember { EAST_SIGNS }
 
     Column(
@@ -168,9 +174,13 @@ fun EastIndianChart(
                         textSize = s(9.5f)
                     }
 
-                    canvas.nativeCanvas.drawText("EAST INDIAN", s(200f), s(188f), centerTopPaint)
-                    canvas.nativeCanvas.drawText("KUNDLI", s(200f), s(205f), centerMainPaint)
-                    canvas.nativeCanvas.drawText("Lagna: ${chart.ascendant.sign}", s(200f), s(222f), centerSubPaint)
+                    val centerTopText = if (lang == LanguageCode.EN) "EAST INDIAN" else AppI18n.t(lang, "charts.east")
+                    val centerMainText = if (lang == LanguageCode.EN) "KUNDLI" else AppI18n.t(lang, "nav.kundli_short")
+                    val lagnaLabel = LocaleUtils.translatePlanet("Ascendant", lang)
+                    val ascSignLoc = LocaleUtils.translateSign(chart.ascendant.sign, lang)
+                    canvas.nativeCanvas.drawText(centerTopText, s(200f), s(188f), centerTopPaint)
+                    canvas.nativeCanvas.drawText(centerMainText, s(200f), s(205f), centerMainPaint)
+                    canvas.nativeCanvas.drawText("$lagnaLabel: $ascSignLoc", s(200f), s(222f), centerSubPaint)
 
                     val signPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
@@ -200,8 +210,13 @@ fun EastIndianChart(
                             android.graphics.Color.parseColor("#11A8EB")
                         }
 
+                        val signShort = if (lang == LanguageCode.EN) {
+                            cell.sign.take(3).uppercase()
+                        } else {
+                            LocaleUtils.translateSign(cell.sign, lang).substringBefore(" ").take(4)
+                        }
                         canvas.nativeCanvas.drawText(
-                            cell.sign.take(3).uppercase(),
+                            signShort,
                             s(cell.labelX),
                             s(cell.labelY + 3f),
                             signPaint
@@ -209,7 +224,7 @@ fun EastIndianChart(
 
                         if (isAsc) {
                             canvas.nativeCanvas.drawText(
-                                "✦ Lagna",
+                                "✦ $lagnaLabel",
                                 s(cell.labelX),
                                 s(cell.labelY + 14f),
                                 lagnaBadgePaint
@@ -223,7 +238,9 @@ fun EastIndianChart(
                                 p.isRetrograde -> android.graphics.Color.parseColor("#FB7185")
                                 else -> android.graphics.Color.WHITE
                             }
-                            val label = "${p.name.take(2)}${if (p.isRetrograde) "®" else ""} ${p.degree}°"
+                            val pShort = LocaleUtils.translatePlanet(p.name, lang).substringBefore(" ").take(2)
+                            val degStr = LocaleUtils.formatInt(p.degree, lang)
+                            val label = "$pShort${if (p.isRetrograde) "®" else ""} $degStr°"
                             canvas.nativeCanvas.drawText(
                                 label,
                                 s(cell.planetX),
@@ -239,7 +256,7 @@ fun EastIndianChart(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "✦ Classical East Indian (Bangla / Odia) Fixed-Sign Kundli • Anti-Clockwise from Aries",
+            text = ChartsUiTranslations.eastFooter(lang),
             color = AstroTextMuted,
             fontSize = 11.sp,
             fontFamily = FontSans

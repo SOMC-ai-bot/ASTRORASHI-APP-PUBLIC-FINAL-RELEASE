@@ -24,6 +24,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astronex.app.data.AstrologyCalculator
+import com.astronex.app.i18n.AppI18n
+import com.astronex.app.i18n.ChartsUiTranslations
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.model.NatalChart
 import com.astronex.app.model.PlanetPosition
 import com.astronex.app.ui.theme.AstroPrimary
@@ -48,6 +53,7 @@ fun ZodiacWheel(
     selectedPlanets: List<String> = emptyList(),
     onSelectPlanet: ((PlanetPosition) -> Unit)? = null
 ) {
+    val lang = LocalAppLanguage.current
     val ascSignIndex = AstrologyCalculator.ZODIAC_SIGNS.indexOf(chart.ascendant.sign).coerceAtLeast(0)
     val ascDegree = ascSignIndex * 30.0 + chart.ascendant.degree
     val rotationOffset = 180.0 - ascDegree
@@ -193,7 +199,7 @@ fun ZodiacWheel(
                             strokeWidth = if (isAxis) 2.5f else 1.1f
                         )
                         canvas.nativeCanvas.drawText(
-                            h.house.toString(),
+                            LocaleUtils.formatInt(h.house, lang),
                             labelPos.x,
                             labelPos.y + housePaint.textSize * 0.35f,
                             housePaint
@@ -275,14 +281,21 @@ fun ZodiacWheel(
                         color = android.graphics.Color.parseColor("#9B95A6")
                         textSize = dim * 0.021f
                     }
+                    val sysLabel = if (lang == LanguageCode.EN) {
+                        chart.system.uppercase()
+                    } else if (chart.system.equals("tropical", ignoreCase = true)) {
+                        AppI18n.t(lang, "charts.western_tropical").substringBefore(" ")
+                    } else {
+                        AppI18n.t(lang, "charts.vedic_sidereal").substringBefore(" ")
+                    }
                     canvas.nativeCanvas.drawText(
-                        chart.system.uppercase(),
+                        sysLabel,
                         centerPx,
                         centerPx - 3f,
                         sysPaint
                     )
                     canvas.nativeCanvas.drawText(
-                        "ZODIAC",
+                        if (lang == LanguageCode.EN) "ZODIAC" else AppI18n.t(lang, "charts.sign"),
                         centerPx,
                         centerPx + dim * 0.028f,
                         zodPaint
@@ -299,15 +312,15 @@ fun ZodiacWheel(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Box(modifier = Modifier.size(10.dp, 2.dp).background(AstroPrimary))
-                Text("Harmonious", color = AstroTextSecondary, fontSize = 11.sp)
+                Text(ChartsUiTranslations.wheelLegendHarmonious(lang), color = AstroTextSecondary, fontSize = 11.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Box(modifier = Modifier.size(10.dp, 2.dp).background(Color(0xFFC24E78)))
-                Text("Challenging", color = AstroTextSecondary, fontSize = 11.sp)
+                Text(ChartsUiTranslations.wheelLegendChallenging(lang), color = AstroTextSecondary, fontSize = 11.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFC24E78)))
-                Text("Asc / MC Axis", color = AstroTextSecondary, fontSize = 11.sp)
+                Text(ChartsUiTranslations.wheelLegendAxis(lang), color = AstroTextSecondary, fontSize = 11.sp)
             }
         }
     }

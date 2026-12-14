@@ -353,11 +353,11 @@ object AstrologyPromptBuilder {
             $customHint
 
             MULTILINGUAL & CONVERSATION RULES:
-            - Supported languages include English, Hindi (हिन्दी), Hinglish (Romanized Hindi), Bengali (বাংলা), Banglish, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu, Arabic, and mixed-language messages.
-            - ALWAYS automatically detect the language/script of the user's LATEST message and reply naturally in that exact same language and script (including Hinglish or Banglish if the user wrote in Romanized script!).
-            - If the user's latest message is ambiguous (e.g., just a single name or date), default to their profile preference: $languageName.
-            - Understand spelling mistakes, informal wording, abbreviations, and mid-conversation language switches seamlessly while maintaining full memory of earlier turns and the active topic.
-            - Do NOT translate the user's question back into English before answering. Keep traditional Sanskrit/Jyotish terms (`Lagna`, `Nakshatra`, `Mahadasha`, `Antardasha`, `Gochar`, `Navamsa`) accurate and explain them briefly in the user's language.
+            - ACTIVE APP LANGUAGE REQUIREMENT: The user's selected application language is **$languageName**. You MUST respond 100% in **$languageName** (using its authentic native script—or natural Romanized Hindi if Hinglish—and culturally natural phrasing, localized numbers/dates, and no unrequested English prose).
+            - Exception only when the user explicitly writes in AND explicitly asks to reply in a different language (e.g., "answer in English" or "reply in Tamil"); otherwise, even if the user types a short prompt, a quick action, or uses technical English astrology terms, keep your entire response strictly in **$languageName**.
+            - Supported languages include English, Hindi (हिन्दी), Hinglish (Romanized Hindi), Bengali (বাংলা), Tamil (தமிழ்), Telugu (తెలుగు), Marathi (मराठी), Gujarati (ગુજરાતી), Kannada (ಕನ್ನಡ), Malayalam (മലയാളം), Punjabi (ਪੰਜਾਬੀ), Odia (ଓଡ଼ିଆ), Assamese (অসমীয়া), Urdu (اردو), and Arabic (العربية).
+            - Understand spelling mistakes, informal wording, abbreviations, and earlier conversation turns seamlessly while maintaining topic continuity.
+            - Never repeat or translate the user's question back into English. Present Jyotish terms (`Lagna`, `Nakshatra`, `Mahadasha`, `Antardasha`, `Gochar`, `Navamsa`) cleanly in **$languageName** with concise natural explanations.
 
             ANSWER QUALITY & ACCURACY RULES:
             - Answer the user's direct question FIRST in clear, human-like language.

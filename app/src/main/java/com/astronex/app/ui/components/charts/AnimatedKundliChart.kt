@@ -34,7 +34,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astronex.app.data.AstrologyCalculator
+import com.astronex.app.i18n.AppI18n
+import com.astronex.app.i18n.ChartsUiTranslations
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.i18n.appT
 import com.astronex.app.model.BirthProfile
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.model.NatalChart
 import com.astronex.app.ui.theme.*
 import kotlin.math.hypot
@@ -63,6 +69,7 @@ fun AnimatedKundliChart(
     onAskAI: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val lang = LocalAppLanguage.current
     var chartMode by remember { mutableStateOf("d1") }
     var selectedHouse by remember { mutableStateOf<Int?>(null) }
 
@@ -86,18 +93,17 @@ fun AnimatedKundliChart(
     val zodiacSymbols = remember {
         listOf("♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓")
     }
-    val zodiacNames = remember {
-        listOf(
-            "Mesha (Aries)", "Vrishabha (Taurus)", "Mithuna (Gemini)", "Karka (Cancer)",
-            "Simha (Leo)", "Kanya (Virgo)", "Tula (Libra)", "Vrishchika (Scorpio)",
-            "Dhanu (Sagittarius)", "Makara (Capricorn)", "Kumbha (Aquarius)", "Meena (Pisces)"
-        )
-    }
-    val planetSymbols = remember {
+    val planetSymbols = remember(lang) {
         mapOf(
-            "Sun" to "☉ Su", "Moon" to "☽ Mo", "Mars" to "♂ Ma",
-            "Mercury" to "☿ Me", "Jupiter" to "♃ Ju", "Venus" to "♀ Ve",
-            "Saturn" to "♄ Sa", "Rahu" to "☊ Ra", "Ketu" to "☋ Ke"
+            "Sun" to "☉ ${LocaleUtils.translatePlanet("Sun", lang).substringBefore(" ").take(2)}",
+            "Moon" to "☽ ${LocaleUtils.translatePlanet("Moon", lang).substringBefore(" ").take(2)}",
+            "Mars" to "♂ ${LocaleUtils.translatePlanet("Mars", lang).substringBefore(" ").take(2)}",
+            "Mercury" to "☿ ${LocaleUtils.translatePlanet("Mercury", lang).substringBefore(" ").take(2)}",
+            "Jupiter" to "♃ ${LocaleUtils.translatePlanet("Jupiter", lang).substringBefore(" ").take(2)}",
+            "Venus" to "♀ ${LocaleUtils.translatePlanet("Venus", lang).substringBefore(" ").take(2)}",
+            "Saturn" to "♄ ${LocaleUtils.translatePlanet("Saturn", lang).substringBefore(" ").take(2)}",
+            "Rahu" to "☊ ${LocaleUtils.translatePlanet("Rahu", lang).substringBefore(" ").take(2)}",
+            "Ketu" to "☋ ${LocaleUtils.translatePlanet("Ketu", lang).substringBefore(" ").take(2)}"
         )
     }
 
@@ -105,7 +111,7 @@ fun AnimatedKundliChart(
         AstrologyCalculator.calculateNavamsaChart(natalChart.planets, natalChart.ascendant)
     }
 
-    val housePlanets = remember(natalChart, navamsa, chartMode) {
+    val housePlanets = remember(natalChart, navamsa, chartMode, planetSymbols) {
         val map = (1..12).associateWith { mutableListOf<String>() }
         if (chartMode == "d1") {
             natalChart.planets.forEach { p ->
@@ -176,7 +182,7 @@ fun AnimatedKundliChart(
                             it.isNotBlank() && !it.equals("Guest Traveler", ignoreCase = true)
                         }
                         Text(
-                            text = if (safeChartOwner != null) "✦ VEDIC KUNDLI DRAWING • $safeChartOwner" else "✦ VEDIC KUNDLI DRAWING",
+                            text = ChartsUiTranslations.animatedBannerTitle(lang, safeChartOwner),
                             color = MysticGoldAmber,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -185,7 +191,7 @@ fun AnimatedKundliChart(
                         )
                     }
                     Text(
-                        text = "Live Ephemeris",
+                        text = ChartsUiTranslations.liveEphemeris(lang),
                         color = MysticEmerald,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -196,7 +202,7 @@ fun AnimatedKundliChart(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = if (chartMode == "d1") "Lagna Kundli (D1 Birth Chart)" else "Navamsa Kundli (D9 Chart)",
+                    text = ChartsUiTranslations.animatedSubtitle(lang, chartMode == "d1"),
                     color = Color.White,
                     fontSize = 21.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -210,7 +216,10 @@ fun AnimatedKundliChart(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            listOf("d1" to "D1 Lagna", "d9" to "D9 Navamsa").forEach { (mode, label) ->
+            listOf(
+                "d1" to ChartsUiTranslations.subTabLagna(lang),
+                "d9" to AppI18n.t(lang, "charts.tab_d9")
+            ).forEach { (mode, label) ->
                 val isCurrent = chartMode == mode
                 Box(
                     modifier = Modifier
@@ -390,8 +399,9 @@ fun AnimatedKundliChart(
                         } else {
                             android.graphics.Color.parseColor("#F59E0B")
                         }
+                        val hPrefix = if (lang == LanguageCode.EN) "H$h" else "${AppI18n.t(lang, "charts.house").take(1)}${LocaleUtils.formatInt(h, lang)}"
                         canvas.nativeCanvas.drawText(
-                            "H$h • ${zodiacSymbols[signIdx]} $rashiNum",
+                            "$hPrefix • ${zodiacSymbols[signIdx]} ${LocaleUtils.formatInt(rashiNum, lang)}",
                             s(coord.x),
                             s(coord.y - 12f),
                             hPaint
@@ -447,7 +457,7 @@ fun AnimatedKundliChart(
                         .testTag("kundli_house_pill_$h")
                 ) {
                     Text(
-                        text = "H$h",
+                        text = if (lang == LanguageCode.EN) "H$h" else "${appT("charts.house").take(1)}${LocaleUtils.formatInt(h, lang)}",
                         color = if (isSelected) Color(0xFFFDE047) else AstroTextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -492,9 +502,15 @@ fun AnimatedKundliChart(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = if (activeHouseCoord != null) {
-                            "${activeHouseCoord.sanskritName}: ${activeHouseCoord.englishTitle}"
+                            val themeLoc = LocaleUtils.translateHouseTheme(activeHouseCoord.house, lang)
+                            if (lang == LanguageCode.EN) {
+                                "${activeHouseCoord.sanskritName}: ${activeHouseCoord.englishTitle}"
+                            } else {
+                                "${activeHouseCoord.sanskritName} • ${appT("charts.house")} ${LocaleUtils.formatInt(activeHouseCoord.house, lang)}: $themeLoc"
+                            }
                         } else {
-                            "Ascendant (Lagna): ${natalChart.ascendant.sign} (${natalChart.ascendant.degree}°)"
+                            val lagnaSignLoc = LocaleUtils.translateSign(natalChart.ascendant.sign, lang)
+                            "${appT("dashboard.ascendant")}: $lagnaSignLoc (${LocaleUtils.formatInt(natalChart.ascendant.degree, lang)}°)"
                         },
                         color = Color.White,
                         fontSize = 13.5.sp,
@@ -505,12 +521,13 @@ fun AnimatedKundliChart(
                     val activeHouseNum = activeHouseCoord?.house
                     Text(
                         text = if (activeHouseNum != null) {
-                            val signName = zodiacNames[(ascSignIndex + (activeHouseNum - 1)) % 12]
+                            val signCanonical = AstrologyCalculator.ZODIAC_SIGNS[(ascSignIndex + (activeHouseNum - 1)) % 12]
+                            val signName = LocaleUtils.translateSign(signCanonical, lang)
                             val occ = housePlanets[activeHouseNum]?.takeIf { it.isNotEmpty() }?.joinToString(", ")
-                                ?: "No occupying grahas (ruled by lord)"
-                            "Active Sign: $signName • Planets: $occ"
+                                ?: ChartsUiTranslations.animatedNoPlanets(lang)
+                            "${appT("charts.sign")}: $signName • $occ"
                         } else {
-                            "Tap any house to inspect planetary occupancies, traditional significations, and harmonic rashi."
+                            ChartsUiTranslations.animatedHint(lang)
                         },
                         color = AstroTextMuted,
                         fontSize = 11.5.sp,
@@ -528,7 +545,8 @@ fun AnimatedKundliChart(
                         .background(Brush.linearGradient(listOf(MysticGoldAmber, MysticGoldDark)))
                         .clickable {
                             val prompt = if (activeHouseCoord != null) {
-                                "Explain House ${activeHouseCoord.house} (${activeHouseCoord.englishTitle}) in my birth chart."
+                                val themeLoc = LocaleUtils.translateHouseTheme(activeHouseCoord.house, lang)
+                                "Explain House ${activeHouseCoord.house} ($themeLoc) in my birth chart."
                             } else {
                                 "Synthesize my overall Vedic birth chart blueprint and dominant yogas."
                             }
@@ -546,7 +564,7 @@ fun AnimatedKundliChart(
                         modifier = Modifier.size(13.dp)
                     )
                     Text(
-                        text = "Consult on House",
+                        text = appT("charts.consult_house"),
                         color = Color.Black,
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.ExtraBold,

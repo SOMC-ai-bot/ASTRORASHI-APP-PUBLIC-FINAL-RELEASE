@@ -28,13 +28,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.app.Activity
 import com.astronex.app.BuildConfig
 import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.i18n.appT
 import com.astronex.app.model.NavTab
 import com.astronex.app.state.AstroRashiViewModel
 import com.astronex.app.ui.components.auth.AdminAuthModal
@@ -54,6 +58,7 @@ import com.astronex.app.ui.screens.ToolsDirectoryScreen
 import com.astronex.app.ui.screens.UserDashboard
 import com.astronex.app.ui.theme.*
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AstroRashiAppRoot(
     viewModel: AstroRashiViewModel
@@ -96,7 +101,11 @@ fun AstroRashiAppRoot(
         }
     }
 
-    CompositionLocalProvider(LocalAppLanguage provides language) {
+    val layoutDirection = if (LocaleUtils.isRtl(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
+    CompositionLocalProvider(
+        LocalAppLanguage provides language,
+        LocalLayoutDirection provides layoutDirection
+    ) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -104,6 +113,7 @@ fun AstroRashiAppRoot(
             .testTag("app_shell")
     ) {
         val showMobileBottomNav = maxWidth < 1024.dp
+        val isImeVisible = WindowInsets.isImeVisible
 
         Scaffold(
             containerColor = AstroShellBg,
@@ -123,7 +133,7 @@ fun AstroRashiAppRoot(
                 )
             },
             bottomBar = {
-                if (showMobileBottomNav) {
+                if (showMobileBottomNav && !(isImeVisible && activeTab == NavTab.AI)) {
                     BottomNav(
                         activeTab = activeTab,
                         isAuthenticated = isAuthenticated,
@@ -350,15 +360,16 @@ fun AstroRashiAppRoot(
                 containerColor = AstroSurface,
                 title = {
                     Text(
-                        text = "Save Birth Chart to Your Profile?",
+                        text = appT("auth.save_guest_chart_title"),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.testTag("confirm_save_guest_chart_dialog")
                     )
                 },
                 text = {
+                    val formattedBirthDate = LocaleUtils.formatDate(pendingChart.birthDate, language)
                     Text(
-                        text = "You edited a temporary birth chart for ${pendingChart.name} (${pendingChart.birthDate} • ${pendingChart.birthPlace}) while browsing as a Guest. Would you like to save it to your AstroRashi account?",
+                        text = "${appT("auth.save_guest_chart_desc")} (${pendingChart.name} • $formattedBirthDate • ${pendingChart.birthPlace})",
                         color = AstroTextSecondary,
                         fontSize = 13.sp,
                         lineHeight = 18.sp
@@ -370,7 +381,7 @@ fun AstroRashiAppRoot(
                         colors = ButtonDefaults.buttonColors(containerColor = AstroPrimary),
                         modifier = Modifier.testTag("confirm_save_guest_chart_button")
                     ) {
-                        Text("Save to Profile", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(appT("auth.save_to_profile"), color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
@@ -378,7 +389,7 @@ fun AstroRashiAppRoot(
                         onClick = { viewModel.dismissSaveGuestChartDialog() },
                         modifier = Modifier.testTag("discard_guest_chart_button")
                     ) {
-                        Text("Discard Temporary Chart", color = AstroTextSecondary)
+                        Text(appT("auth.discard_chart"), color = AstroTextSecondary)
                     }
                 }
             )

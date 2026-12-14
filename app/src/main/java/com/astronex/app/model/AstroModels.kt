@@ -540,6 +540,23 @@ data class KundliMatchResult(
     val relationshipCautions: List<String>
 )
 
+data class SynastryDimensionItem(
+    val id: String,
+    val title: String,
+    val scorePercent: Int,
+    val verdict: String,
+    val insight: String
+)
+
+data class SynastryAnalysisResult(
+    val overallHarmonyPercent: Int,
+    val elementDynamic: String,
+    val moonVenusChemistry: String,
+    val seventhHouseSynergy: String,
+    val dashaSyncNote: String,
+    val dimensions: List<SynastryDimensionItem>
+)
+
 data class CityLocation(
     val id: String,
     val name: String,

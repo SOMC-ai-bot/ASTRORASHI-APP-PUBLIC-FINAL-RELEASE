@@ -24,6 +24,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.i18n.MysticUiTranslations
+import com.astronex.app.i18n.appT
+import com.astronex.app.i18n.localizedMeaning
+import com.astronex.app.i18n.localizedName
+import com.astronex.app.i18n.localizedSanskrit
+import com.astronex.app.i18n.localizedSpiritualAction
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.ui.theme.*
 import kotlin.math.cos
 import kotlin.math.floor
@@ -146,6 +155,7 @@ object LunarPhaseEngine {
 fun MoonPhasesRibbon(
     modifier: Modifier = Modifier
 ) {
+    val language = LocalAppLanguage.current
     val lunarData = remember { LunarPhaseEngine.calculateLiveMoonPhase() }
     var selectedPhaseIdx by remember { mutableStateOf<Int?>(null) }
 
@@ -178,7 +188,7 @@ fun MoonPhasesRibbon(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "✦ REAL-TIME EPHEMERIS LUNAR CYCLE",
+                text = appT("home.lunar_badge"),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = MysticVioletLight,
@@ -187,7 +197,7 @@ fun MoonPhasesRibbon(
                 fontFamily = FontSans
             )
             Text(
-                text = "Psychic Readings & Lunar Calendar",
+                text = MysticUiTranslations.lunarHeaderTitle(language),
                 fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
@@ -218,7 +228,7 @@ fun MoonPhasesRibbon(
                         .background(MysticEmerald)
                 )
                 Text(
-                    text = "Live Now: ${currentPhase.name} (${lunarData.illuminationPercent}% Illumination)",
+                    text = "${appT("home.lunar_live_now")}: ${currentPhase.localizedName(language)} (${LocaleUtils.formatPercent(lunarData.illuminationPercent, language)} ${appT("home.lunar_illumination")})",
                     color = MysticEmeraldLight,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
@@ -233,8 +243,14 @@ fun MoonPhasesRibbon(
                     .border(1.dp, MysticViolet.copy(alpha = 0.3f), RoundedCornerShape(999.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
+                val localizedTithi = LocaleUtils.translateTithi(lunarData.currentTithi, language)
+                val formattedAge = LocaleUtils.formatDecimal(lunarData.moonAgeDays, 1, language)
                 Text(
-                    text = "Tithi: ${lunarData.currentTithi} • Age: ${lunarData.moonAgeDays} days",
+                    text = if (language == LanguageCode.EN) {
+                        "Tithi: $localizedTithi • Age: $formattedAge days"
+                    } else {
+                        "${appT("panchang.tithi_moon")}: $localizedTithi • $formattedAge ${appT("common.day")}"
+                    },
                     color = MysticVioletSoft,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -283,7 +299,7 @@ fun MoonPhasesRibbon(
                     }
 
                     Text(
-                        text = phase.name,
+                        text = phase.localizedName(language),
                         fontSize = 11.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         color = if (isSelected) Color.White else MysticMutedViolet,
@@ -292,7 +308,7 @@ fun MoonPhasesRibbon(
                     )
 
                     Text(
-                        text = if (isLiveNow) "Active Today" else phase.sanskrit,
+                        text = if (isLiveNow) appT("home.lunar_active_today") else phase.localizedSanskrit(language),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = if (isLiveNow) Color(0xFFFBBF24) else MysticVioletLight,
@@ -319,7 +335,7 @@ fun MoonPhasesRibbon(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "${displayedPhase.name} (${displayedPhase.sanskrit})",
+                        text = "${displayedPhase.localizedName(language)} (${displayedPhase.localizedSanskrit(language)})",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White,
@@ -333,7 +349,7 @@ fun MoonPhasesRibbon(
                                 .padding(horizontal = 8.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = "Current Sky",
+                                text = appT("home.lunar_current_sky"),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MysticEmeraldLight
@@ -342,7 +358,7 @@ fun MoonPhasesRibbon(
                     }
                 }
                 Text(
-                    text = displayedPhase.meaning,
+                    text = displayedPhase.localizedMeaning(language),
                     fontSize = 12.sp,
                     color = MysticVioletSoft,
                     lineHeight = 17.sp,
@@ -362,14 +378,14 @@ fun MoonPhasesRibbon(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = "✦ Cosmic Guidance & Sadhana:",
+                    text = appT("home.lunar_sadhana_title"),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFFBBF24),
                     fontFamily = FontSans
                 )
                 Text(
-                    text = displayedPhase.spiritualAction,
+                    text = displayedPhase.localizedSpiritualAction(language),
                     fontSize = 12.sp,
                     color = MysticMutedViolet,
                     lineHeight = 17.sp,

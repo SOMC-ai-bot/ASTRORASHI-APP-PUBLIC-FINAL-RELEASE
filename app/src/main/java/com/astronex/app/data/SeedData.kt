@@ -326,28 +326,40 @@ object SeedData {
         )
     )
 
-    // Exact getRealTimeGreeting from lib/utils/time-greeting.ts
-    fun getRealTimeGreeting(userName: String? = null): RealTimeGreetingInfo {
+    // Exact getRealTimeGreeting from lib/utils/time-greeting.ts with 15-language support
+    fun getRealTimeGreeting(
+        userName: String? = null,
+        language: LanguageCode = LanguageCode.EN
+    ): RealTimeGreetingInfo {
         val cal = Calendar.getInstance()
         val hours = cal.get(Calendar.HOUR_OF_DAY)
 
-        val (greeting, periodLabel) = when (hours) {
-            in 5..11 -> "Good morning" to "Morning"
-            in 12..16 -> "Good afternoon" to "Afternoon"
-            in 17..20 -> "Good evening" to "Evening"
-            else -> "Good night" to "Night"
+        val (greetingKey, periodLabel) = when (hours) {
+            in 5..11 -> "greeting.morning" to "Morning"
+            in 12..16 -> "greeting.afternoon" to "Afternoon"
+            in 17..20 -> "greeting.evening" to "Evening"
+            else -> "greeting.night" to "Night"
         }
+        val greeting = com.astronex.app.i18n.AppI18n.t(language, greetingKey)
 
         val days = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
-        val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        val enDayOfWeek = days[cal.get(Calendar.DAY_OF_WEEK) - 1]
+        val dayOfWeek = com.astronex.app.i18n.LocaleUtils.translateWeekday(enDayOfWeek, language)
 
-        val dayOfWeek = days[cal.get(Calendar.DAY_OF_WEEK) - 1]
-        val month = months[cal.get(Calendar.MONTH)]
-        val dayOfMonth = cal.get(Calendar.DAY_OF_MONTH)
-        val formattedDate = "$dayOfWeek, $month $dayOfMonth"
+        val formattedDate = if (language == LanguageCode.EN) {
+            val months = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+            "$enDayOfWeek, ${months[cal.get(Calendar.MONTH)]} ${cal.get(Calendar.DAY_OF_MONTH)}"
+        } else {
+            val sdfIso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            "$dayOfWeek, ${com.astronex.app.i18n.LocaleUtils.formatDate(sdfIso.format(cal.time), language)}"
+        }
 
-        val timeFormat = SimpleDateFormat("hh:mm a", Locale.US)
-        val timeString = timeFormat.format(Date())
+        val timeString = if (language == LanguageCode.EN) {
+            SimpleDateFormat("hh:mm a", Locale.US).format(Date())
+        } else {
+            val hm = SimpleDateFormat("HH:mm", Locale.US).format(Date())
+            com.astronex.app.i18n.LocaleUtils.formatTime(hm, language)
+        }
 
         val namePart = if (!userName.isNullOrBlank()) ", $userName" else ""
         val fullGreeting = "$greeting$namePart"

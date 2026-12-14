@@ -33,6 +33,13 @@ import androidx.compose.ui.window.DialogProperties
 import com.astronex.app.api.ApiClient
 import com.astronex.app.api.ContactMessageRequest
 import com.astronex.app.api.PrivacyDeleteRequest
+import com.astronex.app.i18n.AppI18n
+import com.astronex.app.i18n.CompanyFooterCopy
+import com.astronex.app.i18n.LocalAppLanguage
+import com.astronex.app.i18n.LocaleUtils
+import com.astronex.app.i18n.MysticUiTranslations
+import com.astronex.app.i18n.appT
+import com.astronex.app.model.LanguageCode
 import com.astronex.app.model.NavTab
 import com.astronex.app.ui.components.brand.AstroRashiLogo
 import com.astronex.app.ui.components.brand.LogoSize
@@ -40,14 +47,14 @@ import com.astronex.app.ui.theme.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
-enum class CompanyPolicyTab(val id: String, val title: String) {
-    ABOUT("about", "About AstroRashi"),
-    CONTACT("contact", "Contact & Support"),
-    PRIVACY_REQUEST("privacy-request", "Your Data & Privacy Request"),
-    PRIVACY_POLICY("privacy-policy", "Privacy Policy"),
-    TERMS_OF_SERVICE("terms-of-service", "Terms of Service"),
-    REFUND_POLICY("refund-policy", "Refund & Cancellation Policy"),
-    DELIVERY_POLICY("delivery-policy", "Digital Delivery Policy")
+enum class CompanyPolicyTab(val id: String, val titleKey: String) {
+    ABOUT("about", "company.about"),
+    CONTACT("contact", "company.contact"),
+    PRIVACY_REQUEST("privacy-request", "company.privacy_request"),
+    PRIVACY_POLICY("privacy-policy", "company.privacy_policy"),
+    TERMS_OF_SERVICE("terms-of-service", "company.terms"),
+    REFUND_POLICY("refund-policy", "company.refund_policy"),
+    DELIVERY_POLICY("delivery-policy", "company.delivery_policy")
 }
 
 /**
@@ -59,6 +66,7 @@ fun CompanyFooter(
     onTabChange: (NavTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val language = LocalAppLanguage.current
     var activePolicyTab by remember { mutableStateOf<CompanyPolicyTab?>(null) }
     var showInstallHintDialog by remember { mutableStateOf(false) }
 
@@ -76,7 +84,7 @@ fun CompanyFooter(
             AstroRashiLogo(size = LogoSize.MD)
 
             Text(
-                text = "AstroRashi is an advanced AI astrologer for Vedic and Western astrology. Ask about career, marriage, health or money and get answers from your own birth chart, in 15 languages.",
+                text = CompanyFooterCopy.brandDesc1(language),
                 fontSize = 13.sp,
                 color = AstroTextMuted,
                 lineHeight = 20.sp,
@@ -84,7 +92,7 @@ fun CompanyFooter(
             )
 
             Text(
-                text = "Free Panchang, kundli matching and 33+ astrology calculators, all built on precise astronomical calculations. Your birth details are never sold.",
+                text = CompanyFooterCopy.brandDesc2(language),
                 fontSize = 13.sp,
                 color = AstroTextMuted,
                 lineHeight = 20.sp,
@@ -118,7 +126,7 @@ fun CompanyFooter(
             // GET THE APP section with Google Play badge
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "GET THE APP",
+                    text = CompanyFooterCopy.getTheAppTitle(language),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color.White,
@@ -161,7 +169,7 @@ fun CompanyFooter(
                     }
                 }
                 Text(
-                    text = "iPhone app coming soon",
+                    text = MysticUiTranslations.footerIosSoon(language),
                     fontSize = 12.sp,
                     color = Color(0xFF64748B)
                 )
@@ -179,15 +187,15 @@ fun CompanyFooter(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "PRODUCT",
+                    text = CompanyFooterCopy.productHeading(language),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Black,
                     color = Color.White,
                     letterSpacing = 1.2.sp
                 )
-                FooterLinkItem("AI Astrologers") { onTabChange(NavTab.AI) }
-                FooterLinkItem("Reports") { onTabChange(NavTab.REPORTS) }
-                FooterLinkItem("Pricing") { onTabChange(NavTab.SUBSCRIPTION) }
+                FooterLinkItem(appT("nav.ai")) { onTabChange(NavTab.AI) }
+                FooterLinkItem(appT("nav.reports")) { onTabChange(NavTab.REPORTS) }
+                FooterLinkItem(appT("nav.subscription")) { onTabChange(NavTab.SUBSCRIPTION) }
             }
 
             // Column 3: FREE TOOLS
@@ -196,24 +204,24 @@ fun CompanyFooter(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "FREE TOOLS",
+                    text = CompanyFooterCopy.freeToolsHeading(language),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Black,
                     color = Color.White,
                     letterSpacing = 1.2.sp
                 )
-                FooterLinkItem("Panchang") { onTabChange(NavTab.PANCHANG) }
-                FooterLinkItem("Calculators") { onTabChange(NavTab.TOOLS) }
-                FooterLinkItem("Love Calculator") { onTabChange(NavTab.MATCHING) }
-                FooterLinkItem("Shubh Muhurat") { onTabChange(NavTab.PANCHANG) }
-                FooterLinkItem("Horoscope") { onTabChange(NavTab.CHARTS) }
+                FooterLinkItem(appT("nav.panchang")) { onTabChange(NavTab.PANCHANG) }
+                FooterLinkItem(appT("nav.tools")) { onTabChange(NavTab.TOOLS) }
+                FooterLinkItem(appT("nav.matching")) { onTabChange(NavTab.MATCHING) }
+                FooterLinkItem(appT("home.luckyWindow")) { onTabChange(NavTab.PANCHANG) }
+                FooterLinkItem(appT("nav.charts")) { onTabChange(NavTab.CHARTS) }
             }
         }
 
         // Column 4: COMPANY
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "COMPANY",
+                text = CompanyFooterCopy.companyHeading(language),
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Black,
                 color = Color.White,
@@ -224,15 +232,15 @@ fun CompanyFooter(
                 horizontalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FooterLinkItem("About") { activePolicyTab = CompanyPolicyTab.ABOUT }
-                    FooterLinkItem("Contact") { activePolicyTab = CompanyPolicyTab.CONTACT }
-                    FooterLinkItem("Your Data & Privacy") { activePolicyTab = CompanyPolicyTab.PRIVACY_REQUEST }
-                    FooterLinkItem("Privacy Policy") { activePolicyTab = CompanyPolicyTab.PRIVACY_POLICY }
+                    FooterLinkItem(appT("company.about")) { activePolicyTab = CompanyPolicyTab.ABOUT }
+                    FooterLinkItem(appT("company.contact")) { activePolicyTab = CompanyPolicyTab.CONTACT }
+                    FooterLinkItem(appT("company.privacy_request")) { activePolicyTab = CompanyPolicyTab.PRIVACY_REQUEST }
+                    FooterLinkItem(appT("company.privacy_policy")) { activePolicyTab = CompanyPolicyTab.PRIVACY_POLICY }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FooterLinkItem("Terms of Service") { activePolicyTab = CompanyPolicyTab.TERMS_OF_SERVICE }
-                    FooterLinkItem("Refund Policy") { activePolicyTab = CompanyPolicyTab.REFUND_POLICY }
-                    FooterLinkItem("Delivery Policy") { activePolicyTab = CompanyPolicyTab.DELIVERY_POLICY }
+                    FooterLinkItem(appT("company.terms")) { activePolicyTab = CompanyPolicyTab.TERMS_OF_SERVICE }
+                    FooterLinkItem(appT("company.refund_policy")) { activePolicyTab = CompanyPolicyTab.REFUND_POLICY }
+                    FooterLinkItem(appT("company.delivery_policy")) { activePolicyTab = CompanyPolicyTab.DELIVERY_POLICY }
                 }
             }
         }
@@ -243,7 +251,7 @@ fun CompanyFooter(
         val currentYear = remember { Calendar.getInstance().get(Calendar.YEAR) }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "© $currentYear AstroRashi Technologies Pvt. Ltd. All rights reserved.",
+                text = CompanyFooterCopy.copyright(language, currentYear),
                 fontSize = 12.sp,
                 color = Color(0xFF64748B)
             )
@@ -252,7 +260,7 @@ fun CompanyFooter(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "NASA JPL Ephemeris • Lahiri Sidereal & Tropical",
+                    text = "NASA JPL Ephemeris • ${appT("charts.ayanamsa_lahiri")}",
                     fontSize = 11.5.sp,
                     color = Color(0xFF64748B)
                 )
@@ -267,7 +275,7 @@ fun CompanyFooter(
                             .background(MysticEmerald)
                     )
                     Text(
-                        text = "Secure 256-Bit SSL",
+                        text = MysticUiTranslations.footerSslBadge(language),
                         fontSize = 11.5.sp,
                         color = MysticEmerald
                     )
@@ -295,13 +303,13 @@ fun CompanyFooter(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "AstroRashi Native Android App",
+                    text = if (language == LanguageCode.EN) "AstroRashi Native Android App" else appT("company.about"),
                     color = Color.White,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "You are running the native Android edition of AstroRashi (com.astronex.app) with full Lahiri Sidereal Ephemeris and 15-language Vedic Intelligence.",
+                    text = CompanyFooterCopy.brandDesc1(language),
                     color = AstroTextSecondary,
                     fontSize = 13.sp,
                     lineHeight = 19.sp
@@ -314,7 +322,12 @@ fun CompanyFooter(
                         .clickable { showInstallHintDialog = false }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Text("Got It", color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = appT("common.ok"),
+                        color = Color.White,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
@@ -343,6 +356,7 @@ fun CompanyPolicyModal(
     initialTab: CompanyPolicyTab,
     onClose: () -> Unit
 ) {
+    val language = LocalAppLanguage.current
     val selectedTab by remember(initialTab) { mutableStateOf(initialTab) }
     val coroutineScope = rememberCoroutineScope()
 
@@ -388,7 +402,7 @@ fun CompanyPolicyModal(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = selectedTab.title,
+                        text = appT(selectedTab.titleKey),
                         color = Color.White,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -403,7 +417,7 @@ fun CompanyPolicyModal(
                             .testTag("close_policy_modal_button"),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Close, contentDescription = appT("common.close"), tint = Color.White, modifier = Modifier.size(16.dp))
                     }
                 }
 
@@ -416,31 +430,7 @@ fun CompanyPolicyModal(
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    val bodyText = when (selectedTab) {
-                        CompanyPolicyTab.ABOUT ->
-                            "AstroRashi Technologies Pvt. Ltd. combines classical Parashari & Jaimini Vedic Jyotish with NASA JPL ephemeris accuracy and 15-language AI consultation. Every birth chart, Ashtakoot Guna Milan, and Vimshottari Dasha timeline is computed directly from astronomical coordinates."
-                        CompanyPolicyTab.CONTACT ->
-                            "Support & Vedic Consultation Desk:\n• Email: support@astrorashi.app\n• Privacy & Data Protection Officer: privacy@astrorashi.app\n• Response SLA: Within 24 business hours."
-                        CompanyPolicyTab.PRIVACY_REQUEST ->
-                            "Under GDPR, CCPA, and India DPDP Act 2023, you retain full ownership of your birth profile data. Submit an export or deletion request below (routed to /api/privacy-request)."
-                        CompanyPolicyTab.PRIVACY_POLICY ->
-                            "AstroRashi Comprehensive Privacy Policy & Data Governance\n\n" +
-                            "1. Scope & Commitment: AstroRashi Technologies Pvt. Ltd. ('AstroRashi', 'we', 'our') is deeply committed to safeguarding your personal information, birth charts, and spiritual consultation transcripts. This policy governs all native Android application services, AI astrologer interactions, and cloud synchronization.\n\n" +
-                            "2. Information We Collect & Why:\n" +
-                            "• Birth Profile Data: Date of birth, exact time of birth, and birthplace geographical coordinates are collected solely to compute precise sidereal/tropical ephemeris, natal D1/D9 Kundlis, and planetary transits.\n" +
-                            "• Account & Authentication Data: If you register or sign in via Google Sign-In (Credential Manager) or secure email authentication, we collect your display name, verified email address, and profile photo URL.\n" +
-                            "• AI & Consultation Transcripts: Chat transcripts between you and our AI Vedic Oracles or human expert consultants are encrypted and stored to maintain ongoing consultation threads.\n\n" +
-                            "3. Zero-Persistence Guest Mode: Visitors browsing in Guest Mode can access all free astrological tools without creating a Firebase account. Guest chat sessions and temporary birth profiles are never persisted to disk or cloud servers.\n\n" +
-                            "4. Data Security & Cloud Storage: When authenticated, your records are transmitted over TLS encryption and stored securely in Firebase Firestore under zero-trust security rules with strict per-user access control. We never sell, rent, or monetize your personal data with third-party data brokers.\n\n" +
-                            "5. Third-Party Services & AdMob: We utilize Google Mobile Ads (AdMob) with User Messaging Platform (UMP) consent management for free-tier monetization. AI calculations interface with secure backend APIs without exposing plaintext user identifiers.\n\n" +
-                            "6. Your Rights & Data Control: In compliance with GDPR, CCPA, and the India Digital Personal Data Protection (DPDP) Act 2023, you retain absolute ownership of your data. You may export your records or permanently delete your account and all associated Firestore documents at any time from Profile Settings or by emailing privacy@astrorashi.app."
-                        CompanyPolicyTab.TERMS_OF_SERVICE ->
-                            "Astrological consultations, Dasha forecasts, and Panchang timings are provided for spiritual, cultural, and educational guidance. They do not replace licensed medical, legal, or financial counsel."
-                        CompanyPolicyTab.REFUND_POLICY ->
-                            "Subscriptions managed through Google Play Billing can be cancelled anytime in your Google Play Store account settings. Unused subscription periods remain active until the end of the current billing cycle."
-                        CompanyPolicyTab.DELIVERY_POLICY ->
-                            "All digital astrological reports, 4-page Kundli PDF dossiers, and AI specialist consultations are delivered instantaneously inside the application upon verification."
-                    }
+                    val bodyText = CompanyFooterCopy.policyBody(selectedTab.id, language)
                     Text(
                         text = bodyText,
                         color = AstroTextSecondary,
@@ -453,14 +443,14 @@ fun CompanyPolicyModal(
                         OutlinedTextField(
                             value = contactName,
                             onValueChange = { contactName = it; formFeedback = null },
-                            label = { Text("Your Name") },
+                            label = { Text(appT("auth.name_label")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("support_name_input")
                         )
                         OutlinedTextField(
                             value = contactEmail,
                             onValueChange = { contactEmail = it; formFeedback = null },
-                            label = { Text("Email Address") },
+                            label = { Text(appT("auth.email_label")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("support_email_input")
                         )
@@ -486,21 +476,26 @@ fun CompanyPolicyModal(
                                         .padding(horizontal = 10.dp, vertical = 7.dp)
                                         .testTag("support_category_${cat.lowercase().replace(" ", "_")}")
                                 ) {
-                                    Text(cat, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        text = MysticUiTranslations.supportCategoryLabel(cat, language),
+                                        color = Color.White,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
                                 }
                             }
                         }
                         OutlinedTextField(
                             value = contactSubject,
                             onValueChange = { contactSubject = it; formFeedback = null },
-                            label = { Text("Subject") },
+                            label = { Text(MysticUiTranslations.subjectLabel(language)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("support_subject_input")
                         )
                         OutlinedTextField(
                             value = contactMessage,
                             onValueChange = { contactMessage = it; formFeedback = null },
-                            label = { Text("How can we assist you? (min 10 chars)") },
+                            label = { Text(MysticUiTranslations.messageHintLabel(language)) },
                             minLines = 3,
                             modifier = Modifier.fillMaxWidth().testTag("support_message_input")
                         )
@@ -545,7 +540,7 @@ fun CompanyPolicyModal(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (isSubmittingForm) "Submitting..." else "Send Message to Support",
+                                text = if (isSubmittingForm) appT("common.loading") else MysticUiTranslations.sendToSupportBtn(language),
                                 color = Color.White,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
@@ -559,8 +554,8 @@ fun CompanyPolicyModal(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             listOf(
-                                "delete_all_data" to "Delete My Data",
-                                "export_my_data" to "Export Data Archive"
+                                "delete_all_data" to MysticUiTranslations.deleteMyDataLabel(language),
+                                "export_my_data" to MysticUiTranslations.exportMyDataLabel(language)
                             ).forEach { (reqType, label) ->
                                 val active = privacyRequestType == reqType
                                 Box(
@@ -582,7 +577,7 @@ fun CompanyPolicyModal(
                         OutlinedTextField(
                             value = privacyName,
                             onValueChange = { privacyName = it; formFeedback = null },
-                            label = { Text("Full Name") },
+                            label = { Text(appT("auth.name_label")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("privacy_name_input")
                         )
@@ -590,7 +585,7 @@ fun CompanyPolicyModal(
                         OutlinedTextField(
                             value = privacyEmail,
                             onValueChange = { privacyEmail = it; formFeedback = null },
-                            label = { Text("Account Email Address") },
+                            label = { Text(appT("auth.email_label")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth().testTag("privacy_email_input")
                         )
@@ -598,7 +593,7 @@ fun CompanyPolicyModal(
                         OutlinedTextField(
                             value = privacyMessage,
                             onValueChange = { privacyMessage = it; formFeedback = null },
-                            label = { Text("Additional Request Details (optional)") },
+                            label = { Text("${appT("common.details")} (${appT("common.optional")})") },
                             minLines = 2,
                             modifier = Modifier.fillMaxWidth().testTag("privacy_message_input")
                         )
@@ -642,7 +637,7 @@ fun CompanyPolicyModal(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (isSubmittingForm) "Submitting..." else "Submit Privacy Request",
+                                text = if (isSubmittingForm) appT("common.loading") else MysticUiTranslations.submitPrivacyBtn(language),
                                 color = Color.White,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
@@ -685,7 +680,7 @@ fun CompanyPolicyModal(
                             .clickable(onClick = onClose)
                             .padding(horizontal = 18.dp, vertical = 8.dp)
                     ) {
-                        Text("Close", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(appT("common.close"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -734,13 +729,13 @@ fun CookieConsentBanner(
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "Your Privacy. Your Choice.",
+                        text = appT("cookie.title"),
                         color = Color.White,
                         fontSize = 14.5.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        text = "AstroRashi uses local preferences to remember your language, birth profile, and consent choices. You can accept all or reject optional analytics anytime.",
+                        text = appT("cookie.desc"),
                         color = Color(0xFF94A3B8),
                         fontSize = 12.5.sp,
                         lineHeight = 18.sp
@@ -752,7 +747,7 @@ fun CookieConsentBanner(
                 onClick = onRejectOptional,
                 modifier = Modifier.size(28.dp).testTag("cookie_dismiss_button")
             ) {
-                Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = Color(0xFF64748B), modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Close, contentDescription = appT("common.close"), tint = Color(0xFF64748B), modifier = Modifier.size(16.dp))
             }
         }
 
@@ -769,7 +764,7 @@ fun CookieConsentBanner(
                     .padding(horizontal = 14.dp, vertical = 8.dp)
                     .testTag("cookie_reject_button")
             ) {
-                Text("Reject Optional", color = Color(0xFFCBD5E1), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(appT("cookie.reject_optional"), color = Color(0xFFCBD5E1), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             Box(
                 modifier = Modifier
@@ -779,7 +774,7 @@ fun CookieConsentBanner(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("cookie_accept_button")
             ) {
-                Text("Accept All", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(appT("cookie.accept_all"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
