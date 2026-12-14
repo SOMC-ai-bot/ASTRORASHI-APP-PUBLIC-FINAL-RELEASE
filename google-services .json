@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "59809584254",
+    "project_id": "gen-lang-client-0338440315",
+    "storage_bucket": "gen-lang-client-0338440315.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:59809584254:android:9ac10ba846bee7591ef42f",
+        "android_client_info": {
+          "package_name": "com.astronex.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "59809584254-kmd3oms27tanlal60j9r5vcbit9hl2t4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.astronex.app",
+            "certificate_hash": "b98ec33aac192202c97d88f155a9fe31726fd15c"
+          }
+        },
+        {
+          "client_id": "59809584254-vevmsuk44vfjlpqs8nkqvaaunddvfqsn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEZQlSaMeZqOOiErdQl1x9cuxx-09bhEA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "59809584254-vevmsuk44vfjlpqs8nkqvaaunddvfqsn.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
