@@ -26,6 +26,38 @@ object KundliMatchPdfGenerator {
     private const val PAGE_WIDTH = 595
     private const val PAGE_HEIGHT = 842
 
+    private const val PRIVATE_PDF_DIR = "private_match_pdfs"
+
+    private fun sanitizeOwnerFolder(uid: String): String {
+        return uid.trim().replace(Regex("[^a-zA-Z0-9_\\-]"), "_").take(80)
+    }
+
+    fun getUserPrivatePdfDir(context: Context, safeOwnerUid: String): File {
+        val dir = File(File(context.cacheDir, PRIVATE_PDF_DIR), safeOwnerUid)
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun clearPrivatePdfCache(context: Context?, specificOwnerUid: String? = null) {
+        if (context == null) return
+        try {
+            val root = File(context.cacheDir, PRIVATE_PDF_DIR)
+            if (specificOwnerUid != null) {
+                val userDir = File(root, sanitizeOwnerFolder(specificOwnerUid))
+                if (userDir.exists()) userDir.deleteRecursively()
+            } else {
+                if (root.exists()) root.deleteRecursively()
+                // Remove legacy shared cached files so guests cannot discover old exports.
+                context.cacheDir.listFiles()?.forEach { file ->
+                    if (file.isFile && file.name.startsWith("AstroNex_Kundli_Match_") && file.name.endsWith(".pdf", ignoreCase = true)) {
+                        file.delete()
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     fun defaultFileName(nameA: String, nameB: String): String {
         val safeNameA = (nameA.ifBlank { "Partner_1" }).replace(Regex("[^a-zA-Z0-9_-]"), "_")
         val safeNameB = (nameB.ifBlank { "Partner_2" }).replace(Regex("[^a-zA-Z0-9_-]"), "_")
@@ -39,9 +71,15 @@ object KundliMatchPdfGenerator {
         chartA: NatalChart,
         chartB: NatalChart,
         matchResult: KundliMatchResult,
-        fileName: String = defaultFileName(partnerA.name, partnerB.name)
+        fileName: String = defaultFileName(partnerA.name, partnerB.name),
+        ownerUid: String? = null,
+        isAuthenticated: Boolean = false
     ): File {
-        val outputFile = File(context.cacheDir, fileName)
+        val safeOwner = BirthChartPdfGenerator.requireAuthorizedOwnerUid(context, ownerUid, isAuthenticated)
+        val safeFileName = fileName.substringAfterLast('/').substringAfterLast('\\')
+            .takeIf { it.isNotBlank() && it.endsWith(".pdf", ignoreCase = true) }
+            ?: defaultFileName(partnerA.name, partnerB.name)
+        val outputFile = File(getUserPrivatePdfDir(context, safeOwner), safeFileName)
         val marsA = chartA.planets.find { it.name == "Mars" }
         val marsB = chartB.planets.find { it.name == "Mars" }
         val isManglikA = (marsA?.house ?: 0) in listOf(1, 4, 7, 8, 12)

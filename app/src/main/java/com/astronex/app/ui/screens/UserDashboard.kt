@@ -12,10 +12,15 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -249,13 +254,13 @@ private val FEATURE_SHOWCASE_SLIDES = listOf(
     ),
     FeatureShowcaseSlide(
         id = "panchang",
-        tabLabel = "Daily Panchang",
+        tabLabel = "Daily Calendar",
         tabEmoji = "📅",
-        badge = "VEDIC PANCHANG",
+        badge = "VEDIC CALENDAR",
         title = "Auspicious Muhurta, Tithi & Choghadiya",
         description = "Plan every important action with real-time Tithi, Nakshatra, Yoga, Karana, Rahu Kaal alerts, and Abhijit Muhurta windows for your city.",
         highlights = listOf("Rahu Kaal & Abhijit Windows", "Day & Night Choghadiya", "Hora Planetary Hours"),
-        ctaLabel = "Explore Daily Panchang",
+        ctaLabel = "Explore Daily Calendar",
         targetTab = NavTab.PANCHANG,
         metricValue = "5 Angas",
         metricSub = "LIVE EPHEMERIS"
@@ -387,9 +392,9 @@ fun UserDashboard(
             Text(
                 text = "Good Day, Cosmic Soul",
                 color = Color(0xFF94A3B8),
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Bold
             )
             val greetingWord = appT("home.greeting").uppercase()
             Text(
@@ -401,7 +406,7 @@ fun UserDashboard(
                         append(firstName)
                     }
                 },
-                fontSize = 26.sp,
+                fontSize = 24.sp,
                 fontFamily = FontDisplay,
                 fontWeight = FontWeight.Bold
             )
@@ -434,7 +439,7 @@ fun UserDashboard(
                             Text(
                                 text = "${profile.name} (${profile.relation})",
                                 color = if (isSelected) Color(0xFFFB923C) else Color(0xFF94A3B8),
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontFamily = FontSans,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -465,7 +470,7 @@ fun UserDashboard(
                     Text(
                         text = "VEDIC AI INSIGHTS",
                         color = Color(0xFFF97316),
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         fontFamily = FontSans,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp
@@ -480,7 +485,7 @@ fun UserDashboard(
                     fontSize = 20.sp,
                     fontFamily = FontDisplay,
                     fontWeight = FontWeight.Bold,
-                    lineHeight = 26.sp
+                    lineHeight = 27.sp
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -497,7 +502,7 @@ fun UserDashboard(
                             Text(
                                 text = "Ask about your future...",
                                 color = Color(0xFF64748B),
-                                fontSize = 13.sp
+                                fontSize = 16.sp
                             )
                         },
                         singleLine = true,
@@ -523,7 +528,7 @@ fun UserDashboard(
                             onAskAI(prompt)
                         },
                         modifier = Modifier
-                            .height(52.dp)
+                            .heightIn(min = 52.dp)
                             .testTag("dashboard_ai_ask_button"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -533,7 +538,7 @@ fun UserDashboard(
                     ) {
                         Text(
                             text = "Ask ↗",
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
                             fontWeight = FontWeight.Bold
                         )
@@ -564,9 +569,9 @@ fun UserDashboard(
                             Text(
                                 text = label,
                                 color = Color(0xFFE2E8F0),
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontFamily = FontSans,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -589,7 +594,7 @@ fun UserDashboard(
             Text(
                 text = "Pick a specialist mode to open directly into live astrologer chat",
                 color = Color(0xFF94A3B8),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans
             )
 
@@ -637,7 +642,7 @@ fun UserDashboard(
                                 Text(
                                     text = spec.badge,
                                     color = spec.badgeColor,
-                                    fontSize = 9.sp,
+                                    fontSize = 14.sp,
                                     fontFamily = FontSans,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -649,7 +654,7 @@ fun UserDashboard(
                         Text(
                             text = spec.title,
                             color = Color.White,
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontDisplay,
                             fontWeight = FontWeight.Bold
                         )
@@ -659,7 +664,7 @@ fun UserDashboard(
                         Text(
                             text = spec.subtitle,
                             color = Color(0xFF94A3B8),
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans
                         )
 
@@ -668,7 +673,7 @@ fun UserDashboard(
                         Text(
                             text = "Open chat →",
                             color = Color(0xFFF97316),
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
                             fontWeight = FontWeight.Bold
                         )
@@ -696,7 +701,7 @@ fun UserDashboard(
                         Text(
                             text = "📌 ${appT("home.daily_horoscope").uppercase()} — ${selectedSign.name.uppercase()} (${selectedSign.sanskrit.uppercase()})",
                             color = Color.White,
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontDisplay,
                             fontWeight = FontWeight.Bold
                         )
@@ -704,7 +709,7 @@ fun UserDashboard(
                         Text(
                             text = "Ruler: ${selectedSign.lord} • Element: ${selectedSign.element}",
                             color = Color(0xFF94A3B8),
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontSans
                         )
                     }
@@ -774,9 +779,9 @@ fun UserDashboard(
                             Text(
                                 text = tf,
                                 color = if (isSelected) Color.White else Color(0xFF94A3B8),
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontFamily = FontSans,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -812,11 +817,11 @@ fun UserDashboard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Text(text = sign.symbol, fontSize = 12.sp)
+                                Text(text = sign.symbol, fontSize = 18.sp)
                                 Text(
                                     text = sign.name,
                                     color = if (isSignSelected) Color(0xFFFB923C) else Color(0xFFCBD5E1),
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontFamily = FontSans,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -830,9 +835,9 @@ fun UserDashboard(
                 Text(
                     text = horoscopePrediction.summary,
                     color = Color(0xFFE2E8F0),
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     fontFamily = FontSans,
-                    lineHeight = 20.sp
+                    lineHeight = 22.sp
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -865,7 +870,7 @@ fun UserDashboard(
                     ) {
                         Text(
                             text = "Read Full Horoscope & Charts >",
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
                             fontWeight = FontWeight.Bold
                         )
@@ -886,9 +891,9 @@ fun UserDashboard(
                         Text(
                             text = "✨ Ask AI Specialist",
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -902,10 +907,10 @@ fun UserDashboard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.Bottom
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = appT("home.readings_title"),
                         color = Color.White,
@@ -916,17 +921,21 @@ fun UserDashboard(
                     Text(
                         text = "Complete Certified Reports & Deep Insights (10 Dossiers)",
                         color = Color(0xFF94A3B8),
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 19.sp,
                         fontFamily = FontSans
                     )
                 }
                 Text(
                     text = "View all reports →",
                     color = Color(0xFFF97316),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontFamily = FontSans,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { onNavigateTab(NavTab.REPORTS) }
+                    maxLines = 1,
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
+                        .clickable { onNavigateTab(NavTab.REPORTS) }
                 )
             }
 
@@ -953,9 +962,9 @@ fun UserDashboard(
                     Text(
                         text = featuredReport.description,
                         color = Color(0xFFCBD5E1),
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
-                        lineHeight = 18.sp
+                        lineHeight = 22.sp
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     FlowRow(
@@ -976,7 +985,7 @@ fun UserDashboard(
                         Text(
                             text = "Open Dossier →",
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
                             fontWeight = FontWeight.Bold
                         )
@@ -1009,14 +1018,14 @@ fun UserDashboard(
                                 Text(
                                     text = report.category,
                                     color = Color(0xFF94A3B8),
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontFamily = FontMono
                                 )
                             }
                             Text(
                                 text = "Open →",
                                 color = Color(0xFFF97316),
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontFamily = FontSans,
                                 fontWeight = FontWeight.Bold
                             )
@@ -1027,7 +1036,7 @@ fun UserDashboard(
                         Text(
                             text = report.title,
                             color = Color.White,
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontDisplay,
                             fontWeight = FontWeight.Bold
                         )
@@ -1037,11 +1046,11 @@ fun UserDashboard(
                         Text(
                             text = report.description,
                             color = Color(0xFF94A3B8),
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            lineHeight = 17.sp
+                            lineHeight = 22.sp
                         )
                     }
                 }
@@ -1077,7 +1086,7 @@ fun UserDashboard(
                 Text(
                     text = "Discover your cosmic compatibility with Vedic astrology",
                     color = Color(0xFF94A3B8),
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     fontFamily = FontSans,
                     textAlign = TextAlign.Center
                 )
@@ -1154,9 +1163,9 @@ fun UserDashboard(
                         Text(
                             text = "Girl Details",
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -1172,7 +1181,7 @@ fun UserDashboard(
                         Text(
                             text = "Match Now",
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans,
                             fontWeight = FontWeight.Bold
                         )
@@ -1205,14 +1214,14 @@ fun UserDashboard(
                         Text(
                             text = "🔶 ${appT("home.janam_kundli").uppercase()}",
                             color = Color.White,
-                            fontSize = 15.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontDisplay,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${activeProfile.birthDate} • ${activeProfile.birthTime} • ${activeProfile.birthPlace}",
                             color = Color(0xFF94A3B8),
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontSans
                         )
                     }
@@ -1318,9 +1327,9 @@ private fun FeatureShowcaseBanner(
                         Text(
                             text = "${item.tabEmoji} ${item.tabLabel.uppercase()}",
                             color = if (isSelected) Color.White else Color(0xFF94A3B8),
-                            fontSize = 10.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontSans,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -1336,7 +1345,7 @@ private fun FeatureShowcaseBanner(
                 Text(
                     text = "${slide.badge} ✦ Feature Spotlight",
                     color = Color(0xFFFB923C),
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     fontFamily = FontSans,
                     fontWeight = FontWeight.Bold
                 )
@@ -1354,14 +1363,14 @@ private fun FeatureShowcaseBanner(
                         Text(
                             text = slide.metricValue,
                             color = Color.White,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontDisplay,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = slide.metricSub,
                             color = Color(0xFFFB923C),
-                            fontSize = 9.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontMono
                         )
                     }
@@ -1376,7 +1385,7 @@ private fun FeatureShowcaseBanner(
                 fontSize = 20.sp,
                 fontFamily = FontDisplay,
                 fontWeight = FontWeight.Bold,
-                lineHeight = 26.sp
+                lineHeight = 27.sp
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -1384,9 +1393,9 @@ private fun FeatureShowcaseBanner(
             Text(
                 text = slide.description,
                 color = Color(0xFFCBD5E1),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans,
-                lineHeight = 18.sp
+                lineHeight = 22.sp
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -1413,9 +1422,9 @@ private fun FeatureShowcaseBanner(
                         Text(
                             text = h,
                             color = Color(0xFFE2E8F0),
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontSans,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -1438,7 +1447,7 @@ private fun FeatureShowcaseBanner(
                 ) {
                     Text(
                         text = "${slide.ctaLabel} →",
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
                         fontWeight = FontWeight.Bold
                     )
@@ -1476,9 +1485,9 @@ private fun HoroscopeStatBadge(text: String) {
         Text(
             text = text,
             color = Color(0xFFE2E8F0),
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             fontFamily = FontSans,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.SemiBold
         )
     }
 }
@@ -1501,7 +1510,7 @@ private fun KundliTriadBox(
         Text(
             text = label,
             color = color,
-            fontSize = 12.sp,
+            fontSize = 16.sp,
             fontFamily = FontDisplay,
             fontWeight = FontWeight.Bold
         )
@@ -1509,9 +1518,9 @@ private fun KundliTriadBox(
         Text(
             text = sub,
             color = Color(0xFF94A3B8),
-            fontSize = 9.sp,
+            fontSize = 14.sp,
             fontFamily = FontMono,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.SemiBold
         )
     }
 }
@@ -1529,47 +1538,61 @@ private fun FullHoroscopeModalDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        Box(
             modifier = Modifier
-                .fillMaxWidth(0.94f)
-                .padding(vertical = 24.dp)
-                .testTag("full_horoscope_modal"),
-            shape = RoundedCornerShape(24.dp),
-            color = Color(0xFF12101B),
-            border = BorderStroke(1.dp, Color(0x44F97316))
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.72f))
+                .systemBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 20.dp)
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
+            Surface(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(20.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = 540.dp)
+                    .fillMaxHeight(0.86f)
+                    .clickable(enabled = false) {}
+                    .testTag("full_horoscope_modal"),
+                shape = RoundedCornerShape(24.dp),
+                color = Color(0xFF12101B),
+                border = BorderStroke(1.dp, Color(0x44F97316))
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(18.dp)
                 ) {
                     Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = sign.symbol, fontSize = 28.sp)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "${sign.name} (${sign.sanskrit}) — $timeframe Forecast",
-                                color = Color.White,
-                                fontSize = 15.sp,
-                                fontFamily = FontDisplay,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                text = "Ruler: ${sign.lord} • Element: ${sign.element}",
-                                color = Color(0xFF94A3B8),
-                                fontSize = 11.sp,
-                                fontFamily = FontSans
-                            )
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(text = sign.symbol, fontSize = 28.sp)
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    text = "${sign.name} (${sign.sanskrit}) — $timeframe Forecast",
+                                    color = Color.White,
+                                    fontSize = 18.sp,
+                                    lineHeight = 24.sp,
+                                    fontFamily = FontDisplay,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Ruler: ${sign.lord} • Element: ${sign.element}",
+                                    color = Color(0xFF94A3B8),
+                                    fontSize = 14.sp,
+                                    lineHeight = 19.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFamily = FontSans
+                                )
+                            }
                         }
-                    }
 
                     IconButton(
                         onClick = onDismiss,
@@ -1588,9 +1611,9 @@ private fun FullHoroscopeModalDialog(
                 Text(
                     text = prediction.summary,
                     color = Color(0xFFE2E8F0),
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     fontFamily = FontSans,
-                    lineHeight = 20.sp
+                    lineHeight = 22.sp
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -1630,12 +1653,13 @@ private fun FullHoroscopeModalDialog(
                 ) {
                     Text(
                         text = "Consult AI Specialist on ${sign.name} Transit",
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
+        }
         }
     }
 }
@@ -1659,14 +1683,14 @@ private fun HoroscopeDimensionSection(
                 Text(
                     text = title,
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     fontFamily = FontDisplay,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "$score%",
                     color = Color(0xFFF97316),
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     fontFamily = FontMono,
                     fontWeight = FontWeight.Bold
                 )
@@ -1675,9 +1699,9 @@ private fun HoroscopeDimensionSection(
             Text(
                 text = body,
                 color = Color(0xFFCBD5E1),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans,
-                lineHeight = 18.sp
+                lineHeight = 22.sp
             )
         }
     }

@@ -574,7 +574,7 @@ internal object TimelineRemediesSpecializedBuilders {
                     "Chandrashtama (Moon in 8th from natal Moon) favors quiet completion rather than confrontation."
                 ),
                 practicalGuidance = listOf(
-                    "Check Daily Panchang and Tara Bala before locking non-urgent travel or negotiations.",
+                    "Check Daily Calendar and Tara Bala before locking non-urgent travel or negotiations.",
                     "Let gentle mindfulness smooth transient low-Chandra days."
                 ),
                 chapterConclusion = "Aligning big weeks with positive Tara and Chandra rhythm brings smoother daily execution."
@@ -595,7 +595,7 @@ internal object TimelineRemediesSpecializedBuilders {
                 ),
                 practicalGuidance = listOf(
                     "Prioritize big launches when slow benefics cross ${ctx.ashtakavarga.strongestSign} or adjacent high-bindu houses.",
-                    "Revisit the Live Panchang tab for Abhijit Muhurat and Hora timing on important days."
+                    "Revisit the Live Calendar tab for Abhijit Muhurat and Hora timing on important days."
                 ),
                 chapterDiagram = ReportDiagramSpec(
                     type = ReportDiagramType.ASHTAKAVARGA_BAR,
@@ -629,7 +629,7 @@ internal object TimelineRemediesSpecializedBuilders {
             masterRemedies = ReportContextHelper.masterRemedies(ctx).take(3),
             overallConclusion = listOf(
                 "Current transits operate inside your ${ctx.dasha.currentMahadasha} Mahadasha and ${ctx.dasha.currentAntardasha} Antardasha—use high-SAV windows for initiative and quieter sectors for preparation.",
-                "Check Panchang and Transit updates monthly to stay attuned to shifting planetary momentum."
+                "Check Calendar and Transit updates monthly to stay attuned to shifting planetary momentum."
             ),
             disclaimer = ReportContextHelper.DISCLAIMER
         )

@@ -229,7 +229,7 @@ fun ZodiacWheel(
                     val symbolPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                        textSize = dim * 0.034f
+                        textSize = dim * 0.040f
                     }
 
                     chart.planets.forEach { planet ->
@@ -274,12 +274,13 @@ fun ZodiacWheel(
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                         color = android.graphics.Color.parseColor("#11A8EB")
-                        textSize = dim * 0.025f
+                        textSize = dim * 0.030f
                     }
                     val zodPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
-                        color = android.graphics.Color.parseColor("#9B95A6")
-                        textSize = dim * 0.021f
+                        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                        color = android.graphics.Color.parseColor("#CBD5E1")
+                        textSize = dim * 0.026f
                     }
                     val sysLabel = if (lang == LanguageCode.EN) {
                         chart.system.uppercase()
@@ -306,21 +307,37 @@ fun ZodiacWheel(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(modifier = Modifier.size(10.dp, 2.dp).background(AstroPrimary))
-                Text(ChartsUiTranslations.wheelLegendHarmonious(lang), color = AstroTextSecondary, fontSize = 11.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(modifier = Modifier.size(12.dp, 3.dp).background(AstroPrimary))
+                Text(
+                    ChartsUiTranslations.wheelLegendHarmonious(lang),
+                    color = AstroTextSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(modifier = Modifier.size(10.dp, 2.dp).background(Color(0xFFC24E78)))
-                Text(ChartsUiTranslations.wheelLegendChallenging(lang), color = AstroTextSecondary, fontSize = 11.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(modifier = Modifier.size(12.dp, 3.dp).background(Color(0xFFC24E78)))
+                Text(
+                    ChartsUiTranslations.wheelLegendChallenging(lang),
+                    color = AstroTextSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFC24E78)))
-                Text(ChartsUiTranslations.wheelLegendAxis(lang), color = AstroTextSecondary, fontSize = 11.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(modifier = Modifier.size(9.dp).clip(CircleShape).background(Color(0xFFC24E78)))
+                Text(
+                    ChartsUiTranslations.wheelLegendAxis(lang),
+                    color = AstroTextSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
             }
         }
     }

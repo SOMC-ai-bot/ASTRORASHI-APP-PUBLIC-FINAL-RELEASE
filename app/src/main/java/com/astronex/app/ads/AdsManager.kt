@@ -41,9 +41,19 @@ import java.time.LocalDate
 object AdsManager {
     private const val TAG = "AdsManager"
 
-    // Official Google Test Ad Units for debug builds & unconfigured releases
+    // Production AdMob Ad Unit IDs (used in release builds)
+    const val PROD_BANNER_ID = "ca-app-pub-3952656538471200/9493674491"
+    const val PROD_INTERSTITIAL_ID = "ca-app-pub-3952656538471200/8344244358"
+
+    // Official Google Test Ad Units (used in debug builds to prevent invalid traffic)
     const val TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741"
     const val TEST_INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712"
+
+    val BANNER_AD_UNIT_ID: String
+        get() = if (BuildConfig.DEBUG) TEST_BANNER_ID else PROD_BANNER_ID
+
+    val INTERSTITIAL_AD_UNIT_ID: String
+        get() = if (BuildConfig.DEBUG) TEST_INTERSTITIAL_ID else PROD_INTERSTITIAL_ID
 
     const val COOLDOWN_MILLIS = 300_000L // 5 minutes between interstitials
     const val MAX_DAILY_INTERSTITIALS = 3
@@ -231,7 +241,7 @@ object AdsManager {
             val adRequest = AdRequest.Builder().build()
             InterstitialAd.load(
                 context,
-                TEST_INTERSTITIAL_ID,
+                INTERSTITIAL_AD_UNIT_ID,
                 adRequest,
                 object : InterstitialAdLoadCallback() {
                     override fun onAdLoaded(ad: InterstitialAd) {
@@ -323,7 +333,7 @@ object AdsManager {
             val adRequest = AdRequest.Builder().build()
             InterstitialAd.load(
                 context,
-                TEST_INTERSTITIAL_ID,
+                INTERSTITIAL_AD_UNIT_ID,
                 adRequest,
                 object : InterstitialAdLoadCallback() {
                     override fun onAdLoaded(ad: InterstitialAd) {
@@ -412,10 +422,10 @@ fun InlineAdaptiveBanner(
     ) {
         if (isRobolectric) {
             Text(
-                text = "Ad Space • Upgrade for Ad-Free",
-                color = Color(0xFF64748B),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                text = "Ad Space • Upgrade to Premium",
+                color = Color(0xFF94A3B8),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
         } else if (AdsManager.canRequestAds()) {
             var adViewRef by remember { mutableStateOf<AdView?>(null) }
@@ -432,7 +442,7 @@ fun InlineAdaptiveBanner(
                 factory = { context ->
                     AdView(context).apply {
                         setAdSize(AdSize.BANNER)
-                        adUnitId = AdsManager.TEST_BANNER_ID
+                        adUnitId = AdsManager.BANNER_AD_UNIT_ID
                         loadAd(AdRequest.Builder().build())
                         adViewRef = this
                     }
@@ -440,10 +450,10 @@ fun InlineAdaptiveBanner(
             )
         } else {
             Text(
-                text = "Upgrade to Remove Ads Forever",
-                color = Color(0xFF64748B),
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                text = "Upgrade to Premium for Ad-Free",
+                color = Color(0xFF94A3B8),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
         }
     }

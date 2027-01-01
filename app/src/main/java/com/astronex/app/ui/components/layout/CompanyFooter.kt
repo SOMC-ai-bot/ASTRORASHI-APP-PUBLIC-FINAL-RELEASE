@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,6 +62,7 @@ enum class CompanyPolicyTab(val id: String, val titleKey: String) {
  * Exact native Jetpack Compose implementation of components/layout/CompanyFooter.tsx,
  * components/company/CompanyPolicyModal.tsx, and components/company/CookieConsentBanner.tsx.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CompanyFooter(
     onTabChange: (NavTab) -> Unit,
@@ -79,56 +81,34 @@ fun CompanyFooter(
             .testTag("company_footer"),
         verticalArrangement = Arrangement.spacedBy(32.dp)
     ) {
-        // Column 1: Brand Logo + About + Socials + Get The App
+        // Column 1: Brand Logo + About + Get The App
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             AstroRashiLogo(size = LogoSize.MD)
 
             Text(
                 text = CompanyFooterCopy.brandDesc1(language),
-                fontSize = 13.sp,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = AstroTextMuted,
-                lineHeight = 20.sp,
+                lineHeight = 24.sp,
                 fontFamily = FontSans
             )
 
             Text(
                 text = CompanyFooterCopy.brandDesc2(language),
-                fontSize = 13.sp,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = AstroTextMuted,
-                lineHeight = 20.sp,
+                lineHeight = 24.sp,
                 fontFamily = FontSans
             )
-
-            // Social Icons Row (LinkedIn, Instagram, Facebook, X)
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                listOf("in", "IG", "f", "𝕏").forEach { socialLabel ->
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color.White.copy(alpha = 0.05f))
-                            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(6.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = socialLabel,
-                            color = AstroTextMuted,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            }
 
             // GET THE APP section with Google Play badge
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = CompanyFooterCopy.getTheAppTitle(language),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Color.White,
                     letterSpacing = 1.sp
                 )
@@ -156,21 +136,21 @@ fun CompanyFooter(
                     Column {
                         Text(
                             text = "GET IT ON",
-                            fontSize = 9.sp,
+                            fontSize = 14.sp,
                             color = AstroTextSecondary,
                             letterSpacing = 0.5.sp
                         )
                         Text(
                             text = "Google Play",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
                     }
                 }
                 Text(
                     text = MysticUiTranslations.footerIosSoon(language),
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     color = Color(0xFF64748B)
                 )
             }
@@ -188,8 +168,8 @@ fun CompanyFooter(
             ) {
                 Text(
                     text = CompanyFooterCopy.productHeading(language),
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Color.White,
                     letterSpacing = 1.2.sp
                 )
@@ -205,8 +185,8 @@ fun CompanyFooter(
             ) {
                 Text(
                     text = CompanyFooterCopy.freeToolsHeading(language),
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Black,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Color.White,
                     letterSpacing = 1.2.sp
                 )
@@ -222,8 +202,8 @@ fun CompanyFooter(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = CompanyFooterCopy.companyHeading(language),
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Black,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 letterSpacing = 1.2.sp
             )
@@ -252,21 +232,22 @@ fun CompanyFooter(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = CompanyFooterCopy.copyright(language, currentYear),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 color = Color(0xFF64748B)
             )
-            Row(
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
                     text = "NASA JPL Ephemeris • ${appT("charts.ayanamsa_lahiri")}",
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     color = Color(0xFF64748B)
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -276,8 +257,9 @@ fun CompanyFooter(
                     )
                     Text(
                         text = MysticUiTranslations.footerSslBadge(language),
-                        fontSize = 11.5.sp,
-                        color = MysticEmerald
+                        fontSize = 14.sp,
+                        color = MysticEmerald,
+                        maxLines = 1
                     )
                 }
             }
@@ -311,8 +293,8 @@ fun CompanyFooter(
                 Text(
                     text = CompanyFooterCopy.brandDesc1(language),
                     color = AstroTextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 19.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
                 Box(
                     modifier = Modifier
@@ -325,7 +307,7 @@ fun CompanyFooter(
                     Text(
                         text = appT("common.ok"),
                         color = Color.White,
-                        fontSize = 12.5.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -342,8 +324,8 @@ private fun FooterLinkItem(
     Text(
         text = label,
         color = AstroTextMuted,
-        fontSize = 13.5.sp,
-        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.Bold,
         fontFamily = FontSans,
         modifier = Modifier
             .clickable(onClick = onClick)
@@ -404,9 +386,10 @@ fun CompanyPolicyModal(
                     Text(
                         text = appT(selectedTab.titleKey),
                         color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontFamily = FontDisplay
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontDisplay,
+                        modifier = Modifier.weight(1f).padding(end = 10.dp)
                     )
                     Box(
                         modifier = Modifier
@@ -434,8 +417,8 @@ fun CompanyPolicyModal(
                     Text(
                         text = bodyText,
                         color = AstroTextSecondary,
-                        fontSize = 14.sp,
-                        lineHeight = 22.sp,
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
                         fontFamily = FontSans
                     )
 
@@ -479,8 +462,8 @@ fun CompanyPolicyModal(
                                     Text(
                                         text = MysticUiTranslations.supportCategoryLabel(cat, language),
                                         color = Color.White,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -542,7 +525,7 @@ fun CompanyPolicyModal(
                             Text(
                                 text = if (isSubmittingForm) appT("common.loading") else MysticUiTranslations.sendToSupportBtn(language),
                                 color = Color.White,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -569,7 +552,7 @@ fun CompanyPolicyModal(
                                         .testTag("privacy_type_$reqType"),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -639,7 +622,7 @@ fun CompanyPolicyModal(
                             Text(
                                 text = if (isSubmittingForm) appT("common.loading") else MysticUiTranslations.submitPrivacyBtn(language),
                                 color = Color.White,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -658,8 +641,8 @@ fun CompanyPolicyModal(
                             Text(
                                 text = msg,
                                 color = if (ok) AstroSuccess else AstroDanger,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -680,7 +663,7 @@ fun CompanyPolicyModal(
                             .clickable(onClick = onClose)
                             .padding(horizontal = 18.dp, vertical = 8.dp)
                     ) {
-                        Text(appT("common.close"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text(appT("common.close"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -688,6 +671,7 @@ fun CompanyPolicyModal(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CookieConsentBanner(
     visible: Boolean,
@@ -700,81 +684,87 @@ fun CookieConsentBanner(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(Color(0xF50F1018))
             .border(1.5.dp, MysticOrange.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-            .padding(18.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
             .testTag("cookie_consent_banner"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(9.dp))
                         .background(MysticOrange.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Cookie, contentDescription = null, tint = MysticOrange, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.Cookie, contentDescription = null, tint = MysticOrange, modifier = Modifier.size(18.dp))
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
                         text = appT("cookie.title"),
                         color = Color.White,
-                        fontSize = 14.5.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = appT("cookie.desc"),
                         color = Color(0xFF94A3B8),
-                        fontSize = 12.5.sp,
-                        lineHeight = 18.sp
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 19.sp
                     )
                 }
             }
 
             IconButton(
                 onClick = onRejectOptional,
-                modifier = Modifier.size(28.dp).testTag("cookie_dismiss_button")
+                modifier = Modifier.testTag("cookie_dismiss_button")
             ) {
-                Icon(Icons.Default.Close, contentDescription = appT("common.close"), tint = Color(0xFF64748B), modifier = Modifier.size(16.dp))
+                Icon(Icons.Default.Close, contentDescription = appT("common.close"), tint = Color(0xFF64748B), modifier = Modifier.size(18.dp))
             }
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
                 modifier = Modifier
+                    .defaultMinSize(minHeight = 40.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color.White.copy(alpha = 0.06f))
                     .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
                     .clickable(onClick = onRejectOptional)
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                    .testTag("cookie_reject_button")
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .testTag("cookie_reject_button"),
+                contentAlignment = Alignment.Center
             ) {
-                Text(appT("cookie.reject_optional"), color = Color(0xFFCBD5E1), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(appT("cookie.reject_optional"), color = Color(0xFFCBD5E1), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             Box(
                 modifier = Modifier
+                    .defaultMinSize(minHeight = 40.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(MysticOrange)
                     .clickable(onClick = onAcceptAll)
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .testTag("cookie_accept_button")
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .testTag("cookie_accept_button"),
+                contentAlignment = Alignment.Center
             ) {
-                Text(appT("cookie.accept_all"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(appT("cookie.accept_all"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }

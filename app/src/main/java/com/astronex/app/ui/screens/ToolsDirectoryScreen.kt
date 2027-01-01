@@ -70,7 +70,7 @@ val VEDIC_TOOLS_DIRECTORY = listOf(
     VedicToolItem("yogas", "Parashari Raja & Dhana Yogas", "Advanced Jyotish", "WorkspacePremium", "Detects classical Kendra-Trikona Raja Yogas and wealth combinations.", "Yogas"),
     VedicToolItem("choghadiya", "Daily Choghadiya Muhurat", "Timing & Dashas", "Schedule", "8 daytime & 8 night-time Amrit, Shubh, Labh & Rog muhurat slots for your city.", "Muhurat"),
     VedicToolItem("hora", "24-Hour Planetary Hora Clock", "Timing & Dashas", "AccessTime", "Hourly Sun, Venus, Mercury, Moon, Saturn, Jupiter & Mars activity windows.", "Hora"),
-    VedicToolItem("gowri", "Gowri Panchangam Timings", "Timing & Dashas", "CalendarMonth", "Traditional South Indian 8-part auspicious Amirtha, Dhanam & Uthi windows.", "Gowri"),
+    VedicToolItem("gowri", "Gowri Calendar Timings", "Timing & Dashas", "CalendarMonth", "Traditional South Indian 8-part auspicious Amirtha, Dhanam & Uthi windows.", "Gowri"),
     VedicToolItem("nakshatrapada", "Janma Nakshatra & Pada Explorer", "Numerology & Names", "NightsStay", "Full Nakshatra Pada, Gana, Yoni, Nadi, deity, element & syllable dossier.", "Nakshatra"),
     VedicToolItem("tarabala", "Daily Tara Bala (9-Star Transit)", "Timing & Dashas", "Star", "Computes today's 9-Tara synergy (Sampat, Kshema, Sadhaka, Mitra) from Birth Star.", "Transit"),
     VedicToolItem("chandrabala", "Daily Chandra Bala Calculator", "Timing & Dashas", "Brightness2", "Evaluates today's Moon transit house from your natal Janma Rashi & Chandrashtama.", "Lunar"),
@@ -158,7 +158,7 @@ fun ToolsDirectoryScreen(
                     text = com.astronex.app.i18n.appT("tools.title"),
                     color = Color.White,
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontSerif
                 )
             }
@@ -166,8 +166,8 @@ fun ToolsDirectoryScreen(
             Text(
                 text = "${com.astronex.app.i18n.appT("tools.subtitle")}$profileContextNote (${if (user.isPremium) "All Unlocked" else "2 Free Tools • Pro Unlocks All"}).",
                 color = AstroTextSecondary,
-                fontSize = 12.5.sp,
-                lineHeight = 18.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
 
             // Search Bar
@@ -185,7 +185,7 @@ fun ToolsDirectoryScreen(
                 BasicTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    textStyle = TextStyle(color = Color.White, fontSize = 13.5.sp, fontFamily = FontSans),
+                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontFamily = FontSans),
                     singleLine = true,
                     modifier = Modifier.weight(1f).testTag("tools_search_input"),
                     decorationBox = { innerTextField ->
@@ -193,7 +193,7 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = com.astronex.app.i18n.appT("tools.search_hint"),
                                 color = AstroTextSecondary,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -236,10 +236,10 @@ fun ToolsDirectoryScreen(
                         Text(
                             text = if (cat == "All") com.astronex.app.i18n.appT("tools.all_tools") else cat,
                             color = if (active) Color.White else AstroTextSecondary,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            softWrap = false
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -282,14 +282,14 @@ fun ToolsDirectoryScreen(
                                 Text(
                                     text = "Advanced Astrology Tools Are Premium Features",
                                     color = MysticGold,
-                                    fontSize = 14.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "Free tier gives access to $freeCount core calculators. Upgrade to Premium for all ${VEDIC_TOOLS_DIRECTORY.size} specialized Vedic calculators.",
                                     color = AstroTextSecondary,
-                                    fontSize = 12.sp,
-                                    lineHeight = 17.sp
+                                    fontSize = 16.sp,
+                                    lineHeight = 22.sp
                                 )
                             }
                         }
@@ -307,10 +307,10 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = com.astronex.app.i18n.appT("common.upgrade_now"),
                                 color = Color.White,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                softWrap = false
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -335,14 +335,14 @@ fun ToolsDirectoryScreen(
                                 Text(
                                     text = "Advanced Astrology Tools Are Premium Features",
                                     color = MysticGold,
-                                    fontSize = 14.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "Free tier gives access to $freeCount core calculators. Upgrade to Premium for all ${VEDIC_TOOLS_DIRECTORY.size} specialized Vedic calculators.",
                                     color = AstroTextSecondary,
-                                    fontSize = 12.sp,
-                                    lineHeight = 17.sp
+                                    fontSize = 16.sp,
+                                    lineHeight = 22.sp
                                 )
                             }
                         }
@@ -359,10 +359,10 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = com.astronex.app.i18n.appT("common.upgrade_now"),
                                 color = Color.White,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                softWrap = false
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -453,14 +453,14 @@ fun ToolsDirectoryScreen(
                                 Text(
                                     text = tool.title,
                                     color = Color.White,
-                                    fontSize = 15.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     fontFamily = FontSerif
                                 )
                                 Text(
                                     text = tool.category,
                                     color = AstroTextSecondary,
-                                    fontSize = 11.sp
+                                    fontSize = 14.sp
                                 )
                             }
                         }
@@ -481,10 +481,10 @@ fun ToolsDirectoryScreen(
                                 Text(
                                     text = if (tool.isFree) "FREE" else tool.badge,
                                     color = if (tool.isFree) AstroSuccess else MysticGold,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
-                                    softWrap = false
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -493,8 +493,8 @@ fun ToolsDirectoryScreen(
                     Text(
                         text = tool.description,
                         color = Color(0xFFCBD5E1),
-                        fontSize = 12.5.sp,
-                        lineHeight = 18.sp
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp
                     )
 
                     if (!isUnlocked) {
@@ -518,10 +518,10 @@ fun ToolsDirectoryScreen(
                                 Text(
                                     text = "Premium Tool",
                                     color = MysticGold,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
                                     maxLines = 1,
-                                    softWrap = false
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -547,7 +547,7 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = "+ ${com.astronex.app.i18n.appT("tools.info_guide")}",
                                 color = AstroPrimary,
-                                fontSize = 12.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -568,7 +568,7 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = if (isUnlocked) com.astronex.app.i18n.appT("tools.calculate") else com.astronex.app.i18n.appT("common.unlock_pro"),
                                 color = Color.White,
-                                fontSize = 12.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -615,14 +615,14 @@ fun ToolsDirectoryScreen(
                         Text(
                             text = tool.title,
                             color = Color.White,
-                            fontSize = 17.5.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = if (hasDisplayProfile) "Active Profile: ${activeProfile.name}" else "Active Birth Coordinates: ${activeProfile.birthDate}",
                             color = AstroPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                     Box(
@@ -633,7 +633,7 @@ fun ToolsDirectoryScreen(
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                             .testTag("close_tool_dialog_button")
                     ) {
-                        Text("✕ Close", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("✕ Close", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -647,10 +647,10 @@ fun ToolsDirectoryScreen(
                 ) {
                     when (tool.id) {
                         "dasha" -> {
-                            Text("Current Mahadasha: ${dashaData.currentMahadasha}", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("Active Antardasha: ${dashaData.currentAntardasha}", color = Color.White, fontSize = 13.sp)
-                            Text("Balance at Birth: ${dashaData.balanceYearsAtBirth} years", color = AstroTextSecondary, fontSize = 12.sp)
-                            Text("120-Year Mahadasha Sequence:", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Current Mahadasha: ${dashaData.currentMahadasha}", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("Active Antardasha: ${dashaData.currentAntardasha}", color = Color.White, fontSize = 16.sp)
+                            Text("Balance at Birth: ${dashaData.balanceYearsAtBirth} years", color = AstroTextSecondary, fontSize = 16.sp)
+                            Text("120-Year Mahadasha Sequence:", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             dashaData.mahadashas.forEach { m ->
                                 Row(
                                     modifier = Modifier
@@ -660,8 +660,8 @@ fun ToolsDirectoryScreen(
                                         .padding(10.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("${m.lord} (${m.durationYears}y)", color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                                    Text("${m.startDate} — ${m.endDate}", color = AstroPrimary, fontSize = 11.5.sp, fontFamily = FontMono)
+                                    Text("${m.lord} (${m.durationYears}y)", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    Text("${m.startDate} — ${m.endDate}", color = AstroPrimary, fontSize = 14.sp, fontFamily = FontMono)
                                 }
                             }
                         }
@@ -669,10 +669,10 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = "Sade Sati Status: ${if (sadeSatiData.isActive) "Active (Shani Transit over Natal Moon)" else "Not Currently Active"}",
                                 color = if (sadeSatiData.isActive) AstroDanger else AstroSuccess,
-                                fontSize = 13.5.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
-                            Text("Natal Moon Sign: ${sadeSatiData.natalMoonSign}", color = Color.White, fontSize = 13.sp)
+                            Text("Natal Moon Sign: ${sadeSatiData.natalMoonSign}", color = Color.White, fontSize = 16.sp)
                             sadeSatiData.phases.forEach { p ->
                                 Column(
                                     modifier = Modifier
@@ -682,9 +682,9 @@ fun ToolsDirectoryScreen(
                                         .padding(10.dp),
                                     verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
-                                    Text(p.phase, color = MysticGold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                                    Text("Duration: ${p.approxPeriod}", color = AstroTextSecondary, fontSize = 11.5.sp, fontFamily = FontMono)
-                                    Text(p.focus, color = Color(0xFFCBD5E1), fontSize = 11.5.sp)
+                                    Text(p.phase, color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                    Text("Duration: ${p.approxPeriod}", color = AstroTextSecondary, fontSize = 14.sp, fontFamily = FontMono)
+                                    Text(p.focus, color = Color(0xFFCBD5E1), fontSize = 14.sp)
                                 }
                             }
                         }
@@ -692,14 +692,14 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = "Kaal Sarp Yoga: ${kaalSarpData.typeName}",
                                 color = if (kaalSarpData.isPresent) AstroDanger else AstroSuccess,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
-                            Text(kaalSarpData.description, color = Color(0xFFCBD5E1), fontSize = 13.sp, lineHeight = 19.sp)
+                            Text(kaalSarpData.description, color = Color(0xFFCBD5E1), fontSize = 16.sp, lineHeight = 22.sp)
                             if (kaalSarpData.remedies.isNotEmpty()) {
-                                Text("Remedial Guidance:", color = MysticGold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                Text("Remedial Guidance:", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                 kaalSarpData.remedies.forEach { r ->
-                                    Text("• $r", color = AstroTextSecondary, fontSize = 12.sp)
+                                    Text("• $r", color = AstroTextSecondary, fontSize = 16.sp)
                                 }
                             }
                         }
@@ -720,15 +720,15 @@ fun ToolsDirectoryScreen(
                                     unfocusedBorderColor = AstroBorder
                                 )
                             )
-                            Text("Prashna Ascendant (#$num): ${kpRes.sign} ${kpRes.startingDegree}°", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("Nakshatra: ${kpRes.nakshatra} • Star Lord: ${kpRes.starLord} • Sub-Lord: ${kpRes.subLord}", color = Color.White, fontSize = 12.5.sp)
-                            Text("Current Ruling Planets: Day=${rulings.dayLord}, Moon Star=${rulings.moonStarLord}, Lagna=${rulings.ascendantSignLord}", color = AstroTextSecondary, fontSize = 12.sp)
+                            Text("Prashna Ascendant (#$num): ${kpRes.sign} ${kpRes.startingDegree}°", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("Nakshatra: ${kpRes.nakshatra} • Star Lord: ${kpRes.starLord} • Sub-Lord: ${kpRes.subLord}", color = Color.White, fontSize = 16.sp)
+                            Text("Current Ruling Planets: Day=${rulings.dayLord}, Moon Star=${rulings.moonStarLord}, Lagna=${rulings.ascendantSignLord}", color = AstroTextSecondary, fontSize = 16.sp)
                             val subMatchesRuling = kpRes.subLord in listOf(rulings.dayLord, rulings.moonStarLord, rulings.ascendantSignLord)
                             Text(
                                 text = if (subMatchesRuling) "Verdict: Favourable Horary Alignment — Sub-lord resonates with current Ruling Planets." else "Verdict: Requires Patient Timing — Wait for Sub-Lord ${kpRes.subLord} transit resonance.",
                                 color = if (subMatchesRuling) AstroSuccess else MysticGold,
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                         "numerology" -> {
@@ -747,8 +747,8 @@ fun ToolsDirectoryScreen(
                                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White, focusedBorderColor = AstroPrimary, unfocusedBorderColor = AstroBorder)
                             )
                             val numRes = VedicCalculators.computeNumerology(numerologyNameInput, numerologyDobInput)
-                            Text("Mulank: ${numRes.mulank} • Bhagyank: ${numRes.bhagyank} • Kua: ${numRes.kuaNumber} • Name No.: ${numRes.chaldeanNameNumber}", color = MysticGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(numRes.insight, color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                            Text("Mulank: ${numRes.mulank} • Bhagyank: ${numRes.bhagyank} • Kua: ${numRes.kuaNumber} • Name No.: ${numRes.chaldeanNameNumber}", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(numRes.insight, color = Color(0xFFCBD5E1), fontSize = 16.sp)
                             // 3x3 Lo Shu Grid
                             val rows = listOf(listOf(4, 9, 2), listOf(3, 5, 7), listOf(8, 1, 6))
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -768,7 +768,7 @@ fun ToolsDirectoryScreen(
                                                 Text(
                                                     text = if (count > 0) digit.toString().repeat(count) else "($digit)",
                                                     color = if (count > 0) Color.White else AstroTextSecondary,
-                                                    fontSize = 13.sp,
+                                                    fontSize = 16.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
@@ -777,15 +777,15 @@ fun ToolsDirectoryScreen(
                                 }
                             }
                             numRes.activePlanes.forEach { plane ->
-                                Text("• $plane", color = AstroSuccess, fontSize = 12.sp)
+                                Text("• $plane", color = AstroSuccess, fontSize = 16.sp)
                             }
                         }
                         "babynames" -> {
                             val baby = VedicCalculators.computeBabyNames(chart)
-                            Text("Janma Nakshatra: ${baby.nakshatra} (Pada ${baby.pada}) • Rashi: ${baby.rashi}", color = MysticGold, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                            Text("Auspicious Syllables: ${baby.syllables.joinToString(", ")}", color = Color.White, fontSize = 12.5.sp)
-                            Text("Boy Names: ${baby.boyNames.joinToString(", ")}", color = Color(0xFF38BDF8), fontSize = 12.5.sp)
-                            Text("Girl Names: ${baby.girlNames.joinToString(", ")}", color = Color(0xFFF472B6), fontSize = 12.5.sp)
+                            Text("Janma Nakshatra: ${baby.nakshatra} (Pada ${baby.pada}) • Rashi: ${baby.rashi}", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("Auspicious Syllables: ${baby.syllables.joinToString(", ")}", color = Color.White, fontSize = 16.sp)
+                            Text("Boy Names: ${baby.boyNames.joinToString(", ")}", color = Color(0xFF38BDF8), fontSize = 16.sp)
+                            Text("Girl Names: ${baby.girlNames.joinToString(", ")}", color = Color(0xFFF472B6), fontSize = 16.sp)
                         }
                         "varshphal" -> {
                             OutlinedTextField(
@@ -798,10 +798,10 @@ fun ToolsDirectoryScreen(
                             )
                             val yr = varshphalaYearInput.toIntOrNull() ?: LocalDate.now().year
                             val v = VedicCalculators.computeVarshphala(activeProfile, chart, yr)
-                            Text("Target Year: ${v.targetYear} (Age ${v.completedAge})", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("Muntha Sign: ${v.munthaSign} (House ${v.munthaHouse}, Lord ${v.munthaLord})", color = Color.White, fontSize = 13.sp)
-                            Text("Varshesha (Lord of Year): ${v.yearLord}", color = AstroPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                            Text(v.verdict, color = Color(0xFFCBD5E1), fontSize = 12.5.sp)
+                            Text("Target Year: ${v.targetYear} (Age ${v.completedAge})", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("Muntha Sign: ${v.munthaSign} (House ${v.munthaHouse}, Lord ${v.munthaLord})", color = Color.White, fontSize = 16.sp)
+                            Text("Varshesha (Lord of Year): ${v.yearLord}", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(v.verdict, color = Color(0xFFCBD5E1), fontSize = 16.sp)
                         }
                         "nadi_compat" -> {
                             val allNaks = AstrologyCalculator.NAKSHATRAS
@@ -812,10 +812,10 @@ fun ToolsDirectoryScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Button(onClick = { nakIdxA = (nakIdxA + 1) % allNaks.size }, modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E212D))) {
-                                    Text("Star 1: ${n1.name}", fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Star 1: ${n1.name}", fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 Button(onClick = { nakIdxB = (nakIdxB + 1) % allNaks.size }, modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E212D))) {
-                                    Text("Star 2: ${n2.name}", fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("Star 2: ${n2.name}", fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                             val nadiSafe = n1.nadi != n2.nadi
@@ -823,11 +823,11 @@ fun ToolsDirectoryScreen(
                             Text(
                                 text = "Nadi Check: ${n1.nadi} vs ${n2.nadi} -> ${if (nadiSafe) "Favourable (8/8)" else "Same Nadi Caution (Check Sign Exception)"}",
                                 color = if (nadiSafe) AstroSuccess else AstroDanger,
-                                fontSize = 12.5.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
-                            Text("Gana Compatibility: ${n1.gana} & ${n2.gana} (${if (ganaMatch) "Harmonious" else "Temperament Adjustment Advised"})", color = Color(0xFFCBD5E1), fontSize = 12.sp)
-                            Text("Yoni Symbols: ${n1.yoni} & ${n2.yoni}", color = MysticGold, fontSize = 12.sp)
+                            Text("Gana Compatibility: ${n1.gana} & ${n2.gana} (${if (ganaMatch) "Harmonious" else "Temperament Adjustment Advised"})", color = Color(0xFFCBD5E1), fontSize = 16.sp)
+                            Text("Yoni Symbols: ${n1.yoni} & ${n2.yoni}", color = MysticGold, fontSize = 16.sp)
                         }
                         "loshu_compat" -> {
                             OutlinedTextField(
@@ -841,8 +841,8 @@ fun ToolsDirectoryScreen(
                             val partNum = VedicCalculators.computeNumerology("Partner", partnerDobCompareInput)
                             val overlap = (1..9).count { (selfNum.loShuCounts[it] ?: 0) > 0 && (partNum.loShuCounts[it] ?: 0) > 0 }
                             val synergyPct = (55 + overlap * 5).coerceAtMost(98)
-                            Text("Numerology Synergy Score: $synergyPct%", color = AstroSuccess, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("Your Mulank/Bhagyank: ${selfNum.mulank}/${selfNum.bhagyank} • Partner: ${partNum.mulank}/${partNum.bhagyank}", color = Color.White, fontSize = 12.5.sp)
+                            Text("Numerology Synergy Score: $synergyPct%", color = AstroSuccess, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("Your Mulank/Bhagyank: ${selfNum.mulank}/${selfNum.bhagyank} • Partner: ${partNum.mulank}/${partNum.bhagyank}", color = Color.White, fontSize = 16.sp)
                         }
                         else -> {
                             val out = VedicCalculators.evaluateGenericTool(tool.id, activeProfile, chart)
@@ -852,7 +852,7 @@ fun ToolsDirectoryScreen(
                                 "cyan" -> AstroPrimary
                                 else -> MysticGold
                             }
-                            Text(out.headline, color = headlineColor, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(out.headline, color = headlineColor, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -865,18 +865,18 @@ fun ToolsDirectoryScreen(
                                             .background(Color(0xFF0C0D10))
                                             .padding(horizontal = 10.dp, vertical = 7.dp)
                                     ) {
-                                        Text(k, color = AstroTextSecondary, fontSize = 10.sp)
-                                        Text(v, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text(k, color = AstroTextSecondary, fontSize = 14.sp)
+                                        Text(v, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
                             out.findings.forEach { f ->
-                                Text("• $f", color = Color(0xFFCBD5E1), fontSize = 12.sp, lineHeight = 17.sp)
+                                Text("• $f", color = Color(0xFFCBD5E1), fontSize = 16.sp, lineHeight = 22.sp)
                             }
                             if (out.remedies.isNotEmpty()) {
-                                Text("Remedial Notes:", color = MysticGold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                Text("Remedial Notes:", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                                 out.remedies.forEach { r ->
-                                    Text("✦ $r", color = AstroTextSecondary, fontSize = 12.sp)
+                                    Text("✦ $r", color = AstroTextSecondary, fontSize = 16.sp)
                                 }
                             }
                         }
@@ -906,7 +906,7 @@ fun ToolsDirectoryScreen(
                         Text(
                             text = "Ask AI Oracle about ${tool.title}",
                             color = Color.White,
-                            fontSize = 12.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -944,15 +944,15 @@ fun ToolsDirectoryScreen(
                         Text(
                             text = guideTool.title,
                             color = Color.White,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = FontSerif
                         )
                         Text(
                             text = "${guideTool.category} • ${if (guideTool.isFree) "Included in Free Tier" else "Premium Tool (${guideTool.badge})"}",
                             color = if (guideTool.isFree) AstroSuccess else MysticGold,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                     Box(
@@ -965,7 +965,7 @@ fun ToolsDirectoryScreen(
                             .testTag("close_tool_guide_button"),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("✕ Close", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("✕ Close", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -974,8 +974,8 @@ fun ToolsDirectoryScreen(
                 Text(
                     text = guideTool.description,
                     color = Color(0xFFE2E8F0),
-                    fontSize = 13.5.sp,
-                    lineHeight = 20.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
 
                 Column(
@@ -990,24 +990,24 @@ fun ToolsDirectoryScreen(
                     Text(
                         text = "SYNCHRONIZED CHART INPUTS",
                         color = AstroPrimary,
-                        fontSize = 10.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
                     Text(
                         text = if (hasDisplayProfile) "• Profile: ${activeProfile.name} (${activeProfile.birthDate}, ${activeProfile.birthTime})" else "• Birth Ephemeris: ${activeProfile.birthDate}, ${activeProfile.birthTime}",
                         color = AstroTextSecondary,
-                        fontSize = 12.sp
+                        fontSize = 16.sp
                     )
                     Text(
                         text = "• Lagna: ${chart.ascendant.sign} • Moon Sign: ${moon?.sign ?: "N/A"}",
                         color = AstroTextSecondary,
-                        fontSize = 12.sp
+                        fontSize = 16.sp
                     )
                     Text(
                         text = "• Methodology: Sidereal Lahiri Ayanamsa ephemeris calculations",
                         color = AstroTextSecondary,
-                        fontSize = 12.sp
+                        fontSize = 16.sp
                     )
                 }
 
@@ -1035,7 +1035,7 @@ fun ToolsDirectoryScreen(
                         Text(
                             text = "✦ ${com.astronex.app.i18n.appT("tools.ask_ai")}",
                             color = AstroPrimary,
-                            fontSize = 12.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
@@ -1061,7 +1061,7 @@ fun ToolsDirectoryScreen(
                         Text(
                             text = if (guideUnlocked) com.astronex.app.i18n.appT("tools.calculate") else com.astronex.app.i18n.appT("common.unlock_pro"),
                             color = Color.White,
-                            fontSize = 12.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )

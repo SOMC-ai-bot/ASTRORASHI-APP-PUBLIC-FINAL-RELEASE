@@ -585,8 +585,10 @@ class ExampleRobolectricTest {
         val activity = composeTestRule.activity
         composeTestRule.onNodeWithTag("splash_skip_button").performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("auth_entry_continue_guest_button").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
 
-        // 1. Verify Guest User Mobile Drawer includes Reports tab
+        // 1. Verify Guest User Mobile Drawer includes Reports tab (locked for guests)
         composeTestRule.onNodeWithTag("mobile_hamburger_button").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("mobile_navigation_drawer").assertIsDisplayed()
@@ -594,13 +596,14 @@ class ExampleRobolectricTest {
         composeTestRule.waitForIdle()
         assertEquals(NavTab.REPORTS, activity.viewModel.activeTab.value)
         composeTestRule.onNodeWithTag("reports_screen").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("locked_insights_auth_prompt").assertIsDisplayed()
 
         // 2. Navigate to Subscription Screen
         activity.viewModel.setActiveTab(NavTab.SUBSCRIPTION)
         composeTestRule.waitForIdle()
         assertEquals(NavTab.SUBSCRIPTION, activity.viewModel.activeTab.value)
         composeTestRule.onNodeWithTag("subscription_screen").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("remove_ads_card").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("remove_ads_card").assertDoesNotExist()
 
         // 3. Test Billing Cycle Toggle (Monthly vs Yearly)
         composeTestRule.onNodeWithTag("billing_interval_yearly").performScrollTo().performClick()
@@ -641,8 +644,8 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("billing_interval_monthly").performScrollTo().performClick()
         composeTestRule.waitForIdle()
 
-        // Remove ads card
-        composeTestRule.onNodeWithTag("remove_ads_card").performScrollTo().assertIsDisplayed()
+        // Remove ads option removed
+        composeTestRule.onNodeWithTag("remove_ads_card").assertDoesNotExist()
 
         // Free and Premium plan cards
         composeTestRule.onNodeWithTag("plan_card_free").performScrollTo().assertIsDisplayed()
@@ -809,12 +812,10 @@ class ExampleRobolectricTest {
         val billingManager = PlayBillingManager.getInstance(activity)
 
         // Verify fallback catalog prices
-        assertEquals("₹149", billingManager.removeAdsPrice.value)
         assertEquals("₹59", billingManager.monthlyPrice.value)
         assertEquals("₹499", billingManager.yearlyPrice.value)
 
         // Verify Product ID Constants
-        assertEquals("astrorashi_remove_ads", PlayBillingManager.PRODUCT_REMOVE_ADS)
         assertEquals("astrorashi_premium", PlayBillingManager.SUB_PREMIUM)
         assertEquals("monthly-plan", PlayBillingManager.BASE_PLAN_MONTHLY)
         assertEquals("yearly-plan", PlayBillingManager.BASE_PLAN_YEARLY)
@@ -824,14 +825,10 @@ class ExampleRobolectricTest {
         assertEquals("astrorashi_consult_devendra", PlayBillingManager.PRODUCT_CONSULT_DEVENDRA)
 
         // Test entitlement updates
-        billingManager.setAdFreeState(true)
-        assertTrue(billingManager.isAdFreePurchased.value)
-
         billingManager.setPremiumState(true)
         assertTrue(billingManager.isPremiumActive.value)
 
         activity.runOnUiThread {
-            activity.viewModel.setUserAdFree(true)
             activity.viewModel.setUserPremium(true)
         }
         composeTestRule.waitForIdle()
@@ -844,7 +841,6 @@ class ExampleRobolectricTest {
             activity.viewModel.setUserPremium(false)
             activity.viewModel.setUserAdFree(false)
             billingManager.setPremiumState(false)
-            billingManager.setAdFreeState(false)
         }
         composeTestRule.waitForIdle()
 
@@ -995,17 +991,50 @@ class ExampleRobolectricTest {
         saveWindowStackScreenshot("m6_reports.png")
         val profile = activity.viewModel.activeProfile.value
         val chart = activity.viewModel.natalChart.value
-        val lifePdf = com.astronex.app.utils.LifeReportPdfGenerator.generateLifeReportPdf(activity, profile, "life-insights")
-        val lifeDoc = com.astronex.app.utils.LifeReportDocGenerator.generateLifeReportDoc(activity, profile, "life-insights")
-        val birthPdf = BirthChartPdfGenerator.generateFullBirthChartPdf(activity, profile, chart)
+        val lifePdf = com.astronex.app.utils.LifeReportPdfGenerator.generateLifeReportPdf(
+            context = activity,
+            profile = profile,
+            reportId = "life-insights",
+            ownerUid = "demo_test_user",
+            isAuthenticated = true
+        )
+        val lifeDoc = com.astronex.app.utils.LifeReportDocGenerator.generateLifeReportDoc(
+            context = activity,
+            profile = profile,
+            reportId = "life-insights",
+            ownerUid = "demo_test_user",
+            isAuthenticated = true
+        )
+        val birthPdf = BirthChartPdfGenerator.generateFullBirthChartPdf(
+            context = activity,
+            profile = profile,
+            chart = chart,
+            ownerUid = "demo_test_user",
+            isAuthenticated = true
+        )
         val moonLon = chart.planets.find { it.name == "Moon" }?.fullDegree ?: 120.0
         val matchResult = AstrologyCalculator.calculateAshtakootMatching(moonLon, moonLon, profile.name, profile.name)
-        val matchPdf = com.astronex.app.utils.KundliMatchPdfGenerator.generateKundliMatchPdf(activity, profile, profile, chart, chart, matchResult)
+        val matchPdf = com.astronex.app.utils.KundliMatchPdfGenerator.generateKundliMatchPdf(
+            context = activity,
+            partnerA = profile,
+            partnerB = profile,
+            chartA = chart,
+            chartB = chart,
+            matchResult = matchResult,
+            ownerUid = "demo_test_user",
+            isAuthenticated = true
+        )
 
         listOf(
             com.astronex.app.utils.LifeReportPdfGenerator.shareLifeReportPdf(activity, lifePdf, "Life Insights"),
             com.astronex.app.utils.LifeReportDocGenerator.shareLifeReportDoc(activity, lifeDoc, "Life Insights"),
-            BirthChartPdfGenerator.shareBirthChartPdf(activity, birthPdf, profile.name),
+            BirthChartPdfGenerator.shareBirthChartPdf(
+                context = activity,
+                pdfFile = birthPdf,
+                profileName = profile.name,
+                ownerUid = "demo_test_user",
+                isAuthenticated = true
+            ),
             com.astronex.app.utils.KundliMatchPdfGenerator.shareKundliMatchPdf(activity, matchPdf, profile.name, profile.name)
         ).forEach { intent ->
             val streamUri = intent.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM)
@@ -1092,8 +1121,20 @@ class ExampleRobolectricTest {
         // 4. Verify all 10 Reports generate non-empty PDF and Word (.doc) files
         val profile = activity.viewModel.activeProfile.value
         ReportsEngine.CATALOGUE.forEach { item ->
-            val pdfFile = com.astronex.app.utils.LifeReportPdfGenerator.generateLifeReportPdf(activity, profile, item.id)
-            val docFile = com.astronex.app.utils.LifeReportDocGenerator.generateLifeReportDoc(activity, profile, item.id)
+            val pdfFile = com.astronex.app.utils.LifeReportPdfGenerator.generateLifeReportPdf(
+                context = activity,
+                profile = profile,
+                reportId = item.id,
+                ownerUid = "demo_test_user",
+                isAuthenticated = true
+            )
+            val docFile = com.astronex.app.utils.LifeReportDocGenerator.generateLifeReportDoc(
+                context = activity,
+                profile = profile,
+                reportId = item.id,
+                ownerUid = "demo_test_user",
+                isAuthenticated = true
+            )
             assertTrue("Missing PDF for ${item.id}", pdfFile.exists() && pdfFile.length() > 800L)
             assertTrue("Missing DOC for ${item.id}", docFile.exists() && docFile.length() > 400L)
         }

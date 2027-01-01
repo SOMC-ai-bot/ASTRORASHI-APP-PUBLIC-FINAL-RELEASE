@@ -73,14 +73,14 @@ fun OptionalGenderSelector(
             Text(
                 text = appT("gender.optional"),
                 color = AstroTextSecondary,
-                fontSize = 11.5.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )
             if (!selectedGender.isNullOrBlank()) {
                 Text(
                     text = appT("common.close"),
                     color = AstroTextMuted,
-                    fontSize = 10.5.sp,
+                    fontSize = 14.sp,
                     modifier = Modifier
                         .clickable { onGenderChange(null) }
                         .testTag("${testTagPrefix}_clear")
@@ -114,8 +114,8 @@ fun OptionalGenderSelector(
                     Text(
                         text = label,
                         color = if (isSelected) Color.White else AstroTextSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        fontSize = 16.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         maxLines = 1
                     )
@@ -150,7 +150,7 @@ fun M3BirthDateField(
         Text(
             text = label,
             color = AstroTextSecondary,
-            fontSize = 11.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold
         )
         Row(
@@ -173,8 +173,8 @@ fun M3BirthDateField(
             Text(
                 text = formattedValue.ifBlank { appT("common.select_date") },
                 color = if (formattedValue.isBlank()) Color(0xFF64748B) else Color.White,
-                fontSize = 13.sp,
-                fontWeight = if (formattedValue.isBlank()) FontWeight.Normal else FontWeight.SemiBold
+                fontSize = 16.sp,
+                fontWeight = if (formattedValue.isBlank()) FontWeight.Bold else FontWeight.Bold
             )
             Icon(
                 imageVector = Icons.Default.CalendarMonth,
@@ -187,8 +187,8 @@ fun M3BirthDateField(
             Text(
                 text = errorMessage,
                 color = AstroDanger,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -264,7 +264,7 @@ fun M3BirthTimeField(
         Text(
             text = label,
             color = AstroTextSecondary,
-            fontSize = 11.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold
         )
         Row(
@@ -287,8 +287,8 @@ fun M3BirthTimeField(
             Text(
                 text = formattedValue.ifBlank { appT("common.select_time") },
                 color = if (formattedValue.isBlank()) Color(0xFF64748B) else Color.White,
-                fontSize = 13.sp,
-                fontWeight = if (formattedValue.isBlank()) FontWeight.Normal else FontWeight.SemiBold
+                fontSize = 16.sp,
+                fontWeight = if (formattedValue.isBlank()) FontWeight.Bold else FontWeight.Bold
             )
             Icon(
                 imageVector = Icons.Default.Schedule,
@@ -301,8 +301,8 @@ fun M3BirthTimeField(
             Text(
                 text = errorMessage,
                 color = AstroDanger,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -410,7 +410,7 @@ fun VerifiedPlaceAutocompleteField(
                 Text(
                     text = label,
                     color = AstroTextSecondary,
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 if (isVerified && placeText.isNotBlank()) {
@@ -425,7 +425,7 @@ fun VerifiedPlaceAutocompleteField(
             Text(
                 text = if (showSuggestions) appT("common.close") else appT("common.search"),
                 color = accentColor,
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clickable { showSuggestions = !showSuggestions }
@@ -460,7 +460,7 @@ fun VerifiedPlaceAutocompleteField(
                     Text(
                         text = appT("common.location_search_hint"),
                         color = Color(0xFF64748B),
-                        fontSize = 13.sp
+                        fontSize = 16.sp
                     )
                 }
                 BasicTextField(
@@ -470,7 +470,7 @@ fun VerifiedPlaceAutocompleteField(
                         showSuggestions = true
                     },
                     singleLine = true,
-                    textStyle = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold),
                     cursorBrush = SolidColor(accentColor),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -499,8 +499,8 @@ fun VerifiedPlaceAutocompleteField(
             Text(
                 text = errorMessage,
                 color = AstroDanger,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
         }
 
@@ -523,14 +523,14 @@ fun VerifiedPlaceAutocompleteField(
                     Text(
                         text = if (isSearching) appT("common.location_searching") else appT("common.location_select_prompt"),
                         color = MysticGold,
-                        fontSize = 10.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                     if (isOffline && !isSearching) {
                         Text(
                             text = appT("common.location_offline_badge"),
                             color = AstroTextMuted,
-                            fontSize = 9.5.sp
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -554,13 +554,13 @@ fun VerifiedPlaceAutocompleteField(
                             Text(
                                 text = city.displayLabel,
                                 color = Color.White,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "${String.format(Locale.US, "%.2f", city.latitude)}°, ${String.format(Locale.US, "%.2f", city.longitude)}° • ${city.timezone}",
                                 color = AstroTextMuted,
-                                fontSize = 10.sp
+                                fontSize = 14.sp
                             )
                         }
                     }

@@ -8,118 +8,139 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.astronex.app.R
 
-// Exact 4 font families from app/layout.tsx & app/globals.css:
-// In app/globals.css lines 225-228:
-// --font-display: 'Cinzel', serif;
-// --font-sacred: 'Cinzel', serif;
-// --font-sans: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-// --font-mono: 'JetBrains Mono', monospace;
-
-val FontSacred = FontFamily(
-    Font(R.font.cinzel, FontWeight.Normal),
-    Font(R.font.cinzel, FontWeight.SemiBold),
-    Font(R.font.cinzel, FontWeight.Bold),
-    Font(R.font.cinzel, FontWeight.ExtraBold)
+/**
+ * Primary global font family: Inter (bundled locally in res/font/inter.ttf).
+ * Registering only FontWeight.Normal allows Android/Skia FontSynthesis.Weight to produce
+ * distinct Regular (400), Medium (500), SemiBold (600), and Bold (700) weights while
+ * automatically falling back to system Roboto / Noto Sans fonts for Indic, Urdu, and Arabic.
+ */
+val FontInter = FontFamily(
+    Font(R.font.inter, FontWeight.Normal)
 )
 
-// --font-display in app/globals.css is 'Cinzel', serif (used on all h1..h6 headings across Discover & Dashboard)
-val FontDisplay = FontSacred
-val FontSerif = FontDisplay
+// Unified font family aliases so every screen and legacy token uses Inter + system fallback.
+val FontSans = FontInter
+val FontOutfit = FontInter
+val FontDisplay = FontInter
+val FontSacred = FontInter
+val FontSerif = FontInter
+val FontMono = FontInter
 
-val FontOutfit = FontFamily(
-    Font(R.font.outfit, FontWeight.Normal),
-    Font(R.font.outfit, FontWeight.Medium),
-    Font(R.font.outfit, FontWeight.SemiBold),
-    Font(R.font.outfit, FontWeight.Bold),
-    Font(R.font.outfit, FontWeight.ExtraBold)
-)
-
-val FontSans = FontFamily(
-    Font(R.font.plus_jakarta_sans, FontWeight.Normal),
-    Font(R.font.plus_jakarta_sans, FontWeight.Medium),
-    Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
-    Font(R.font.plus_jakarta_sans, FontWeight.Bold),
-    Font(R.font.plus_jakarta_sans, FontWeight.ExtraBold)
-)
-
-val FontMono = FontFamily(
-    Font(R.font.jetbrains_mono, FontWeight.Normal),
-    Font(R.font.jetbrains_mono, FontWeight.SemiBold),
-    Font(R.font.jetbrains_mono, FontWeight.Bold)
-)
-
-val Typography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = FontDisplay,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 36.sp,
-        lineHeight = 42.sp,
-        letterSpacing = (-0.5).sp
-    ),
-    displayMedium = TextStyle(
-        fontFamily = FontDisplay,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 34.sp
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = FontSacred,
+/**
+ * Centralized reusable AstroRashi mobile typography tokens:
+ * - Main page titles: 24sp Bold (700)
+ * - Section headings: 20sp Bold (700)
+ * - Card headings: 18sp Bold (700)
+ * - Subheadings: 16sp Bold (700)
+ * - Normal body text / detailed explanations: 16sp SemiBold (600)
+ * - Supporting descriptions / labels: 14sp SemiBold (600)
+ * - Button text: 16sp Bold (700)
+ * - Input fields: 16sp SemiBold (600)
+ * - Navigation labels: 13sp SemiBold (600)
+ * - Important numerical values: 20–24sp Bold (700)
+ */
+object AstroTextStyles {
+    val pageHeading = TextStyle(
+        fontFamily = FontInter,
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
-        lineHeight = 30.sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontDisplay,
+        lineHeight = 31.sp,
+        letterSpacing = (-0.2).sp
+    )
+    val sectionHeading = TextStyle(
+        fontFamily = FontInter,
         fontWeight = FontWeight.Bold,
         fontSize = 20.sp,
-        lineHeight = 26.sp
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontDisplay,
+        lineHeight = 27.sp
+    )
+    val cardHeading = TextStyle(
+        fontFamily = FontInter,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         lineHeight = 24.sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontSans,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 24.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontSans,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.5.sp,
-        lineHeight = 20.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontSans,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 17.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontSans,
-        fontWeight = FontWeight.Bold,
-        fontSize = 13.sp,
-        lineHeight = 18.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        lineHeight = 15.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontMono,
-        fontWeight = FontWeight.Medium,
-        fontSize = 10.sp,
-        lineHeight = 14.sp
     )
+    val subheading = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.Bold,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    )
+    val body = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 23.sp
+    )
+    val description = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 23.sp
+    )
+    val importantInfo = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.Bold,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    )
+    val importantInfoLarge = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp,
+        lineHeight = 24.sp
+    )
+    val metricValue = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp
+    )
+    val metricValueLarge = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp
+    )
+    val button = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.Bold,
+        fontSize = 16.sp,
+        lineHeight = 21.sp
+    )
+    val input = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    )
+    val bottomNavLabel = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 16.sp
+    )
+    val supportingLabel = TextStyle(
+        fontFamily = FontInter,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 19.sp
+    )
+}
+
+val Typography = Typography(
+    displayLarge = AstroTextStyles.pageHeading,
+    displayMedium = AstroTextStyles.pageHeading,
+    displaySmall = AstroTextStyles.pageHeading,
+    headlineLarge = AstroTextStyles.pageHeading,
+    headlineMedium = AstroTextStyles.sectionHeading,
+    headlineSmall = AstroTextStyles.sectionHeading,
+    titleLarge = AstroTextStyles.cardHeading,
+    titleMedium = AstroTextStyles.subheading,
+    titleSmall = AstroTextStyles.supportingLabel.copy(fontWeight = FontWeight.Bold),
+    bodyLarge = AstroTextStyles.body,
+    bodyMedium = AstroTextStyles.description,
+    bodySmall = AstroTextStyles.supportingLabel,
+    labelLarge = AstroTextStyles.button,
+    labelMedium = AstroTextStyles.supportingLabel,
+    labelSmall = AstroTextStyles.bottomNavLabel
 )

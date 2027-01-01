@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Support & Contact - AstroRashi</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f7f5fb;
+        }
+        h1, h2, h3 { color: #512da8; }
+        h1 { border-bottom: 2px solid #512da8; padding-bottom: 10px; }
+        .container {
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .faq-item {
+            background: #fdfcff;
+            border-left: 4px solid #673ab7;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+        }
+        .faq-question {
+            font-weight: bold;
+            color: #4527a0;
+            margin-bottom: 5px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #fbf9fe;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #ede7f6;
+        }
+        input, textarea {
+            padding: 12px;
+            border: 1px solid #d1c4e9;
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        button {
+            background-color: #512da8;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #311b92;
+        }
+        .support-email {
+            font-weight: bold;
+            color: #512da8;
+        }
+        ol {
+            padding-left: 20px;
+        }
+        ol li {
+            margin-bottom: 8px;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #666;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AstroRashi Account Support & Contact</h1>
+        <p>Welcome to the AstroRashi Account & Login support portal. Below you will find guides on account management, how to delete your account, frequently asked questions, and our direct contact form.</p>
+
+        <!-- Account Deletion Article -->
+        <div class="section" id="delete-account">
+            <h2>Article: How to Delete Your AstroRashi Account</h2>
+            <p>We respect your privacy and give you full control over your personal data. If you wish to permanently delete your AstroRashi account and all associated astrological records, birth charts, and chat sessions, please follow these steps:</p>
+            <ol>
+                <li>Open the <strong>AstroRashi</strong> mobile application on your device.</li>
+                <li>Navigate to your <strong>Profile Settings</strong> from the main dashboard.</li>
+                <li>Scroll down to the <strong>Account and Privacy</strong> section.</li>
+                <li>Tap on the <strong>"Delete Account"</strong> or <strong>"Account Deletion Request"</strong> option.</li>
+                <li>Confirm your request in the pop-up dialog. Your account credentials, cloud-synced birth profiles, and historical chat logs will be permanently erased from our secure Firebase Firestore database in compliance with Google Play Developer Policies.</li>
+            </ol>
+            <p>Alternatively, if you are unable to access the app, you can request account deletion by emailing us directly at <span class="support-email">rambogod62977@gmail.com</span> with the subject line <em>"Request for Account Deletion"</em>.</p>
+        </div>
+
+        <!-- Account & Login FAQ -->
+        <div class="section" id="faq">
+            <h2>Frequently Asked Questions (Account & Login)</h2>
+            
+            <div class="faq-item">
+                <div class="faq-question">1. How do I sign in to AstroRashi?</div>
+                <div class="faq-answer">AstroRashi uses secure Google Sign-In via Firebase Authentication. Simply tap the "Sign in with Google" button on the login screen to access your account securely.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">2. Is my birth data and personal information secure?</div>
+                <div class="faq-answer">Yes. All user authentication and astrological profile data are transmitted securely and stored encrypted in Firebase Firestore under strict zero-trust security rules. We never share your personal data with third parties.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">3. What should I do if I am experiencing login issues?</div>
+                <div class="faq-answer">Ensure your device has an active internet connection, Google Play Services are up to date, and you are using the same Google account you registered with. If problems persist, clear the app cache or contact our support team.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">4. Can I use AstroRashi without an account?</div>
+                <div class="faq-answer">Yes, you can explore certain features as a guest or free user, but cloud synchronization, AI chat history backup, and expert consultations require secure Google sign-in.</div>
+            </div>
+        </div>
+
+        <!-- Contact Form & Support -->
+        <div class="section" id="contact">
+            <h2>Contact Us & Support Form</h2>
+            <p>If you have any questions, encounter login issues, or need assistance regarding your account, please reach out to us directly at <span class="support-email">rambogod62977@gmail.com</span> or fill out the form below:</p>
+            
+            <form action="mailto:rambogod62977@gmail.com" method="POST" enctype="text/plain">
+                <label for="name">Your Name:</label>
+                <input type="text" id="name" name="name" required placeholder="Enter your full name">
+
+                <label for="email">Your Email Address:</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your email address">
+
+                <label for="subject">Subject:</label>
+                <input type="text" id="subject" name="subject" required placeholder="e.g., Account Login Issue / Data Deletion">
+
+                <label for="message">Your Message:</label>
+                <textarea id="message" name="message" rows="5" required placeholder="Describe your issue or inquiry in detail..."></textarea>
+
+                <button type="submit">Submit Support Request</button>
+            </form>
+        </div>
+
+        <div class="footer">
+            <p>Official Support Email: <span class="support-email">rambogod62977@gmail.com</span></p>
+            <p>&copy; 2026 AstroRashi. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

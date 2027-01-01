@@ -112,8 +112,8 @@ fun SplashScreen(
             Text(
                 text = "Skip",
                 color = Color(0xFFE2E8F0),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontSans
             )
         }
@@ -171,10 +171,10 @@ fun SplashScreen(
 
             Text(
                 text = "ALIGNING VEDIC EPHEMERIS...",
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 color = Color(0xFFE2E8F0).copy(alpha = 0.65f),
                 letterSpacing = 1.8.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontSans
             )
         }
@@ -182,7 +182,7 @@ fun SplashScreen(
         // Bottom tap hint
         Text(
             text = "TAP ANYWHERE TO ENTER APPLICATION",
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             color = Color(0xFF94A3B8).copy(alpha = 0.5f),
             letterSpacing = 0.9.sp,
             fontFamily = FontSans,

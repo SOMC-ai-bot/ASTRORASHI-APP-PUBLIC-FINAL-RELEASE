@@ -52,16 +52,24 @@ fun KundliMatchingScreen(
     user: UserProfile,
     activeProfile: BirthProfile,
     isAuthenticated: Boolean = false,
+    authenticatedOwnerUid: String? = null,
     onAddProfile: (name: String, relation: String, birthDate: String, birthTime: String, birthPlace: String, latitude: Double, longitude: Double, timezone: String) -> BirthProfile,
     onDeleteProfile: (profileId: String) -> Unit,
     onAskAI: (prompt: String) -> Unit,
     onNavigateTab: (NavTab) -> Unit,
+    onOpenSignIn: () -> Unit = {},
+    onOpenCreateAccount: () -> Unit = {},
     onTogglePremiumPreview: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val activity = context as? Activity
-    val isAdFreeOrPremium = user.isAdFree || user.isPremium
-    val canExportAndShareMatchPdf = FeatureAccessPolicy.canExportOrShareCosmicBlueprintPdf(isAuthenticated, user.isPremium)
+    val isPermanentUser = isAuthenticated &&
+        !authenticatedOwnerUid.isNullOrBlank() &&
+        !authenticatedOwnerUid.startsWith("guest", ignoreCase = true) &&
+        !authenticatedOwnerUid.equals("unauthenticated", ignoreCase = true)
+    val isAdFreeOrPremium = isPermanentUser && (user.isAdFree || user.isPremium)
+    val canAccessMatchPdf = FeatureAccessPolicy.canAccessMatchPdf(isPermanentUser)
+    val canExportAndShareMatchPdf = FeatureAccessPolicy.canExportOrShareCosmicBlueprintPdf(isPermanentUser, user.isPremium)
 
     var partnerA by remember(isAuthenticated, activeProfile.id) {
         mutableStateOf(
@@ -181,7 +189,7 @@ fun KundliMatchingScreen(
                 Text(
                     text = "KUNDLI MATCHING & SYNASTRY",
                     color = PartnerRose,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 )
@@ -189,15 +197,15 @@ fun KundliMatchingScreen(
             Text(
                 text = "Ashtakoot 36-Guna Compatibility & Relationship Synastry",
                 color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontSerif
             )
             Text(
                 text = "Compare Partner 1 and Partner 2 sidereal ephemeris, nodal placements, Mangal Dosha, and 8-Koota harmony.",
                 color = AstroTextSecondary,
-                fontSize = 13.sp,
-                lineHeight = 18.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
         }
 
@@ -302,7 +310,7 @@ fun KundliMatchingScreen(
             ) {
                 Icon(Icons.Default.SwapHoriz, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Swap Partners", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Swap Partners", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
 
             OutlinedButton(
@@ -320,7 +328,7 @@ fun KundliMatchingScreen(
             ) {
                 Icon(Icons.Default.Refresh, contentDescription = null, tint = AstroTextSecondary, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Clear Form", color = AstroTextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Clear Form", color = AstroTextSecondary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -338,8 +346,8 @@ fun KundliMatchingScreen(
             Text(
                 text = if (user.isPremium) "Match Kundli & Analyze Synastry" else "Match Kundli (Unlock Pro/VIP)",
                 color = Color.White,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
             )
         }
 
@@ -364,14 +372,14 @@ fun KundliMatchingScreen(
                             Text(
                                 text = "Ashtakoot Compatibility Score",
                                 color = AstroTextSecondary,
-                                fontSize = 12.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "${liveMatchResult.totalScore} / 36 Gunas",
                                 color = Color.White,
-                                fontSize = 28.sp,
-                                fontWeight = FontWeight.Black,
+                                fontSize = 24.sp,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = FontSerif,
                                 modifier = Modifier.testTag("ashtakoot_total_score_value")
                             )
@@ -386,7 +394,7 @@ fun KundliMatchingScreen(
                             Text(
                                 text = "${liveMatchResult.percentage}% Match",
                                 color = AstroSuccess,
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -395,35 +403,53 @@ fun KundliMatchingScreen(
                     Text(
                         text = liveMatchResult.traditionalCompatibilityVerdict,
                         color = Color(0xFFE2E8F0),
-                        fontSize = 13.5.sp,
-                        lineHeight = 20.sp
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp
                     )
 
-                    // PDF export CTA
+                    // PDF export CTA (strictly gated behind registered account)
                     Button(
                         onClick = {
+                            if (!canAccessMatchPdf) {
+                                onOpenSignIn()
+                                return@Button
+                            }
                             val file = KundliMatchPdfGenerator.generateKundliMatchPdf(
                                 context = context,
                                 partnerA = partnerA,
                                 partnerB = partnerB,
                                 chartA = chartA,
                                 chartB = chartB,
-                                matchResult = liveMatchResult
+                                matchResult = liveMatchResult,
+                                ownerUid = authenticatedOwnerUid,
+                                isAuthenticated = isPermanentUser
                             )
                             lastGeneratedPdfFile = file
                             pdfStatusBanner = "Generated ${file.name} (${file.length() / 1024} KB)"
                             showPdfPreviewDialog = true
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = AstroPrimary),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (canAccessMatchPdf) AstroPrimary else Color(0xFF1E293B)
+                        ),
+                        border = if (canAccessMatchPdf) null else BorderStroke(1.dp, MysticGold.copy(alpha = 0.5f)),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 48.dp)
                             .testTag("download_match_dossier_pdf_button")
                     ) {
-                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(
+                            if (canAccessMatchPdf) Icons.Default.PictureAsPdf else Icons.Default.Lock,
+                            contentDescription = null,
+                            tint = if (canAccessMatchPdf) Color.White else MysticGold,
+                            modifier = Modifier.size(16.dp)
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Export Match Dossier PDF", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (canAccessMatchPdf) "Export Match Dossier PDF" else "Sign In to Export Match PDF",
+                            color = if (canAccessMatchPdf) Color.White else MysticGold,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
@@ -448,7 +474,7 @@ fun KundliMatchingScreen(
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
             ) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("Ashtakoot 8-Fold Compatibility Grid", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("Ashtakoot 8-Fold Compatibility Grid", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                     liveMatchResult.kootas.forEach { k ->
                         Column(
                             modifier = Modifier
@@ -460,10 +486,10 @@ fun KundliMatchingScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(k.koota, color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                                Text("${k.score} / ${k.maxScore}", color = AstroPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text(k.koota, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text("${k.score} / ${k.maxScore}", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
-                            Text(k.details, color = AstroTextSecondary, fontSize = 12.sp)
+                            Text(k.details, color = AstroTextSecondary, fontSize = 16.sp)
                         }
                     }
                 }
@@ -479,12 +505,12 @@ fun KundliMatchingScreen(
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
             ) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Dosha & Synastry Analysis", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("• Mangal Status: Partner 1 (${if (isManglikA) "Manglik" else "Non-Manglik"}) vs Partner 2 (${if (isManglikB) "Manglik" else "Non-Manglik"})", color = Color(0xFFCBD5E1), fontSize = 13.sp)
-                    Text("• Nadi Dosha: ${if (liveMatchResult.doshaChecks.nadiDosha) "Identified (Mitigation Advised)" else "Absent (Flawless Harmony)"}", color = if (liveMatchResult.doshaChecks.nadiDosha) PartnerRose else AstroSuccess, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("• Bhakoot Dosha: ${if (liveMatchResult.doshaChecks.bhakootDosha) "Identified" else "Absent"}", color = Color.White, fontSize = 13.sp)
+                    Text("Dosha & Synastry Analysis", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text("• Mangal Status: Partner 1 (${if (isManglikA) "Manglik" else "Non-Manglik"}) vs Partner 2 (${if (isManglikB) "Manglik" else "Non-Manglik"})", color = Color(0xFFCBD5E1), fontSize = 16.sp)
+                    Text("• Nadi Dosha: ${if (liveMatchResult.doshaChecks.nadiDosha) "Identified (Mitigation Advised)" else "Absent (Flawless Harmony)"}", color = if (liveMatchResult.doshaChecks.nadiDosha) PartnerRose else AstroSuccess, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("• Bhakoot Dosha: ${if (liveMatchResult.doshaChecks.bhakootDosha) "Identified" else "Absent"}", color = Color.White, fontSize = 16.sp)
                     liveMatchResult.relationshipStrengths.forEach { s ->
-                        Text("✓ $s", color = AstroSuccess, fontSize = 12.5.sp)
+                        Text("✓ $s", color = AstroSuccess, fontSize = 16.sp)
                     }
                 }
             }
@@ -499,7 +525,7 @@ fun KundliMatchingScreen(
             onDismissRequest = { showUpgradeDialog = false },
             containerColor = AstroSurface,
             title = { Text("Premium Matching Feature", color = Color.White, fontWeight = FontWeight.Bold) },
-            text = { Text("Ashtakoot 36-Guna compatibility scoring, Synastry analysis, and PDF dossiers are reserved for AstroRashi Premium and VIP members.", color = AstroTextSecondary, fontSize = 13.sp, lineHeight = 19.sp) },
+            text = { Text("Ashtakoot 36-Guna compatibility scoring, Synastry analysis, and PDF dossiers are reserved for AstroRashi Premium and VIP members.", color = AstroTextSecondary, fontSize = 16.sp, lineHeight = 22.sp) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -549,8 +575,8 @@ private fun PartnerFormCard(
                 Text(
                     text = title,
                     color = accentColor,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 if (isAuthenticated && savedProfiles.isNotEmpty()) {
                     Box {
@@ -558,7 +584,7 @@ private fun PartnerFormCard(
                             onClick = { onToggleDropdown(!showDropdown) },
                             modifier = Modifier.testTag("load_${title.lowercase().replace(" ", "_")}_profile_btn")
                         ) {
-                            Text("Load Profile ▾", color = AstroPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text("Load Profile ▾", color = AstroPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                         DropdownMenu(
                             expanded = showDropdown,
@@ -567,7 +593,7 @@ private fun PartnerFormCard(
                         ) {
                             savedProfiles.forEach { p ->
                                 DropdownMenuItem(
-                                    text = { Text("${p.name} (${p.relation})", color = Color.White, fontSize = 12.sp) },
+                                    text = { Text("${p.name} (${p.relation})", color = Color.White, fontSize = 16.sp) },
                                     onClick = { onSelectProfile(p) }
                                 )
                             }
@@ -655,7 +681,7 @@ private fun PartnerPreviewBox(
             Text(
                 text = name.ifBlank { "Partner" },
                 color = accentColor,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -664,7 +690,7 @@ private fun PartnerPreviewBox(
             Text(
                 text = "Lagna: ${chart.ascendant.sign} • Moon: ${moon?.sign ?: "N/A"}",
                 color = AstroTextSecondary,
-                fontSize = 11.sp
+                fontSize = 14.sp
             )
         }
     }

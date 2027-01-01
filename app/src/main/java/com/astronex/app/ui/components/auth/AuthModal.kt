@@ -309,12 +309,12 @@ fun AuthModal(
                                 start = Offset(0f, 0f),
                                 end = Offset(size.width * 0.52f, size.height * 0.95f)
                             ),
-                            radius = size.width * 0.44f,
-                            center = Offset(size.width * 0.11f, -size.height * 0.06f)
+                            radius = size.width * 0.38f,
+                            center = Offset(size.width * 0.12f, -size.height * 0.10f)
                         )
-                        drawCircle(color = Color(0xFF6F1DF8), radius = 26.dp.toPx(), center = Offset(size.width * 0.72f, size.height * 0.30f))
-                        drawCircle(color = Color(0xFF6012EA), radius = 10.dp.toPx(), center = Offset(size.width * 0.88f, size.height * 0.22f))
-                        drawCircle(color = Color(0xFF7267FF), radius = 14.dp.toPx(), center = Offset(size.width * 0.82f, size.height * 0.58f))
+                        drawCircle(color = Color(0xFF6F1DF8), radius = 22.dp.toPx(), center = Offset(size.width * 0.68f, size.height * 0.34f))
+                        drawCircle(color = Color(0xFF6012EA), radius = 8.dp.toPx(), center = Offset(size.width * 0.80f, size.height * 0.24f))
+                        drawCircle(color = Color(0xFF7267FF), radius = 12.dp.toPx(), center = Offset(size.width * 0.78f, size.height * 0.64f))
                     }
 
                     Box(
@@ -349,7 +349,7 @@ fun AuthModal(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 24.dp, end = 24.dp, top = 2.dp, bottom = 26.dp),
+                        .padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 26.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     if (!promptReason.isNullOrBlank()) {
@@ -365,27 +365,27 @@ fun AuthModal(
                             Text(
                                 text = promptReason,
                                 color = Color(0xFFE0E7FF),
-                                fontSize = 12.sp,
-                                lineHeight = 17.sp,
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp,
                                 fontFamily = FontSans,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
 
                     if (isForgotPasswordMode) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(text = appT("auth.reset_password_title"), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, fontFamily = FontOutfit)
-                            Text(text = appT("auth.reset_password_desc"), fontSize = 13.sp, color = Color.White.copy(alpha = 0.62f), fontFamily = FontSans)
+                            Text(text = appT("auth.reset_password_title"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, fontFamily = FontOutfit)
+                            Text(text = appT("auth.reset_password_desc"), fontSize = 16.sp, color = Color.White.copy(alpha = 0.62f), fontFamily = FontSans)
                         }
                     } else if (!isSignUpMode) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(text = appT("auth.welcome_back"), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, fontFamily = FontOutfit)
+                            Text(text = appT("auth.welcome_back"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, fontFamily = FontOutfit)
                         }
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(text = appT("auth.create_free_account"), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, fontFamily = FontOutfit)
-                            Text(text = appT("auth.continue_google"), fontSize = 13.sp, color = Color.White.copy(alpha = 0.62f), fontFamily = FontSans)
+                            Text(text = appT("auth.create_free_account"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White, fontFamily = FontOutfit)
+                            Text(text = appT("auth.continue_google"), fontSize = 16.sp, color = Color.White.copy(alpha = 0.62f), fontFamily = FontSans)
                         }
                     }
 
@@ -402,7 +402,7 @@ fun AuthModal(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(imageVector = Icons.Default.ErrorOutline, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(16.dp))
-                            Text(text = errorMsg ?: "", color = Color(0xFFFCA5A5), fontSize = 12.sp, lineHeight = 16.sp, fontFamily = FontSans)
+                            Text(text = errorMsg ?: "", color = Color(0xFFFCA5A5), fontSize = 16.sp, lineHeight = 22.sp, fontFamily = FontSans)
                         }
                     }
 
@@ -418,7 +418,7 @@ fun AuthModal(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(text = successMsg ?: "", color = Color(0xFF6EE7B7), fontSize = 12.sp, lineHeight = 16.sp, fontFamily = FontSans)
+                            Text(text = successMsg ?: "", color = Color(0xFF6EE7B7), fontSize = 16.sp, lineHeight = 22.sp, fontFamily = FontSans)
                         }
                     }
 
@@ -444,7 +444,7 @@ fun AuthModal(
                             enabled = !isSubmitting,
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6B4BFF)),
                             shape = RoundedCornerShape(24.dp),
-                            modifier = Modifier.fillMaxWidth().height(48.dp).testTag("send_reset_button")
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("send_reset_button")
                         ) {
                             if (isSubmitting) {
                                 CircularProgressIndicator(color = Color.White, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -499,8 +499,8 @@ fun AuthModal(
                             Text(
                                 text = appT("auth.forgot_password"),
                                 color = Color(0xFF8378FF),
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = FontSans,
                                 modifier = Modifier
                                     .clickable { isForgotPasswordMode = true; errorMsg = null; successMsg = null }
@@ -533,7 +533,7 @@ fun AuthModal(
                                     text = appT("common.create_account"),
                                     color = Color(0xFF623CEA),
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
+                                    fontSize = 16.sp,
                                     fontFamily = FontSans
                                 )
                             }
@@ -556,7 +556,7 @@ fun AuthModal(
                                         text = appT("common.sign_in"),
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
+                                        fontSize = 16.sp,
                                         fontFamily = FontSans
                                     )
                                 }
@@ -657,7 +657,7 @@ fun AuthModal(
                                         text = appT("common.create_account"),
                                         color = Color.White,
                                         fontWeight = FontWeight.Bold,
-                                        fontSize = 14.sp,
+                                        fontSize = 16.sp,
                                         fontFamily = FontSans
                                     )
                                 }
@@ -679,8 +679,8 @@ fun AuthModal(
                                 Text(
                                     text = appT("auth.already_member"),
                                     color = Color(0xFF8378FF),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
                                     fontFamily = FontSans
                                 )
                             }
@@ -694,7 +694,7 @@ fun AuthModal(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Divider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.15f))
-                        Text(text = appT("auth.or"), color = Color.White.copy(alpha = 0.4f), fontSize = 12.sp, fontFamily = FontSans)
+                        Text(text = appT("auth.or"), color = Color.White.copy(alpha = 0.4f), fontSize = 16.sp, fontFamily = FontSans)
                         Divider(modifier = Modifier.weight(1f), color = Color.White.copy(alpha = 0.15f))
                     }
 
@@ -722,8 +722,8 @@ fun AuthModal(
                             Text(
                                 text = "G",
                                 color = Color(0xFF4285F4),
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 14.sp
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
@@ -731,7 +731,7 @@ fun AuthModal(
                             text = appT("auth.continue_google"),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.5.sp,
+                            fontSize = 16.sp,
                             fontFamily = FontSans
                         )
                     }
@@ -752,7 +752,7 @@ fun AuthModal(
                                 append(termsLink)
                             }
                         },
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                         fontFamily = FontSans

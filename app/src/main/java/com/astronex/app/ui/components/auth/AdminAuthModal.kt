@@ -87,8 +87,8 @@ fun AdminAuthModal(
                             Icon(Icons.Default.Security, contentDescription = null, tint = MysticGold, modifier = Modifier.size(18.dp))
                         }
                         Column {
-                            Text(appT("profile.admin_console"), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontSerif)
-                            Text(appT("admin.title"), color = MysticGold, fontSize = 11.sp)
+                            Text(appT("profile.admin_console"), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontSerif)
+                            Text(appT("admin.title"), color = MysticGold, fontSize = 14.sp)
                         }
                     }
                     IconButton(
@@ -111,7 +111,7 @@ fun AdminAuthModal(
                             .padding(12.dp)
                             .testTag("admin_auth_error_banner")
                     ) {
-                        Text(errorMsg!!, color = Color(0xFFFCA5A5), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(errorMsg!!, color = Color(0xFFFCA5A5), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -179,12 +179,12 @@ fun AdminAuthModal(
                     enabled = !isVerifying && codeInput.length == 6,
                     colors = ButtonDefaults.buttonColors(containerColor = MysticGold, contentColor = Color.Black),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().height(50.dp).testTag("verify_admin_button")
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp).testTag("verify_admin_button")
                 ) {
                     if (isVerifying) {
                         CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
-                        Text(appT("common.submit"), fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                        Text(appT("common.submit"), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
             }

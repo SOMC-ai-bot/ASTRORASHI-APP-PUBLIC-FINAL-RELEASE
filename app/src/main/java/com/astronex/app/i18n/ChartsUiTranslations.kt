@@ -314,7 +314,7 @@ object ChartsUiTranslations {
 
     fun liveEphemeris(lang: LanguageCode): String = when (lang) {
         LanguageCode.EN -> "Live Ephemeris"
-        LanguageCode.HI -> "लाइव पंचांग"
+        LanguageCode.HI -> "लाइव कैलेंडर"
         LanguageCode.HINGLISH -> "Live Ephemeris"
         LanguageCode.BN -> "লাইভ গ্রহগণনা"
         LanguageCode.TA -> "நேரடி கிரகநிலை"

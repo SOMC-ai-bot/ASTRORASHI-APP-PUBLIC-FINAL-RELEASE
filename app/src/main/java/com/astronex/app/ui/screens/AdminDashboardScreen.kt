@@ -73,8 +73,8 @@ fun AdminDashboardScreen(
                         Icon(Icons.Default.AdminPanelSettings, contentDescription = null, tint = MysticGold, modifier = Modifier.size(20.dp))
                     }
                     Column {
-                        Text("Super Admin Developer Console", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontSerif)
-                        Text("Authorised: ${AdminManager.AUTHORIZED_ADMIN_NAME} (${AdminManager.AUTHORIZED_ADMIN_EMAIL})", color = MysticGold, fontSize = 11.5.sp)
+                        Text("Super Admin Developer Console", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = FontSerif)
+                        Text("Authorised: ${AdminManager.AUTHORIZED_ADMIN_NAME} (${AdminManager.AUTHORIZED_ADMIN_EMAIL})", color = MysticGold, fontSize = 14.sp)
                     }
                 }
 
@@ -87,7 +87,7 @@ fun AdminDashboardScreen(
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.testTag("exit_admin_console_button")
                 ) {
-                    Text("Exit Admin", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text("Exit Admin", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
         }
@@ -107,7 +107,7 @@ fun AdminDashboardScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(18.dp))
-                        Text("TEST MODE ACTIVE: Simulating entitlement tier -> ${testModeTier!!.uppercase()}", color = Color(0xFFFDE68A), fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                        Text("TEST MODE ACTIVE: Simulating entitlement tier -> ${testModeTier!!.uppercase()}", color = Color(0xFFFDE68A), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                     TextButton(onClick = { AdminManager.setTestModeTier(null) }) {
                         Text("Disable", color = Color(0xFFFDE68A), fontWeight = FontWeight.Bold)
@@ -125,7 +125,7 @@ fun AdminDashboardScreen(
                     .border(1.dp, AstroSuccess.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
                     .padding(12.dp)
             ) {
-                Text(actionFeedback!!, color = AstroSuccess, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                Text(actionFeedback!!, color = AstroSuccess, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -159,7 +159,7 @@ fun AdminDashboardScreen(
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                         .testTag("admin_tab_$tabId")
                 ) {
-                    Text(label, color = if (active) Color.Black else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(label, color = if (active) Color.Black else Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -188,11 +188,11 @@ fun AdminDashboardScreen(
                         border = BorderStroke(1.dp, AstroBorder)
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("System & Backend Health", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("• Backend Status: ${metrics.backendHealthStatus}", color = Color.White, fontSize = 12.5.sp)
-                            Text("• Firebase Firestore: Connected (astronex-e7413)", color = AstroSuccess, fontSize = 12.5.sp)
-                            Text("• App Check & Security Rules: Enforced", color = AstroSuccess, fontSize = 12.5.sp)
-                            Text("• Gemini AI Proxy: Active", color = AstroPrimary, fontSize = 12.5.sp)
+                            Text("System & Backend Health", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("• Backend Status: ${metrics.backendHealthStatus}", color = Color.White, fontSize = 16.sp)
+                            Text("• Firebase Firestore: Connected (astronex-e7413)", color = AstroSuccess, fontSize = 16.sp)
+                            Text("• App Check & Security Rules: Enforced", color = AstroSuccess, fontSize = 16.sp)
+                            Text("• Gemini AI Proxy: Active", color = AstroPrimary, fontSize = 16.sp)
                         }
                     }
                 }
@@ -219,18 +219,18 @@ fun AdminDashboardScreen(
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(u.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                    Text(u.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(999.dp))
                                             .background(if (u.isPremium) MysticGold.copy(alpha = 0.2f) else Color(0xFF262626))
                                             .padding(horizontal = 8.dp, vertical = 2.dp)
                                     ) {
-                                        Text(if (u.isPremium) "PREMIUM" else "FREE", color = if (u.isPremium) MysticGold else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        Text(if (u.isPremium) "PREMIUM" else "FREE", color = if (u.isPremium) MysticGold else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
-                                Text("Email: ${u.email} • Role: ${u.role}", color = AstroTextSecondary, fontSize = 12.sp)
-                                Text("Joined: ${u.joinedAt} • Charts: ${u.birthChartsCount} • Reports: ${u.reportsGeneratedCount} • Chats: ${u.chatSessionsCount}", color = Color(0xFFCBD5E1), fontSize = 11.5.sp)
+                                Text("Email: ${u.email} • Role: ${u.role}", color = AstroTextSecondary, fontSize = 16.sp)
+                                Text("Joined: ${u.joinedAt} • Charts: ${u.birthChartsCount} • Reports: ${u.reportsGeneratedCount} • Chats: ${u.chatSessionsCount}", color = Color(0xFFCBD5E1), fontSize = 14.sp)
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                                     if (u.email != AdminManager.AUTHORIZED_ADMIN_EMAIL) {
                                         TextButton(
@@ -239,7 +239,7 @@ fun AdminDashboardScreen(
                                                 actionFeedback = "Updated suspension for ${u.email}"
                                             }
                                         ) {
-                                            Text(if (u.isSuspended) "Reactivate User" else "Suspend User", color = if (u.isSuspended) AstroSuccess else Color(0xFFEF4444), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text(if (u.isSuspended) "Reactivate User" else "Suspend User", color = if (u.isSuspended) AstroSuccess else Color(0xFFEF4444), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -252,13 +252,12 @@ fun AdminDashboardScreen(
             "test_mode" -> {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("Free & Premium Testing Sandbox", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text("Simulate different account and entitlement tiers for UI testing without altering production billing records.", color = AstroTextSecondary, fontSize = 13.sp)
+                    Text("Simulate different account and entitlement tiers for UI testing without altering production billing records.", color = AstroTextSecondary, fontSize = 16.sp)
 
                     listOf(
                         null to "Normal Production State (Real Entitlements)",
                         "free" to "Simulate Free Tier (Ads enabled, 2 tools, locked PDFs)",
-                        "premium" to "Simulate Premium Membership (Zero ads, all tools/reports unlocked)",
-                        "ad_free" to "Simulate Remove Ads Pass (Ads removed, standard features)"
+                        "premium" to "Simulate Premium Membership (Zero ads, all tools/reports unlocked)"
                     ).forEach { (tierKey, tierLabel) ->
                         val active = testModeTier == tierKey
                         Surface(
@@ -273,7 +272,7 @@ fun AdminDashboardScreen(
                             border = BorderStroke(1.5.dp, if (active) MysticGold else AstroBorder)
                         ) {
                             Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(tierLabel, color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                                Text(tierLabel, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 if (active) {
                                     Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MysticGold)
                                 }
@@ -293,12 +292,11 @@ fun AdminDashboardScreen(
                         border = BorderStroke(1.dp, AstroBorder)
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Active Products Catalog", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("• astro_remove_ads_lifetime (₹149 One-time)", color = Color.White, fontSize = 13.sp)
-                            Text("• astro_premium_monthly (₹59 / month)", color = Color.White, fontSize = 13.sp)
-                            Text("• astro_premium_yearly (₹499 / year)", color = Color.White, fontSize = 13.sp)
+                            Text("Active Products Catalog", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("• astrorashi_premium / monthly-plan (₹59 / month)", color = Color.White, fontSize = 16.sp)
+                            Text("• astrorashi_premium / yearly-plan (₹499 / year)", color = Color.White, fontSize = 16.sp)
                             HorizontalDivider(color = AstroBorder)
-                            Text("Billing Health: Google Play Billing v7 library connected. Zero validation errors.", color = AstroSuccess, fontSize = 12.5.sp)
+                            Text("Billing Health: Google Play Billing v7 library connected. Zero validation errors.", color = AstroSuccess, fontSize = 16.sp)
                         }
                     }
                 }
@@ -314,11 +312,11 @@ fun AdminDashboardScreen(
                         border = BorderStroke(1.dp, AstroBorder)
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Model Configuration", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("• Primary Model: ${appConfig.selectedAiModel}", color = Color.White, fontSize = 13.sp)
-                            Text("• Fallback Model: ${appConfig.fallbackAiModel}", color = Color.White, fontSize = 13.sp)
-                            Text("• Max Tokens: ${appConfig.maxAiTokensPerRequest}", color = Color.White, fontSize = 13.sp)
-                            Text("• AI Service Switch: ${if (appConfig.aiServiceEnabled) "ENABLED" else "DISABLED"}", color = if (appConfig.aiServiceEnabled) AstroSuccess else Color(0xFFEF4444), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Model Configuration", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("• Primary Model: ${appConfig.selectedAiModel}", color = Color.White, fontSize = 16.sp)
+                            Text("• Fallback Model: ${appConfig.fallbackAiModel}", color = Color.White, fontSize = 16.sp)
+                            Text("• Max Tokens: ${appConfig.maxAiTokensPerRequest}", color = Color.White, fontSize = 16.sp)
+                            Text("• AI Service Switch: ${if (appConfig.aiServiceEnabled) "ENABLED" else "DISABLED"}", color = if (appConfig.aiServiceEnabled) AstroSuccess else Color(0xFFEF4444), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             Button(
                                 onClick = {
                                     AdminManager.updateAppConfig(
@@ -346,13 +344,13 @@ fun AdminDashboardScreen(
                         border = BorderStroke(1.dp, AstroBorder)
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("10 Certified Life Reports Available", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("• Life Insights & Cosmic Blueprint", color = Color.White, fontSize = 12.5.sp)
-                            Text("• Love, Marriage & Relational Destiny", color = Color.White, fontSize = 12.5.sp)
-                            Text("• Career, Dharma & Financial Abundance", color = Color.White, fontSize = 12.5.sp)
-                            Text("• Complete Dosha & Remedial Audit", color = Color.White, fontSize = 12.5.sp)
-                            Text("• 120-Year Vimshottari Dasha Timeline", color = Color.White, fontSize = 12.5.sp)
-                            Text("PDF & Word Export restriction: Premium gatemask verified.", color = AstroSuccess, fontSize = 12.5.sp)
+                            Text("10 Certified Life Reports Available", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("• Life Insights & Cosmic Blueprint", color = Color.White, fontSize = 16.sp)
+                            Text("• Love, Marriage & Relational Destiny", color = Color.White, fontSize = 16.sp)
+                            Text("• Career, Dharma & Financial Abundance", color = Color.White, fontSize = 16.sp)
+                            Text("• Complete Dosha & Remedial Audit", color = Color.White, fontSize = 16.sp)
+                            Text("• 120-Year Vimshottari Dasha Timeline", color = Color.White, fontSize = 16.sp)
+                            Text("PDF & Word Export restriction: Premium gatemask verified.", color = AstroSuccess, fontSize = 16.sp)
                         }
                     }
                 }
@@ -368,10 +366,10 @@ fun AdminDashboardScreen(
                         border = BorderStroke(1.dp, AstroBorder)
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Firebase Project: astronex-e7413", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("• Authentication: Google Sign-In & Email/Password enabled", color = AstroSuccess, fontSize = 12.5.sp)
-                            Text("• Firestore Database: Active with Zero-Trust Security Rules", color = AstroSuccess, fontSize = 12.5.sp)
-                            Text("• App Check: Enabled", color = AstroSuccess, fontSize = 12.5.sp)
+                            Text("Firebase Project: astronex-e7413", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("• Authentication: Google Sign-In & Email/Password enabled", color = AstroSuccess, fontSize = 16.sp)
+                            Text("• Firestore Database: Active with Zero-Trust Security Rules", color = AstroSuccess, fontSize = 16.sp)
+                            Text("• App Check: Enabled", color = AstroSuccess, fontSize = 16.sp)
                         }
                     }
                 }
@@ -387,10 +385,10 @@ fun AdminDashboardScreen(
                         border = BorderStroke(1.dp, AstroBorder)
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("AdMob Banner & Interstitial Status", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("• Inline Adaptive Banners: Enabled (All modules except Profile & Store)", color = Color.White, fontSize = 12.5.sp)
-                            Text("• Interstitial Cap: Max 3/day with 5-min cooldown", color = Color.White, fontSize = 12.5.sp)
-                            Text("• Premium / Remove Ads Exclusions: Automatically enforced", color = AstroSuccess, fontSize = 12.5.sp)
+                            Text("AdMob Banner & Interstitial Status", color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text("• Inline Adaptive Banners: Enabled (All modules except Profile & Store)", color = Color.White, fontSize = 16.sp)
+                            Text("• Interstitial Cap: Max 3/day with 5-min cooldown", color = Color.White, fontSize = 16.sp)
+                            Text("• Premium Ad Exclusions: Automatically enforced", color = AstroSuccess, fontSize = 16.sp)
                         }
                     }
                 }
@@ -407,7 +405,7 @@ fun AdminDashboardScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("Maintenance Mode", color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                                Text("Maintenance Mode", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 Switch(
                                     checked = appConfig.maintenanceMode,
                                     onCheckedChange = {
@@ -417,7 +415,7 @@ fun AdminDashboardScreen(
                                 )
                             }
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("Reports Generation Enabled", color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                                Text("Reports Generation Enabled", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 Switch(
                                     checked = appConfig.reportsGenerationEnabled,
                                     onCheckedChange = {
@@ -443,12 +441,12 @@ fun AdminDashboardScreen(
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(log.action, color = MysticGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                    Text(log.timestamp, color = AstroTextSecondary, fontSize = 11.sp, fontFamily = FontMono)
+                                    Text(log.action, color = MysticGold, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(log.timestamp, color = AstroTextSecondary, fontSize = 14.sp, fontFamily = FontMono)
                                 }
-                                Text("Admin: ${log.adminEmail} • Target: ${log.targetResource}", color = Color.White, fontSize = 12.sp)
-                                Text("Reason: ${log.reason}", color = Color(0xFFCBD5E1), fontSize = 11.5.sp)
-                                Text("Status: ${log.status}", color = if (log.status == "SUCCESS") AstroSuccess else Color(0xFFEF4444), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Admin: ${log.adminEmail} • Target: ${log.targetResource}", color = Color.White, fontSize = 16.sp)
+                                Text("Reason: ${log.reason}", color = Color(0xFFCBD5E1), fontSize = 14.sp)
+                                Text("Status: ${log.status}", color = if (log.status == "SUCCESS") AstroSuccess else Color(0xFFEF4444), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -467,8 +465,8 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
         border = BorderStroke(1.dp, AstroBorder)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, color = AstroTextSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.Medium)
-            Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = AstroTextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(value, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

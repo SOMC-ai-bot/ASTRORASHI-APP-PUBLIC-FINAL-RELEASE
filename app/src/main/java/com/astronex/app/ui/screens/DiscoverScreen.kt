@@ -124,7 +124,7 @@ fun DiscoverScreen(
             Text(
                 text = t("home.welcome_to"),
                 color = Color(0xFFC084FC),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.4.sp
@@ -135,11 +135,11 @@ fun DiscoverScreen(
             Text(
                 text = t("home.hero_title"),
                 color = Color.White,
-                fontSize = 30.sp,
+                fontSize = 24.sp,
                 fontFamily = FontDisplay,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                lineHeight = 36.sp
+                lineHeight = 31.sp
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -169,9 +169,9 @@ fun DiscoverScreen(
                         Text(
                             text = timeInfo.formattedDate,
                             color = AstroPrimary,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontSans,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -179,9 +179,9 @@ fun DiscoverScreen(
                 Text(
                     text = "${timeInfo.fullGreeting} • ${timeInfo.timeString} (${MysticUiTranslations.periodLabel(timeInfo.periodLabel, language)})",
                     color = Color(0xFFE4DCF9),
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     fontFamily = FontSans,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
             }
@@ -191,10 +191,10 @@ fun DiscoverScreen(
             Text(
                 text = t("home.hero_desc"),
                 color = Color(0xFFA79BBF),
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans,
                 textAlign = TextAlign.Center,
-                lineHeight = 22.sp,
+                lineHeight = 24.sp,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
 
@@ -233,7 +233,7 @@ fun DiscoverScreen(
                             Text(
                                 text = t("common.sign_in_register"),
                                 color = Color.White,
-                                fontSize = 14.sp,
+                                fontSize = 16.sp,
                                 fontFamily = FontSans,
                                 fontWeight = FontWeight.Bold
                             )
@@ -254,9 +254,9 @@ fun DiscoverScreen(
                 ) {
                     Text(
                         text = t("home.consult_astrologers"),
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
@@ -272,9 +272,9 @@ fun DiscoverScreen(
                 ) {
                     Text(
                         text = t("home.explore_birth_chart"),
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Icon(
@@ -431,7 +431,7 @@ private fun MandalaPitchContent(
         Text(
             text = MysticUiTranslations.mandalaPitchBadge(language),
             color = Color(0xFFC084FC),
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             fontFamily = FontSans,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.6.sp,
@@ -446,7 +446,7 @@ private fun MandalaPitchContent(
             fontSize = 24.sp,
             fontFamily = FontDisplay,
             fontWeight = FontWeight.Bold,
-            lineHeight = 32.sp,
+            lineHeight = 31.sp,
             textAlign = if (isCentered) TextAlign.Center else TextAlign.Start
         )
 
@@ -455,9 +455,9 @@ private fun MandalaPitchContent(
         Text(
             text = MysticUiTranslations.mandalaPitchDesc(language),
             color = Color(0xFFA79BBF),
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             fontFamily = FontSans,
-            lineHeight = 22.sp,
+            lineHeight = 24.sp,
             textAlign = if (isCentered) TextAlign.Center else TextAlign.Start
         )
 
@@ -475,9 +475,9 @@ private fun MandalaPitchContent(
         ) {
             Text(
                 text = MysticUiTranslations.learnMore(language),
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.width(6.dp))
             Icon(
@@ -504,13 +504,13 @@ private fun MandalaPitchContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(text = "☀️", fontSize = 13.sp)
+                    Text(text = "☀️", fontSize = 16.sp)
                     Text(
                         text = locSunSign,
                         color = Color(0xFFFBBF24),
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
@@ -525,13 +525,13 @@ private fun MandalaPitchContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(text = "🌙", fontSize = 13.sp)
+                    Text(text = "🌙", fontSize = 16.sp)
                     Text(
                         text = locMoonSign,
                         color = Color(0xFF38BDF8),
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
@@ -546,13 +546,13 @@ private fun MandalaPitchContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(text = "🧭", fontSize = 13.sp)
+                    Text(text = "🧭", fontSize = 16.sp)
                     Text(
                         text = "$ascPrefix$locAscSign",
                         color = Color(0xFF10B981),
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontFamily = FontSans,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -611,9 +611,9 @@ private fun FeaturePortalCard(
                     Text(
                         text = badgeText,
                         color = AstroPrimary,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         fontFamily = FontSans,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
@@ -624,7 +624,7 @@ private fun FeaturePortalCard(
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 fontFamily = FontDisplay,
                 fontWeight = FontWeight.Bold
             )
@@ -634,9 +634,9 @@ private fun FeaturePortalCard(
             Text(
                 text = description,
                 color = Color(0xFFA79BBF),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontFamily = FontSans,
-                lineHeight = 18.sp
+                lineHeight = 22.sp
             )
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -648,7 +648,7 @@ private fun FeaturePortalCard(
                 Text(
                     text = ctaLabel,
                     color = accentColor,
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     fontFamily = FontSans,
                     fontWeight = FontWeight.Bold
                 )

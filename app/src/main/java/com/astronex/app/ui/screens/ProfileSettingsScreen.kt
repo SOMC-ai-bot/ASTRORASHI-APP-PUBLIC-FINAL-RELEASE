@@ -72,7 +72,7 @@ fun ProfileSettingsScreen(
     var saveMessage by remember { mutableStateOf<String?>(null) }
     var activePolicyTab by remember { mutableStateOf<CompanyPolicyTab?>(null) }
     var showEditPersonalDialog by remember { mutableStateOf(false) }
-    var showEditBirthDialog by remember { mutableStateOf(false) }
+    var showEditBirthDialog by remember(isAuthenticated) { mutableStateOf(false) }
     var showFamilyManagerDialog by remember { mutableStateOf(false) }
     var showChatHistoryDialog by remember { mutableStateOf(false) }
     var showSignOutDialog by remember { mutableStateOf(false) }
@@ -169,7 +169,7 @@ fun ProfileSettingsScreen(
                     .padding(12.dp)
                     .testTag("profile_save_banner")
             ) {
-                Text(saveMessage!!, color = AstroSuccess, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                Text(saveMessage!!, color = AstroSuccess, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
 
@@ -283,7 +283,7 @@ fun ProfileSettingsScreen(
             },
             onToggleNotifications = { enabled ->
                 viewModel.setNotificationsEnabled(enabled, context)
-                saveMessage = if (enabled) "Panchang & transit reminders enabled." else "Reminders muted."
+                saveMessage = if (enabled) "Calendar & transit reminders enabled." else "Reminders muted."
             },
             onReopenCookies = {
                 viewModel.reopenCookieConsent()
@@ -326,7 +326,7 @@ fun ProfileSettingsScreen(
         )
     }
 
-    if (showEditBirthDialog) {
+    if (isAuthenticated && showEditBirthDialog) {
         EditBirthProfileDialog(
             profile = activeProfile,
             onDismiss = { showEditBirthDialog = false },
@@ -389,7 +389,7 @@ fun ProfileSettingsScreen(
                 Text(
                     text = "You will be signed out of your account. Your saved cloud profiles, calculations, and chats remain safely stored in your account for your next sign-in.",
                     color = AstroTextSecondary,
-                    fontSize = 13.sp
+                    fontSize = 16.sp
                 )
             },
             confirmButton = {
@@ -431,7 +431,7 @@ fun ProfileSettingsScreen(
                 Text(
                     text = "This permanently deletes your saved birth profiles, kundli calculations, consultation transcripts, and Firebase cloud records. Active Google Play subscriptions must still be cancelled inside Google Play Store.",
                     color = AstroTextSecondary,
-                    fontSize = 13.sp
+                    fontSize = 16.sp
                 )
             },
             confirmButton = {
@@ -566,7 +566,7 @@ private fun ApplicationSettingsCard(
             .testTag("application_settings_section"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(appT("profile.app_settings"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(appT("profile.app_settings"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
 
         // Notifications Toggle
         Row(
@@ -586,8 +586,8 @@ private fun ApplicationSettingsCard(
             ) {
                 Icon(Icons.Default.Notifications, contentDescription = null, tint = MysticGold, modifier = Modifier.size(18.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(appT("profile.notifications"), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    Text("Muhurat & planetary shift reminders", color = AstroTextSecondary, fontSize = 11.sp)
+                    Text(appT("profile.notifications"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Muhurat & planetary shift reminders", color = AstroTextSecondary, fontSize = 14.sp)
                 }
             }
             Switch(
@@ -618,7 +618,7 @@ private fun ApplicationSettingsCard(
         )
 
         // 15-Language Cosmic Localization
-        Text(appT("profile.app_language"), color = AstroTextSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(appT("profile.app_language"), color = AstroTextSecondary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             LanguageCode.entries.forEach { lang ->
                 val isSelected = selectedLanguage == lang
@@ -635,13 +635,13 @@ private fun ApplicationSettingsCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("${lang.nativeName} (${lang.englishName})", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${lang.nativeName} (${lang.englishName})", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(
                         text = lang.scriptLabel,
                         color = if (isSelected) AstroPrimary else AstroTextSecondary,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         fontFamily = FontMono,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -662,7 +662,7 @@ private fun ApplicationSettingsCard(
                     .testTag("manage_privacy_choices_button"),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Cookie Choices", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text("Cookie Choices", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
             Box(
                 modifier = Modifier
@@ -677,7 +677,7 @@ private fun ApplicationSettingsCard(
                     .testTag("ump_privacy_options_button"),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Ad Consent / UMP", color = AstroTextSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Text("Ad Consent / UMP", color = AstroTextSecondary, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
         }
     }
@@ -703,7 +703,7 @@ private fun AccountPrivacySection(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Default.Security, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(18.dp))
-            Text(appT("profile.account_privacy"), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(appT("profile.account_privacy"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
 
         Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -720,7 +720,7 @@ private fun AccountPrivacySection(
                     .testTag("open_privacy_policy_button"),
                 contentAlignment = Alignment.Center
             ) {
-                Text(appT("profile.privacy_policy"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(appT("profile.privacy_policy"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
             Box(
                 modifier = Modifier
@@ -735,7 +735,7 @@ private fun AccountPrivacySection(
                     .testTag("open_privacy_request_button"),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Data / Deletion Request", color = AstroPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text("Data / Deletion Request", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             }
         }
 
@@ -752,7 +752,7 @@ private fun AccountPrivacySection(
                     .testTag("sign_out_button"),
                 contentAlignment = Alignment.Center
             ) {
-                Text(appT("common.sign_out"), color = Color(0xFFF87171), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(appT("common.sign_out"), color = Color(0xFFF87171), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
 
             Box(
@@ -767,7 +767,7 @@ private fun AccountPrivacySection(
                     .testTag("delete_account_button"),
                 contentAlignment = Alignment.Center
             ) {
-                Text(appT("profile.delete_account"), color = Color(0xFFFCA5A5), fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                Text(appT("profile.delete_account"), color = Color(0xFFFCA5A5), fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -783,7 +783,7 @@ private fun SettingDropdownRow(
     var expanded by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = label, color = AstroTextSecondary, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = label, color = AstroTextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -799,7 +799,7 @@ private fun SettingDropdownRow(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = selected, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(text = selected, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(16.dp))
             }
         }
@@ -828,7 +828,7 @@ private fun SettingDropdownRow(
                             .padding(horizontal = 10.dp, vertical = 8.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
-                        Text(text = opt, color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = opt, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

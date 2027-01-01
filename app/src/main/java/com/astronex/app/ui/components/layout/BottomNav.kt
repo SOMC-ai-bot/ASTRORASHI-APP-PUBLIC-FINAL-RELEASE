@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,7 +38,7 @@ import com.astronex.app.i18n.appT
 import com.astronex.app.model.NavTab
 import com.astronex.app.ui.components.ai.GlowingOrb
 import com.astronex.app.ui.theme.AstroPrimary
-import com.astronex.app.ui.theme.FontSans
+import com.astronex.app.ui.theme.FontInter
 
 /**
  * Exact native Jetpack Compose implementation of components/layout/BottomNav.tsx
@@ -70,8 +71,7 @@ fun BottomNav(
             .navigationBarsPadding()
             .testTag("bottom_nav")
     ) {
-        // 66.dp dark bar surface aligned to bottom so the central orb can rise 16.dp above the top border
-        // while staying 100% inside the parent Box's hit-testing bounds.
+        // Compact native mobile bottom bar sized cleanly for 13sp labels and elevated AI orb.
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -89,10 +89,10 @@ fun BottomNav(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(86.dp)
-                .padding(start = 8.dp, end = 8.dp, bottom = 6.dp),
+                .heightIn(min = 82.dp)
+                .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 6.dp),
             verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.SpaceAround
+            horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             // 1. Home
             BottomNavButton(
@@ -101,6 +101,7 @@ fun BottomNav(
                 isActive = homeActive,
                 activeColor = AstroPrimary,
                 testTag = "bottom_nav_home",
+                modifier = Modifier.weight(1f),
                 onClick = { onTabChange(NavTab.HOME) }
             )
 
@@ -111,18 +112,19 @@ fun BottomNav(
                 isActive = dashboardActive,
                 activeColor = AstroPrimary,
                 testTag = "bottom_nav_dashboard",
+                modifier = Modifier.weight(1f),
                 onClick = { onTabChange(dashboardTarget) }
             )
 
             // 3. Center Elevated AI Orb ('ai') with "AI Chat" label baseline-aligned with other 4 buttons
             Column(
                 modifier = Modifier
-                    .widthIn(min = 62.dp)
+                    .weight(1f)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
                     ) { onTabChange(NavTab.AI) }
-                    .padding(bottom = 4.dp)
+                    .padding(bottom = 4.dp, top = 2.dp)
                     .testTag("bottom_nav_ai"),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom
@@ -132,12 +134,14 @@ fun BottomNav(
                     state = if (aiActive) "thinking" else "idle",
                     interactive = false
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = appT("nav.ai_chat"),
-                    fontSize = 10.sp,
-                    fontWeight = if (aiActive) FontWeight.Bold else FontWeight.Medium,
-                    color = if (aiActive) AstroPrimary else Color(0xFF8E95A3),
-                    fontFamily = FontSans,
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (aiActive) AstroPrimary else Color(0xFFB4BAC8),
+                    fontFamily = FontInter,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -150,6 +154,7 @@ fun BottomNav(
                 isActive = chartsActive,
                 activeColor = AstroPrimary,
                 testTag = "bottom_nav_charts",
+                modifier = Modifier.weight(1f),
                 onClick = { onTabChange(NavTab.CHARTS) }
             )
 
@@ -160,6 +165,7 @@ fun BottomNav(
                 isActive = expertsActive,
                 activeColor = Color(0xFFFBBF24),
                 testTag = "bottom_nav_consultants",
+                modifier = Modifier.weight(1f),
                 onClick = { onTabChange(NavTab.CONSULTANTS) }
             )
         }
@@ -173,18 +179,19 @@ private fun BottomNavButton(
     isActive: Boolean,
     activeColor: Color,
     testTag: String,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val tintColor = if (isActive) activeColor else Color(0xFF8E95A3)
+    val tintColor = if (isActive) activeColor else Color(0xFFB4BAC8)
     Column(
-        modifier = Modifier
-            .widthIn(min = 58.dp)
+        modifier = modifier
+            .widthIn(min = 56.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onClick
             )
-            .padding(vertical = 4.dp)
+            .padding(vertical = 4.dp, horizontal = 2.dp)
             .testTag(testTag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
@@ -193,16 +200,17 @@ private fun BottomNavButton(
             imageVector = icon,
             contentDescription = label,
             tint = tintColor,
-            modifier = Modifier.size(21.dp)
+            modifier = Modifier.size(22.dp)
         )
         Spacer(modifier = Modifier.height(3.dp))
         Text(
             text = label,
-            fontSize = 10.sp,
-            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
+            fontSize = 13.sp,
+            lineHeight = 16.sp,
+            fontWeight = FontWeight.SemiBold,
             color = tintColor,
-            fontFamily = FontSans,
-            letterSpacing = 0.2.sp,
+            fontFamily = FontInter,
+            letterSpacing = 0.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astronex.app.i18n.LocalAppLanguage
@@ -151,6 +152,7 @@ object LunarPhaseEngine {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MoonPhasesRibbon(
     modifier: Modifier = Modifier
@@ -189,7 +191,7 @@ fun MoonPhasesRibbon(
         ) {
             Text(
                 text = appT("home.lunar_badge"),
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = MysticVioletLight,
                 letterSpacing = 1.6.sp,
@@ -198,28 +200,28 @@ fun MoonPhasesRibbon(
             )
             Text(
                 text = MysticUiTranslations.lunarHeaderTitle(language),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 textAlign = TextAlign.Center,
                 fontFamily = FontDisplay
             )
         }
 
-        // Live Badges Row
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // Live Badges FlowRow (keeps both Live Now and Tithi pills fully visible without right-edge clipping)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(999.dp))
                     .background(MysticEmerald.copy(alpha = 0.14f))
                     .border(1.dp, MysticEmerald.copy(alpha = 0.35f), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Box(
                     modifier = Modifier
@@ -230,9 +232,10 @@ fun MoonPhasesRibbon(
                 Text(
                     text = "${appT("home.lunar_live_now")}: ${currentPhase.localizedName(language)} (${LocaleUtils.formatPercent(lunarData.illuminationPercent, language)} ${appT("home.lunar_illumination")})",
                     color = MysticEmeraldLight,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontSans
+                    fontFamily = FontSans,
+                    textAlign = TextAlign.Center
                 )
             }
 
@@ -241,7 +244,7 @@ fun MoonPhasesRibbon(
                     .clip(RoundedCornerShape(999.dp))
                     .background(MysticViolet.copy(alpha = 0.15f))
                     .border(1.dp, MysticViolet.copy(alpha = 0.3f), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 val localizedTithi = LocaleUtils.translateTithi(lunarData.currentTithi, language)
                 val formattedAge = LocaleUtils.formatDecimal(lunarData.moonAgeDays, 1, language)
@@ -252,9 +255,10 @@ fun MoonPhasesRibbon(
                         "${appT("panchang.tithi_moon")}: $localizedTithi • $formattedAge ${appT("common.day")}"
                     },
                     color = MysticVioletSoft,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    fontFamily = FontSans
+                    fontFamily = FontSans,
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -274,7 +278,7 @@ fun MoonPhasesRibbon(
 
                 Column(
                     modifier = Modifier
-                        .widthIn(min = 84.dp)
+                        .widthIn(min = 96.dp, max = 136.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (isSelected) MysticViolet.copy(alpha = 0.18f) else Color.Transparent)
                         .border(
@@ -283,7 +287,7 @@ fun MoonPhasesRibbon(
                             shape = RoundedCornerShape(8.dp)
                         )
                         .clickable { selectedPhaseIdx = idx }
-                        .padding(horizontal = 6.dp, vertical = 8.dp)
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
                         .testTag("moon_phase_item_$idx"),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -300,19 +304,23 @@ fun MoonPhasesRibbon(
 
                     Text(
                         text = phase.localizedName(language),
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        fontSize = 14.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                         color = if (isSelected) Color.White else MysticMutedViolet,
                         textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         fontFamily = FontSans
                     )
 
                     Text(
                         text = if (isLiveNow) appT("home.lunar_active_today") else phase.localizedSanskrit(language),
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = if (isLiveNow) Color(0xFFFBBF24) else MysticVioletLight,
                         textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         fontFamily = FontSans
                     )
                 }
@@ -330,14 +338,15 @@ fun MoonPhasesRibbon(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = "${displayedPhase.localizedName(language)} (${displayedPhase.localizedSanskrit(language)})",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White,
                         fontFamily = FontSans
                     )
@@ -346,22 +355,23 @@ fun MoonPhasesRibbon(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(999.dp))
                                 .background(MysticEmerald.copy(alpha = 0.2f))
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                .padding(horizontal = 10.dp, vertical = 3.dp)
                         ) {
                             Text(
                                 text = appT("home.lunar_current_sky"),
-                                fontSize = 10.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = MysticEmeraldLight
+                                color = MysticEmeraldLight,
+                                maxLines = 1
                             )
                         }
                     }
                 }
                 Text(
                     text = displayedPhase.localizedMeaning(language),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     color = MysticVioletSoft,
-                    lineHeight = 17.sp,
+                    lineHeight = 19.sp,
                     fontFamily = FontSans
                 )
             }
@@ -379,16 +389,16 @@ fun MoonPhasesRibbon(
             ) {
                 Text(
                     text = appT("home.lunar_sadhana_title"),
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFFBBF24),
                     fontFamily = FontSans
                 )
                 Text(
                     text = displayedPhase.localizedSpiritualAction(language),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     color = MysticMutedViolet,
-                    lineHeight = 17.sp,
+                    lineHeight = 19.sp,
                     fontFamily = FontSans
                 )
             }

@@ -10,6 +10,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import com.astronex.app.data.AstrologyCalculator
+import com.astronex.app.data.FirebaseRepository
 import com.astronex.app.model.BirthProfile
 import com.astronex.app.model.NatalChart
 import java.io.File
@@ -20,14 +21,83 @@ object BirthChartPdfGenerator {
     private const val PAGE_WIDTH = 595
     private const val PAGE_HEIGHT = 842
     const val DEFAULT_FILE_NAME = "your_birth_chart.pdf"
+    private const val PRIVATE_PDF_DIR = "private_birth_chart_pdfs"
+
+    private fun sanitizeOwnerFolder(uid: String): String {
+        return uid.trim().replace(Regex("[^a-zA-Z0-9_\\-]"), "_").take(80)
+    }
+
+    /**
+     * Authoritative generator-layer access check.
+     * Denies guest sessions, blank/guest owner IDs, and anonymous Firebase users.
+     */
+    fun requireAuthorizedOwnerUid(
+        context: Context,
+        ownerUid: String?,
+        isAuthenticated: Boolean
+    ): String {
+        if (!isAuthenticated) {
+            throw SecurityException("Authentication required to generate or access your Birth Chart PDF.")
+        }
+        val cleanOwner = ownerUid?.trim()?.takeIf { it.isNotBlank() }
+            ?: throw SecurityException("A valid signed-in account is required to access Birth Chart PDFs.")
+        if (cleanOwner.startsWith("guest", ignoreCase = true) || cleanOwner.equals("unauthenticated", ignoreCase = true)) {
+            throw SecurityException("Guest sessions cannot generate or access personalized Birth Chart PDFs.")
+        }
+        // If Firebase Auth is configured on this runtime, reject anonymous or mismatched sessions.
+        if (FirebaseRepository.isFirebaseConfigured(context)) {
+            val permanentUid = FirebaseRepository.currentPermanentSignedInUidOrNull(context)
+            if (permanentUid != null && permanentUid != cleanOwner) {
+                throw SecurityException("You are not authorized to access another user's Birth Chart PDF.")
+            }
+            if (permanentUid == null) {
+                val allowLocalTestUid = com.astronex.app.BuildConfig.DEBUG &&
+                    (cleanOwner.startsWith("demo", ignoreCase = true) || cleanOwner.startsWith("user-", ignoreCase = true))
+                if (!allowLocalTestUid) {
+                    throw SecurityException("A permanent registered account is required to access Birth Chart PDFs.")
+                }
+            }
+        }
+        return sanitizeOwnerFolder(cleanOwner)
+    }
+
+    fun getUserPrivatePdfDir(context: Context, safeOwnerUid: String): File {
+        val dir = File(File(context.cacheDir, PRIVATE_PDF_DIR), safeOwnerUid)
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun clearPrivatePdfCache(context: Context?, specificOwnerUid: String? = null) {
+        if (context == null) return
+        try {
+            val root = File(context.cacheDir, PRIVATE_PDF_DIR)
+            if (specificOwnerUid != null) {
+                val userDir = File(root, sanitizeOwnerFolder(specificOwnerUid))
+                if (userDir.exists()) userDir.deleteRecursively()
+            } else {
+                if (root.exists()) root.deleteRecursively()
+                // Also remove legacy shared cached file so guests cannot discover old exports.
+                val legacy = File(context.cacheDir, DEFAULT_FILE_NAME)
+                if (legacy.exists()) legacy.delete()
+            }
+        } catch (_: Exception) {
+        }
+    }
 
     fun generateFullBirthChartPdf(
         context: Context,
         profile: BirthProfile,
         chart: NatalChart,
-        fileName: String = DEFAULT_FILE_NAME
+        fileName: String = DEFAULT_FILE_NAME,
+        ownerUid: String? = null,
+        isAuthenticated: Boolean = false
     ): File {
-        val outputFile = File(context.cacheDir, fileName)
+        val safeOwner = requireAuthorizedOwnerUid(context, ownerUid, isAuthenticated)
+        val userDir = getUserPrivatePdfDir(context, safeOwner)
+        val safeFileName = fileName.substringAfterLast('/').substringAfterLast('\\')
+            .takeIf { it.isNotBlank() && it.endsWith(".pdf", ignoreCase = true) }
+            ?: DEFAULT_FILE_NAME
+        val outputFile = File(userDir, safeFileName)
         val moon = chart.planets.find { it.name == "Moon" }
         val sun = chart.planets.find { it.name == "Sun" }
         val summaryComment = buildString {
@@ -99,8 +169,16 @@ object BirthChartPdfGenerator {
     fun shareBirthChartPdf(
         context: Context,
         pdfFile: File,
-        profileName: String
+        profileName: String,
+        ownerUid: String? = null,
+        isAuthenticated: Boolean = false
     ): Intent {
+        val safeOwner = requireAuthorizedOwnerUid(context, ownerUid, isAuthenticated)
+        val expectedDir = getUserPrivatePdfDir(context, safeOwner).canonicalPath
+        val fileCanonical = pdfFile.canonicalPath
+        if (!fileCanonical.startsWith(expectedDir + File.separator)) {
+            throw SecurityException("Cannot share a PDF outside the authenticated user's private storage.")
+        }
         val shareIntent = ShareFileUtils.buildShareFileIntent(
             context = context,
             file = pdfFile,
@@ -233,7 +311,7 @@ object BirthChartPdfGenerator {
             canvas,
             y,
             "I. Native Birth Metadata & Sacred Triad",
-            "Astronomical coordinates, Panchang nakshatra anchor, and primary solar/lunar/rising triad"
+            "Astronomical coordinates, Calendar nakshatra anchor, and primary solar/lunar/rising triad"
         )
 
         val sun = chart.planets.find { it.name == "Sun" }

@@ -114,6 +114,20 @@ object FirebaseRepository {
         return getAuthOrNull(context)?.currentUser?.uid?.takeIf { it.isNotBlank() }
     }
 
+    /**
+     * Returns the UID only when the user holds a permanent (non-anonymous) Firebase session.
+     * Anonymous users are treated as guests for protected Birth Chart content and PDFs.
+     */
+    fun currentPermanentSignedInUidOrNull(context: Context): String? {
+        val user = getAuthOrNull(context)?.currentUser ?: return null
+        if (user.isAnonymous) return null
+        return user.uid.takeIf { it.isNotBlank() }
+    }
+
+    fun isPermanentlySignedIn(context: Context): Boolean {
+        return currentPermanentSignedInUidOrNull(context) != null
+    }
+
     private fun sanitizeDocId(rawId: String, prefix: String): String {
         val cleaned = rawId.trim().replace(Regex("[^a-zA-Z0-9_\\-]"), "_")
             .take(100)
@@ -133,7 +147,7 @@ object FirebaseRepository {
         authStateListener?.let { auth.removeAuthStateListener(it) }
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             val current = firebaseAuth.currentUser
-            if (current != null) {
+            if (current != null && !current.isAnonymous) {
                 onAuthenticated(current)
             } else {
                 onSignedOut()

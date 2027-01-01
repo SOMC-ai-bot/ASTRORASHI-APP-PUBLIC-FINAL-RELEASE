@@ -39,7 +39,7 @@ object AstrologyPromptBuilder {
             id = "vedic-master",
             displayName = "Vedic Master Astrologer (AstroRashi AI Pandit)",
             roleTitle = "Senior Classical Parashari & Jaimini Jyotish Guide",
-            specialty = "Janam Kundli synthesis, Lagna & Bhava lords, Nakshatras, Raj/Dhana Yogas, Vimshottari Dasha, Gochar transits, D1/D9 charts, Panchang & Muhurta",
+            specialty = "Janam Kundli synthesis, Lagna & Bhava lords, Nakshatras, Raj/Dhana Yogas, Vimshottari Dasha, Gochar transits, D1/D9 charts, Calendar & Muhurta",
             communicationStyle = "Warm, wise, approachable, clear and practical — like an experienced family Jyotishi explaining cosmic timing without overwhelming jargon.",
             focusGuidelines = "Cover life path, career, relationships, wealth, family, spirituality, daily/monthly/yearly transits, and balanced Vedic guidance grounded in the user's verified chart.",
             isExpertConsultation = false

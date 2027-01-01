@@ -285,7 +285,7 @@ object ChartsPanelTranslations {
 
     fun pdfModalOutline(lang: LanguageCode): String = when (lang) {
         LanguageCode.EN -> "• Page 1: Cover, Native Birth Metadata, Sacred Triad, Vector D1 & D9 Kundli\n• Page 2: Complete Planetary Ephemeris Table & Ashtakavarga SAV Matrix\n• Page 3: Synthesis of 12 Bhavas & 120-Year Vimshottari Mahadasha Timeline\n• Page 4: Classical Yogas, Dosha Audit, Jaimini Karakas & Remedies"
-        LanguageCode.HI -> "• पृष्ठ १: आवरण, जन्म विवरण, त्रिक तथा D1 एवं D9 कुंडली\n• पृष्ठ २: संपूर्ण ग्रह पंचांग तालिका एवं सर्वाष्टकवर्ग चक्र\n• पृष्ठ ३: १२ भावों का विश्लेषण एवं १२०-वर्षीय विंशोत्तरी महादशा\n• पृष्ठ ४: शास्त्रीय योग, दोष समीक्षा, जैमिनी कारक एवं उपाय"
+        LanguageCode.HI -> "• पृष्ठ १: आवरण, जन्म विवरण, त्रिक तथा D1 एवं D9 कुंडली\n• पृष्ठ २: संपूर्ण ग्रह कैलेंडर तालिका एवं सर्वाष्टकवर्ग चक्र\n• पृष्ठ ३: १२ भावों का विश्लेषण एवं १२०-वर्षीय विंशोत्तरी महादशा\n• पृष्ठ ४: शास्त्रीय योग, दोष समीक्षा, जैमिनी कारक एवं उपाय"
         LanguageCode.HINGLISH -> "• Page 1: Cover, Birth Details, Sacred Triad, D1 & D9 Kundli\n• Page 2: Complete Planetary Table & Ashtakavarga SAV Matrix\n• Page 3: 12 Bhavas & 120-Year Vimshottari Mahadasha\n• Page 4: Classical Yogas, Doshas, Jaimini Karakas & Remedies"
         LanguageCode.BN -> "• পৃষ্ঠা ১: প্রচ্ছদ, জন্ম তথ্য, ত্রয়ী ও D1-D9 কুণ্ডলী\n• পৃষ্ঠা ২: সম্পূর্ণ গ্রহ তালিকা ও অষ্টকবর্গ সারণি\n• পৃষ্ঠা ৩: ১২ ভাব ও ১২০ বছরের বিংশোত্তরী মহাদশা\n• পৃষ্ঠা ৪: শাস্ত্রীয় যোগ, দোষ ও প্রতিকার"
         LanguageCode.TA -> "• பக்கம் 1: பிறப்பு விவரம், D1 & D9 ஜாதக கட்டங்கள்\n• பக்கம் 2: கிரக நிலை அட்டவணை & அஷ்டவர்க்கம்\n• பக்கம் 3: 12 பாவ பலன்கள் & 120-ஆண்டு தசாபுத்தி\n• பக்கம் 4: யோகங்கள், தோஷ ஆய்வு & பரிகாரங்கள்"

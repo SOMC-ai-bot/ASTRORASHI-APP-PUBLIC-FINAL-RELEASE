@@ -38,11 +38,9 @@ import com.astronex.app.ui.theme.*
  * Exact native Compose implementation of components/subscription/SubscriptionScreen.tsx.
  * Features:
  * - "Manage Your Celestial Membership" heading with status capsule & Billing/Receipts modal
- * - "Remove All Ads Forever" one-time Google Play In-App Purchase card (₹149)
  * - Monthly vs Yearly billing cycle selector pill with "BEST VALUE" badge
  * - Free Plan vs Premium Celestial Membership comparison cards with detailed feature bullets
  * - Authentic Google Play Billing v7/v9 integration with live catalog pricing
- * - Separate isAdFree vs isPremium entitlements (Remove Ads does not grant premium reports)
  * - Restore Purchases with truthful status feedback (never fake success)
  */
 @Composable
@@ -56,13 +54,11 @@ fun SubscriptionScreen(
     val billingManager = remember { PlayBillingManager.getInstance(context) }
 
     val isBillingReady by billingManager.isBillingReady.collectAsState()
-    val playRemoveAdsPrice by billingManager.removeAdsPrice.collectAsState()
     val playMonthlyPrice by billingManager.monthlyPrice.collectAsState()
     val playYearlyPrice by billingManager.yearlyPrice.collectAsState()
     val playBillingNotice by billingManager.billingNotice.collectAsState()
 
     var billingCycle by remember { mutableStateOf("monthly") } // "monthly" | "yearly"
-    var isPurchasingRemoveAds by remember { mutableStateOf(false) }
     var isPurchasingSub by remember { mutableStateOf(false) }
     var isRestoring by remember { mutableStateOf(false) }
     var isManageModalOpen by remember { mutableStateOf(false) }
@@ -71,24 +67,14 @@ fun SubscriptionScreen(
     var infoBanner by remember { mutableStateOf<String?>(null) }
     var errorBanner by remember { mutableStateOf<String?>(null) }
 
-    val hasAdFree = user.isAdFree || user.isPremium
-    val adFreePurchased = user.isAdFree
+    val hasAdFree = user.isPremium
 
-    val statusBadgeText = when {
-        user.isPremium -> "PRO MEMBER"
-        hasAdFree -> "AD-FREE ACTIVE"
-        else -> "FREE TIER ACTIVE"
-    }
+    val statusBadgeText = if (user.isPremium) "PRO MEMBER" else "FREE TIER ACTIVE"
 
-    val currentPlanLabel = when {
-        user.isPremium -> "Pro Astrologer Member (Zero Ads)"
-        hasAdFree -> "Free Tier • Ads Permanently Removed"
-        else -> "Free Standard Tier"
-    }
+    val currentPlanLabel = if (user.isPremium) "Pro Astrologer Member (Zero Ads)" else "Free Standard Tier"
 
     // Connect Play Billing & synchronize verified entitlements on screen launch
     val playPremiumActive by billingManager.isPremiumActive.collectAsState()
-    val playAdFreeActive by billingManager.isAdFreePurchased.collectAsState()
 
     LaunchedEffect(Unit) {
         billingManager.startConnection {
@@ -97,11 +83,11 @@ fun SubscriptionScreen(
         }
     }
 
-    LaunchedEffect(playPremiumActive, playAdFreeActive, isBillingReady) {
+    LaunchedEffect(playPremiumActive, isBillingReady) {
         if (isBillingReady) {
             viewModel.syncEntitlementsFromBilling(
                 isPremium = playPremiumActive,
-                isAdFree = playAdFreeActive
+                isAdFree = playPremiumActive
             )
         }
     }
@@ -128,7 +114,7 @@ fun SubscriptionScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(18.dp))
-                    Text(text = successBanner!!, color = Color(0xFF34D399), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(text = successBanner!!, color = Color(0xFF34D399), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -155,12 +141,12 @@ fun SubscriptionScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF93C5FD), modifier = Modifier.size(18.dp))
-                        Text(text = noticeText ?: "", color = Color(0xFF93C5FD), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = noticeText ?: "", color = Color(0xFF93C5FD), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(
                         text = "Dismiss",
                         color = Color(0xFF93C5FD),
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable {
                             infoBanner = null
@@ -192,12 +178,12 @@ fun SubscriptionScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(Icons.Default.Error, contentDescription = null, tint = Color(0xFFFCA5A5), modifier = Modifier.size(18.dp))
-                        Text(text = errorBanner!!, color = Color(0xFFFCA5A5), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = errorBanner!!, color = Color(0xFFFCA5A5), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(
                         text = "Dismiss",
                         color = Color(0xFFFCA5A5),
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable { errorBanner = null }
                     )
@@ -224,21 +210,22 @@ fun SubscriptionScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (hasAdFree) MysticGold.copy(alpha = 0.2f) else Color(0x33FFFFFF))
                         .border(1.dp, if (hasAdFree) MysticGold else Color(0x44FFFFFF), RoundedCornerShape(999.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
                 ) {
-                    Text(text = statusBadgeText, color = if (hasAdFree) MysticGold else Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(text = statusBadgeText, color = if (hasAdFree) MysticGold else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
                 if (user.email.isNotBlank()) {
-                    Text(text = "Account: ${user.email}", color = Color(0xFFDDD6FE), fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(text = "Account: ${user.email}", color = Color(0xFFDDD6FE), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -246,38 +233,50 @@ fun SubscriptionScreen(
                 text = appT("store.title"),
                 color = Color.White,
                 fontSize = 24.sp,
-                fontWeight = FontWeight.Black,
-                fontFamily = FontSerif
+                lineHeight = 31.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontSerif,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
 
             Text(
-                text = "Go completely ad-free with a one-time Remove Ads pass, or unlock all 33+ certified tools, reports, and unlimited AI consultations with Premium.",
+                text = "Unlock all 33+ certified tools, reports, zero ads, and unlimited AI consultations with Premium.",
                 color = Color(0xFFA79BBF),
-                fontSize = 12.5.sp,
-                lineHeight = 18.sp,
-                modifier = Modifier.padding(horizontal = 8.dp)
+                fontSize = 16.sp,
+                lineHeight = 23.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 4.dp)
             )
 
             // Current Status Capsule
-            Row(
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            FlowRow(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
                     .background(Color(0xD9080512))
-                    .border(if (hasAdFree) 1.5.dp else 1.dp, if (hasAdFree) Color(0xFF10B981) else Color(0x4DA855F7), RoundedCornerShape(999.dp))
-                    .padding(horizontal = 18.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    .border(if (hasAdFree) 1.5.dp else 1.dp, if (hasAdFree) Color(0xFF10B981) else Color(0x4DA855F7), RoundedCornerShape(16.dp))
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = if (hasAdFree) MysticGold else Color(0xFF71648A), modifier = Modifier.size(16.dp))
-                Text(text = "Current Plan: $currentPlanLabel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = if (hasAdFree) MysticGold else Color(0xFF71648A), modifier = Modifier.size(18.dp))
+                    Text(text = "Current Plan: $currentPlanLabel", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
 
                 Text(
                     text = "Billing & Receipts",
                     color = Color(0xFFC084FC),
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .clickable { isManageModalOpen = true }
+                        .padding(vertical = 2.dp)
                         .testTag("billing_receipts_button")
                 )
 
@@ -285,209 +284,147 @@ fun SubscriptionScreen(
                     Text(
                         text = "Reset Free",
                         color = Color(0xFFF87171),
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable {
-                            viewModel.setUserPremium(false)
-                            billingManager.setPremiumState(false)
-                            successBanner = "Switched to Free Tier. Premium benefits cleared."
-                        }
-                    )
-                }
-            }
-        }
-
-        // 2. Remove All Ads Forever Card (One-Time In-App Purchase)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xF00E182A),
-                            Color(0xF50F0C1C)
-                        )
-                    )
-                )
-                .border(
-                    1.5.dp,
-                    if (adFreePurchased) Color(0x8C10B981) else Color(0x6638BDF8),
-                    RoundedCornerShape(16.dp)
-                )
-                .padding(20.dp)
-                .testTag("remove_ads_card"),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Box(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (adFreePurchased) Color(0x2910B981) else Color(0x2438BDF8))
-                            .border(1.dp, if (adFreePurchased) Color(0x6610B981) else Color(0x5938BDF8), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Block, contentDescription = null, tint = if (adFreePurchased) Color(0xFF34D399) else Color(0xFF38BDF8), modifier = Modifier.size(20.dp))
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(text = appT("store.remove_ads_title"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(999.dp))
-                                    .background(if (adFreePurchased) Color(0x3310B981) else MysticGold.copy(alpha = 0.2f))
-                                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                            ) {
-                                Text(
-                                    text = if (adFreePurchased) "PURCHASED" else "ONE-TIME IN-APP PURCHASE",
-                                    color = if (adFreePurchased) Color(0xFF34D399) else MysticGold,
-                                    fontSize = 9.5.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                            .clickable {
+                                viewModel.setUserPremium(false)
+                                billingManager.setPremiumState(false)
+                                successBanner = "Switched to Free Tier. Premium benefits cleared."
                             }
-                        }
-                        Text(
-                            text = "Pay once via Google Play to permanently remove all Interstitial and Inline Adaptive Banner advertisements while keeping your Free tools. (Already included free with any Premium subscription.)",
-                            color = Color(0xFFCBD5E1),
-                            fontSize = 12.sp,
-                            lineHeight = 17.sp
-                        )
-                    }
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(text = playRemoveAdsPrice, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
-                    Text(text = "One-time • Lifetime", color = Color(0xFF94A3B8), fontSize = 11.sp)
-                }
-
-                when {
-                    user.isPremium -> {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0x33FFFFFF))
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        ) {
-                            Text(text = "Included in Premium", color = Color(0xFFCBD5E1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    adFreePurchased -> {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(Color(0x2910B981))
-                                .border(1.dp, Color(0xFF10B981), RoundedCornerShape(10.dp))
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        ) {
-                            Text(text = "✓ Ads Permanently Removed", color = Color(0xFF34D399), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    else -> {
-                        Button(
-                            onClick = {
-                                if (activity != null) {
-                                    isPurchasingRemoveAds = true
-                                    errorBanner = null
-                                    billingManager.launchRemoveAdsPurchase(activity) { success, msg ->
-                                        isPurchasingRemoveAds = false
-                                        if (success) {
-                                            viewModel.setUserAdFree(true)
-                                            successBanner = "All advertisements permanently removed! Your account is now Ad-Free."
-                                        } else {
-                                            errorBanner = msg
-                                        }
-                                    }
-                                } else {
-                                    errorBanner = "Activity reference not available for Play Billing flow."
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier.testTag("buy_button_astrorashi_remove_ads")
-                        ) {
-                            Text(
-                                text = if (isPurchasingRemoveAds) "Connecting Play Store..." else "Remove Ads ($playRemoveAdsPrice)",
-                                color = Color.White,
-                                fontSize = 12.5.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                            .padding(vertical = 2.dp)
+                    )
                 }
             }
         }
 
-        // 3. Billing Cycle Toggle Pill (Monthly vs Yearly)
+        // 2. Billing Cycle Toggle Pill (Monthly vs Yearly)
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(Color(0xF20F0C1C))
-                    .border(1.5.dp, Color(0x59F59E0B), RoundedCornerShape(999.dp))
-                    .padding(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (billingCycle == "monthly") AstroPrimary else Color.Transparent)
-                        .clickable { billingCycle = "monthly" }
-                        .padding(horizontal = 18.dp, vertical = 8.dp)
-                        .testTag("billing_interval_monthly")
-                ) {
-                    Text(
-                        text = appT("store.monthly"),
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = if (billingCycle == "monthly") FontWeight.ExtraBold else FontWeight.SemiBold
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(if (billingCycle == "yearly") Color(0xFF10B981) else Color.Transparent)
-                        .clickable { billingCycle = "yearly" }
-                        .padding(horizontal = 18.dp, vertical = 8.dp)
-                        .testTag("billing_interval_yearly")
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+            val billingFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val stackToggle = maxWidth < 520.dp || billingFontScale > 1.1f
+                if (stackToggle) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Color(0xF20F0C1C))
+                            .border(1.5.dp, Color(0x59F59E0B), RoundedCornerShape(16.dp))
+                            .padding(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Text(
-                            text = "${appT("store.yearly")} (Save 30%)",
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = if (billingCycle == "yearly") FontWeight.ExtraBold else FontWeight.SemiBold
-                        )
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(Color(0x4D000000))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (billingCycle == "monthly") AstroPrimary else Color.Transparent)
+                                .clickable { billingCycle = "monthly" }
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .testTag("billing_interval_monthly"),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text("BEST VALUE", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                            Text(
+                                text = appT("store.monthly"),
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (billingCycle == "yearly") Color(0xFF10B981) else Color.Transparent)
+                                .clickable { billingCycle = "yearly" }
+                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .testTag("billing_interval_yearly"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "${appT("store.yearly")} (Save 30%)",
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(Color(0x4D000000))
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Text("BEST VALUE", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color(0xF20F0C1C))
+                            .border(1.5.dp, Color(0x59F59E0B), RoundedCornerShape(999.dp))
+                            .padding(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (billingCycle == "monthly") AstroPrimary else Color.Transparent)
+                                .clickable { billingCycle = "monthly" }
+                                .padding(horizontal = 18.dp, vertical = 8.dp)
+                                .testTag("billing_interval_monthly"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = appT("store.monthly"),
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(if (billingCycle == "yearly") Color(0xFF10B981) else Color.Transparent)
+                                .clickable { billingCycle = "yearly" }
+                                .padding(horizontal = 18.dp, vertical = 8.dp)
+                                .testTag("billing_interval_yearly"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "${appT("store.yearly")} (Save 30%)",
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(Color(0x4D000000))
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                ) {
+                                    Text("BEST VALUE", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }
@@ -499,7 +436,7 @@ fun SubscriptionScreen(
                 else
                     "Monthly billing: Premium $playMonthlyPrice/mo (Flexible cancel anytime)",
                 color = Color(0xFFCBD5E1),
-                fontSize = 11.5.sp
+                fontSize = 14.sp
             )
         }
 
@@ -519,7 +456,7 @@ fun SubscriptionScreen(
                         isPopular = false,
                         isCurrent = !user.isPremium,
                         features = listOf(
-                            "Daily Horoscope & Panchang Summary",
+                            "Daily Horoscope & Calendar Summary",
                             "Basic Zodiac Insights & Energy",
                             "Weekly Cosmic Forecast",
                             "Community Discussions Access",
@@ -601,7 +538,7 @@ fun SubscriptionScreen(
                         isPopular = false,
                         isCurrent = !user.isPremium,
                         features = listOf(
-                            "Daily Horoscope & Panchang Summary",
+                            "Daily Horoscope & Calendar Summary",
                             "Basic Zodiac Insights & Energy",
                             "Weekly Cosmic Forecast",
                             "Community Discussions Access",
@@ -693,12 +630,10 @@ fun SubscriptionScreen(
                             isRestoring = false
                             if (found) {
                                 val isPrem = billingManager.isPremiumActive.value
-                                val isAdF = billingManager.isAdFreePurchased.value
                                 if (isPrem) viewModel.setUserPremium(true)
-                                if (isAdF) viewModel.setUserAdFree(true)
                                 successBanner = "Google Play purchases restored! Your active entitlements are now enabled."
                             } else {
-                                infoBanner = "No active Google Play subscriptions or Remove Ads purchases were found for this account."
+                                infoBanner = "No active Google Play subscriptions were found for this account."
                             }
                         }
                     }
@@ -708,7 +643,7 @@ fun SubscriptionScreen(
                 Text(
                     text = if (isRestoring) "Querying Google Play..." else appT("store.restore_purchases"),
                     color = AstroTextSecondary,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -745,7 +680,7 @@ fun SubscriptionScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = "Google Play Billing & Receipts", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "Google Play Billing & Receipts", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Icon(
                             Icons.Default.Close,
                             contentDescription = "Close",
@@ -758,12 +693,12 @@ fun SubscriptionScreen(
 
                     HorizontalDivider(color = AstroBorder)
 
-                    Text(text = "Current Status: $currentPlanLabel", color = AstroPrimary, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "Current Status: $currentPlanLabel", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     Text(
                         text = "Google Play manages all recurring billing, receipts, payment methods, and cancellations securely on Google servers. To cancel or modify your plan, visit Google Play Store -> Payments & Subscriptions.",
                         color = Color(0xFFCBD5E1),
-                        fontSize = 12.5.sp,
-                        lineHeight = 18.sp
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp
                     )
 
                     Button(
@@ -781,7 +716,7 @@ fun SubscriptionScreen(
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Open Google Play Subscriptions", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("Open Google Play Subscriptions", color = Color.White, fontWeight = FontWeight.Bold)
                     }
 
                     Button(
@@ -798,6 +733,7 @@ fun SubscriptionScreen(
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PlanCard(
     title: String,
@@ -827,12 +763,12 @@ private fun PlanCard(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(text = title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text(text = title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 8.dp))
                 if (badge != null) {
                     Box(
                         modifier = Modifier
@@ -840,7 +776,7 @@ private fun PlanCard(
                             .background(AstroPrimary)
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text(text = badge, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                        Text(text = badge, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 } else if (isCurrent) {
                     Box(
@@ -849,16 +785,16 @@ private fun PlanCard(
                             .background(Color(0x3310B981))
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Text(text = "Active", color = Color(0xFF34D399), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                        Text(text = "Active", color = Color(0xFF34D399), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
             }
 
-            Text(text = subtitle, color = Color(0xFFA79BBF), fontSize = 11.5.sp, lineHeight = 16.sp)
+            Text(text = subtitle, color = Color(0xFFA79BBF), fontSize = 14.sp, lineHeight = 20.sp)
 
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = price, color = if (isPopular) AstroPrimary else Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
-                Text(text = cadence, color = Color(0xFF94A3B8), fontSize = 11.sp, modifier = Modifier.padding(bottom = 3.dp))
+                Text(text = price, color = if (isPopular) AstroPrimary else Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                Text(text = cadence, color = Color(0xFF94A3B8), fontSize = 14.sp, modifier = Modifier.padding(bottom = 3.dp))
             }
 
             HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
@@ -877,7 +813,7 @@ private fun PlanCard(
                                 .size(14.dp)
                                 .padding(top = 2.dp)
                         )
-                        Text(text = feat, color = Color(0xFFE2E8F0), fontSize = 11.sp, lineHeight = 15.sp)
+                        Text(text = feat, color = Color(0xFFE2E8F0), fontSize = 14.sp, lineHeight = 20.sp)
                     }
                 }
             }
@@ -896,7 +832,7 @@ private fun PlanCard(
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth().testTag("plan_card_button_${title.lowercase()}")
         ) {
-            Text(text = buttonText, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(text = buttonText, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

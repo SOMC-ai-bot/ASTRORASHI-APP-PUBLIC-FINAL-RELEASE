@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.astronex.app.ui.theme.FontSerif
+import com.astronex.app.ui.theme.FontInter
 import com.astronex.app.ui.theme.MysticGold
 
 private sealed interface MarkdownBlock {
@@ -172,7 +172,7 @@ private fun parseInlineMarkdown(
                     if (end != -1 && end > i + 1) {
                         pushStyle(
                             SpanStyle(
-                                fontFamily = FontFamily.Monospace,
+                                fontFamily = FontInter,
                                 color = accentColor,
                                 background = Color(0xFF1F2433)
                             )
@@ -211,41 +211,41 @@ fun AstroMarkdownText(
     text: String,
     accentColor: Color,
     modifier: Modifier = Modifier,
-    bodyFontSize: TextUnit = 13.sp,
-    bodyLineHeight: TextUnit = 19.sp
+    bodyFontSize: TextUnit = 16.sp,
+    bodyLineHeight: TextUnit = 23.sp
 ) {
     val blocks = remember(text) { parseMarkdownBlocks(text) }
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         blocks.forEach { block ->
             when (block) {
-                is MarkdownBlock.Blank -> Spacer(modifier = Modifier.height(2.dp))
+                is MarkdownBlock.Blank -> Spacer(modifier = Modifier.height(4.dp))
                 is MarkdownBlock.Divider -> HorizontalDivider(
                     color = Color.White.copy(alpha = 0.1f),
-                    modifier = Modifier.padding(vertical = 3.dp)
+                    modifier = Modifier.padding(vertical = 4.dp)
                 )
                 is MarkdownBlock.Heading -> {
                     val color = if (block.level <= 2) accentColor else MysticGold
                     val size = when (block.level) {
-                        1 -> 16.sp
-                        2 -> 15.sp
-                        else -> 13.8.sp
+                        1 -> 24.sp
+                        2 -> 20.sp
+                        else -> 18.sp
                     }
                     Text(
                         text = parseInlineMarkdown(block.text, accentColor),
                         color = color,
                         fontSize = size,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontFamily = FontSerif,
-                        lineHeight = (size.value + 5f).sp,
-                        modifier = Modifier.padding(top = 2.dp)
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontInter,
+                        lineHeight = (size.value + 7f).sp,
+                        modifier = Modifier.padding(top = 4.dp)
                     )
                 }
                 is MarkdownBlock.Bullet -> {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.Top
                     ) {
                         Text(
@@ -258,6 +258,7 @@ fun AstroMarkdownText(
                             text = parseInlineMarkdown(block.text, accentColor),
                             color = Color(0xFFF1F5F9),
                             fontSize = bodyFontSize,
+                            fontWeight = FontWeight.SemiBold,
                             lineHeight = bodyLineHeight,
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -278,6 +279,7 @@ fun AstroMarkdownText(
                             text = parseInlineMarkdown(block.text, accentColor),
                             color = Color(0xFFF1F5F9),
                             fontSize = bodyFontSize,
+                            fontWeight = FontWeight.SemiBold,
                             lineHeight = bodyLineHeight,
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -303,6 +305,7 @@ fun AstroMarkdownText(
                             text = parseInlineMarkdown(block.text, accentColor),
                             color = Color(0xFFCBD5E1),
                             fontSize = bodyFontSize,
+                            fontWeight = FontWeight.SemiBold,
                             lineHeight = bodyLineHeight
                         )
                     }
@@ -319,6 +322,7 @@ fun AstroMarkdownText(
                         text = parseInlineMarkdown(block.text, accentColor),
                         color = Color(0xFFF1F5F9),
                         fontSize = bodyFontSize,
+                        fontWeight = FontWeight.SemiBold,
                         lineHeight = bodyLineHeight
                     )
                 }
@@ -360,7 +364,7 @@ private fun MarkdownTableBlock(
                 Text(
                     text = parseInlineMarkdown(cell, accentColor),
                     color = Color.White,
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .width(colWidths[idx])
@@ -379,8 +383,9 @@ private fun MarkdownTableBlock(
                     Text(
                         text = parseInlineMarkdown(cell, accentColor),
                         color = Color(0xFFE2E8F0),
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 19.sp,
                         modifier = Modifier
                             .width(colWidths[idx])
                             .padding(horizontal = 4.dp)

@@ -42,6 +42,7 @@ import com.astronex.app.i18n.appT
 import com.astronex.app.model.NavTab
 import com.astronex.app.state.AstroRashiViewModel
 import com.astronex.app.ui.components.auth.AdminAuthModal
+import com.astronex.app.ui.components.auth.AuthEntryScreen
 import com.astronex.app.ui.components.auth.AuthModal
 import com.astronex.app.ui.components.splash.SplashScreen
 import com.astronex.app.ui.screens.AdminDashboardScreen
@@ -86,11 +87,32 @@ fun AstroRashiAppRoot(
     val pendingAiPrompt by viewModel.pendingAiPrompt.collectAsState()
     val showAdminAuthModal by viewModel.showAdminAuthModal.collectAsState()
     val showAdminConsole by viewModel.showAdminConsole.collectAsState()
+    val isGuestModeEntered by viewModel.isGuestModeEntered.collectAsState()
 
     if (showSplash) {
         SplashScreen(
             onFinish = { viewModel.finishSplash(context) }
         )
+        return
+    }
+
+    val layoutDirection = if (LocaleUtils.isRtl(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
+    if (!isAuthenticated && !isGuestModeEntered) {
+        CompositionLocalProvider(
+            LocalAppLanguage provides language,
+            LocalLayoutDirection provides layoutDirection
+        ) {
+            AuthEntryScreen(
+                onContinueAsGuest = { viewModel.enterGuestMode() },
+                onGoogleSignInAsync = {
+                    val act = context as? Activity
+                    if (act != null) viewModel.signInWithGoogleAsync(act) else viewModel.socialLogin("google")
+                },
+                onEmailLoginAsync = { email, password -> viewModel.firebaseEmailLoginAsync(context, email, password) },
+                onEmailRegisterAsync = { name, email, password, confirm -> viewModel.firebaseEmailRegisterAsync(context, name, email, password, confirm) },
+                onPasswordResetAsync = { email -> viewModel.sendPasswordResetAsync(context, email) }
+            )
+        }
         return
     }
 
@@ -101,7 +123,6 @@ fun AstroRashiAppRoot(
         }
     }
 
-    val layoutDirection = if (LocaleUtils.isRtl(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(
         LocalAppLanguage provides language,
         LocalLayoutDirection provides layoutDirection
@@ -220,21 +241,28 @@ fun AstroRashiAppRoot(
                                 onNavigateTab = { tab -> viewModel.setActiveTab(tab) },
                                 defaultChartStyle = preferredChartStyle,
                                 isAuthenticated = isAuthenticated,
+                                authenticatedOwnerUid = if (isAuthenticated) user.id else null,
                                 hasUnsavedGuestChartEdits = hasUnsavedGuestChartEdits,
-                                onEditActiveProfile = { name, relation, date, time, place, lat, lon, tz, gender ->
-                                    viewModel.updateActiveBirthDetails(
-                                        name = name,
-                                        relation = relation,
-                                        birthDate = date,
-                                        birthTime = time,
-                                        birthPlace = place,
-                                        latitude = lat,
-                                        longitude = lon,
-                                        timezone = tz,
-                                        gender = gender
-                                    )
+                                onEditActiveProfile = if (isAuthenticated) {
+                                    { name, relation, date, time, place, lat, lon, tz, gender ->
+                                        viewModel.updateActiveBirthDetails(
+                                            name = name,
+                                            relation = relation,
+                                            birthDate = date,
+                                            birthTime = time,
+                                            birthPlace = place,
+                                            latitude = lat,
+                                            longitude = lon,
+                                            timezone = tz,
+                                            gender = gender
+                                        )
+                                    }
+                                } else {
+                                    null
                                 },
-                                onSaveToProfile = { viewModel.requestSaveCurrentChartToProfile(context) }
+                                onSaveToProfile = { viewModel.requestSaveCurrentChartToProfile(context) },
+                                onOpenSignIn = { viewModel.openAuthModalForBirthChart(startInSignUp = false) },
+                                onOpenCreateAccount = { viewModel.openAuthModalForBirthChart(startInSignUp = true) }
                             )
                         }
 
@@ -243,12 +271,15 @@ fun AstroRashiAppRoot(
                                 user = user,
                                 activeProfile = activeProfile,
                                 isAuthenticated = isAuthenticated,
+                                authenticatedOwnerUid = if (isAuthenticated) user.id else null,
                                 onAddProfile = { name, relation, date, time, place, lat, lon, tz ->
                                     viewModel.addFamilyProfile(name, relation, date, time, place, lat, lon, tz)
                                 },
                                 onDeleteProfile = { id -> viewModel.deleteFamilyProfile(id) },
                                 onAskAI = { prompt -> viewModel.askAiWithPrompt(prompt) },
                                 onNavigateTab = { tab -> viewModel.setActiveTab(tab) },
+                                onOpenSignIn = { viewModel.openAuthModalForReports(startInSignUp = false) },
+                                onOpenCreateAccount = { viewModel.openAuthModalForReports(startInSignUp = true) },
                                 onTogglePremiumPreview = { isPro ->
                                     if (BuildConfig.DEBUG) viewModel.setUserPremium(isPro)
                                 }
@@ -277,8 +308,11 @@ fun AstroRashiAppRoot(
                                 user = user,
                                 activeProfile = activeProfile,
                                 isAuthenticated = isAuthenticated,
+                                authenticatedOwnerUid = if (isAuthenticated) user.id else null,
                                 onNavigateTab = { tab -> viewModel.setActiveTab(tab) },
-                                onAskAI = { prompt -> viewModel.askAiWithPrompt(prompt) }
+                                onAskAI = { prompt -> viewModel.askAiWithPrompt(prompt) },
+                                onOpenSignIn = { viewModel.openAuthModalForReports(startInSignUp = false) },
+                                onOpenCreateAccount = { viewModel.openAuthModalForReports(startInSignUp = true) }
                             )
                         }
 
@@ -371,8 +405,8 @@ fun AstroRashiAppRoot(
                     Text(
                         text = "${appT("auth.save_guest_chart_desc")} (${pendingChart.name} • $formattedBirthDate • ${pendingChart.birthPlace})",
                         color = AstroTextSecondary,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp
                     )
                 },
                 confirmButton = {

@@ -352,15 +352,15 @@ fun ConsultantsScreen(
                                 Text(
                                     text = appT("experts.faculty_badge"),
                                     color = Color.White,
-                                    fontSize = 11.5.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
                             Text(
                                 text = appT("experts.verified_scholars"),
                                 color = Color(0xFF94A3B8),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
                                 modifier = Modifier.align(Alignment.CenterVertically)
                             )
                         }
@@ -369,16 +369,16 @@ fun ConsultantsScreen(
                             text = appT("experts.title"),
                             color = Color.White,
                             fontSize = 24.sp,
-                            lineHeight = 30.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            lineHeight = 31.sp,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = FontSerif
                         )
 
                         Text(
                             text = appT("experts.subtitle"),
                             color = Color(0xFF94A3B8),
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp
+                            fontSize = 16.sp,
+                            lineHeight = 22.sp
                         )
                     }
                 }
@@ -396,20 +396,20 @@ fun ConsultantsScreen(
                         Text(
                             text = "ACTIVE CHART CONTEXT",
                             color = Color(0xFF64748B),
-                            fontSize = 10.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.6.sp
                         )
                         Text(
                             text = activeProfile.name,
                             color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "☉ ${sun?.sign ?: "Aries"} • ☽ ${moon?.sign ?: "Taurus"} • AC ${asc.sign}",
                             color = AstroPrimary,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -470,9 +470,9 @@ fun ConsultantsScreen(
                                 "Free Account: Expert consultation chat is locked and unlocks upon booking your 15-minute dedicated session. VIP members access all experts freely."
                             },
                             color = Color(0xFFE2E8F0),
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            lineHeight = 18.sp,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            lineHeight = 22.sp,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -491,7 +491,7 @@ fun ConsultantsScreen(
                             Text(
                                 text = "Get Free VIP Access",
                                 color = Color.White,
-                                fontSize = 12.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -581,8 +581,8 @@ fun ConsultantsScreen(
                                         Text(
                                             text = "Verified",
                                             color = Color(0xFFCBD5E1),
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight.SemiBold
                                         )
                                     }
                                 }
@@ -600,7 +600,7 @@ fun ConsultantsScreen(
                                     Text(
                                         text = "${expert.rating}",
                                         color = AstroSuccess,
-                                        fontSize = 11.5.sp,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -609,18 +609,18 @@ fun ConsultantsScreen(
                             Text(
                                 text = expert.name.uppercase(Locale.getDefault()),
                                 color = Color.White,
-                                fontSize = 16.5.sp,
-                                lineHeight = 21.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 16.sp,
+                                lineHeight = 23.sp,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = FontSerif
                             )
 
                             Text(
                                 text = expert.title,
                                 color = Color(0xFF94A3B8),
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
-                                fontWeight = FontWeight.Medium
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -629,8 +629,8 @@ fun ConsultantsScreen(
                     Text(
                         text = expert.bio,
                         color = Color(0xFFCBD5E1),
-                        fontSize = 12.5.sp,
-                        lineHeight = 19.sp
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp
                     )
 
                     // Experience, Languages, Consultations count (FlowRow prevents overflow/clipping)
@@ -648,8 +648,8 @@ fun ConsultantsScreen(
                             Text(
                                 text = "⏳ ${expert.experienceYears}+ Years Exp",
                                 color = Color(0xFFCBD5E1),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                         Box(
@@ -661,8 +661,8 @@ fun ConsultantsScreen(
                             Text(
                                 text = "🗣 ${expert.languages.joinToString(", ")}",
                                 color = Color(0xFFCBD5E1),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                         Box(
@@ -674,8 +674,8 @@ fun ConsultantsScreen(
                             Text(
                                 text = "👥 $formattedConsults+ Consults",
                                 color = Color(0xFFCBD5E1),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -685,7 +685,7 @@ fun ConsultantsScreen(
                         Text(
                             text = "AREAS OF EXPERTISE",
                             color = Color(0xFF64748B),
-                            fontSize = 10.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.5.sp
                         )
@@ -705,8 +705,8 @@ fun ConsultantsScreen(
                                     Text(
                                         text = spec,
                                         color = Color(0xFFCBD5E1),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Medium
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }
@@ -728,35 +728,35 @@ fun ConsultantsScreen(
                             Text(
                                 text = "Consultation Fee",
                                 color = Color(0xFF64748B),
-                                fontSize = 11.sp
+                                fontSize = 14.sp
                             )
                             Row(verticalAlignment = Alignment.Bottom) {
                                 if (user.isPremium) {
                                     Text(
                                         text = "FREE",
                                         color = AstroSuccess,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Black
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         text = "₹${expert.pricingPerSession}",
                                         color = Color(0xFF64748B),
-                                        fontSize = 12.sp,
+                                        fontSize = 16.sp,
                                         textDecoration = TextDecoration.LineThrough
                                     )
                                 } else {
                                     Text(
                                         text = "₹${expert.pricingPerSession}",
                                         color = Color.White,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Black
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                                 Text(
                                     text = " / 15 min session",
                                     color = Color(0xFF64748B),
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     modifier = Modifier.padding(bottom = 2.dp)
                                 )
                             }
@@ -770,7 +770,7 @@ fun ConsultantsScreen(
                             Text(
                                 text = "Available Timings",
                                 color = Color(0xFF64748B),
-                                fontSize = 11.sp
+                                fontSize = 14.sp
                             )
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -786,7 +786,7 @@ fun ConsultantsScreen(
                                 Text(
                                     text = expert.availableTimings,
                                     color = if (isCurrentlyActive) AstroSuccess else Color(0xFFF59E0B),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.End
                                 )
@@ -794,8 +794,8 @@ fun ConsultantsScreen(
                             Text(
                                 text = if (isCurrentlyActive) "● Available for Consultation Now" else "○ Currently Offline (Chat Locked)",
                                 color = if (isCurrentlyActive) Color(0xFF34D399) else Color(0xFFEF4444),
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.End
                             )
                         }
@@ -869,9 +869,9 @@ fun ConsultantsScreen(
                                     else -> "Chat Locked (Available ${expert.availableTimings})"
                                 },
                                 color = if (canOpenOrBook) Color.White else Color(0xFF94A3B8),
-                                fontSize = 12.5.sp,
-                                lineHeight = 17.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -924,14 +924,14 @@ fun ConsultantsScreen(
                             Text(
                                 text = "Book 1-on-1 Consultation",
                                 color = Color.White,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = FontSerif
                             )
                             Text(
                                 text = "with ${expert.name}",
                                 color = Color(0xFF94A3B8),
-                                fontSize = 12.sp
+                                fontSize = 16.sp
                             )
                         }
 
@@ -958,16 +958,16 @@ fun ConsultantsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Consultation Window", color = Color(0xFF64748B), fontSize = 11.sp)
-                                Text("15 Minutes Dedicated Chat", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                Text("Consultation Window", color = Color(0xFF64748B), fontSize = 14.sp)
+                                Text("15 Minutes Dedicated Chat", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text("Session Fee", color = Color(0xFF64748B), fontSize = 11.sp)
+                                Text("Session Fee", color = Color(0xFF64748B), fontSize = 14.sp)
                                 Text(
                                     text = if (user.isPremium) "FREE (VIP)" else "₹${expert.pricingPerSession}",
                                     color = if (user.isPremium) AstroSuccess else Color.White,
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Black
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -977,7 +977,7 @@ fun ConsultantsScreen(
                         Text(
                             text = formError!!,
                             color = Color(0xFFFCA5A5),
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
@@ -1070,7 +1070,7 @@ fun ConsultantsScreen(
                                     Text(
                                         text = g,
                                         color = if (selected) Color.White else Color(0xFF94A3B8),
-                                        fontSize = 12.sp,
+                                        fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -1475,7 +1475,7 @@ fun ConsultantsScreen(
                                 Text(
                                     text = expert.name.take(2).uppercase(),
                                     color = expert.avatarColor,
-                                    fontSize = 13.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1484,7 +1484,7 @@ fun ConsultantsScreen(
                                 Text(
                                     text = expert.name,
                                     color = Color.White,
-                                    fontSize = 14.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -1502,8 +1502,8 @@ fun ConsultantsScreen(
                                     Text(
                                         text = "1-on-1 Session",
                                         color = AstroSuccess,
-                                        fontSize = 10.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
@@ -1528,7 +1528,7 @@ fun ConsultantsScreen(
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Icon(Icons.Default.Call, contentDescription = "Voice Call", tint = AstroPrimary, modifier = Modifier.size(13.dp))
-                                    Text("Voice", color = AstroPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                    Text("Voice", color = AstroPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 }
                             }
 
@@ -1543,9 +1543,10 @@ fun ConsultantsScreen(
                                 Text(
                                     text = formattedTimer,
                                     color = if (remainingSeconds < 120) Color(0xFFEF4444) else Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    maxLines = 1
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                             }
 
@@ -1561,7 +1562,7 @@ fun ConsultantsScreen(
                                     .testTag("close_consultation_room_button"),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("End", color = Color(0xFFEF4444), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text("End", color = Color(0xFFEF4444), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -1583,7 +1584,7 @@ fun ConsultantsScreen(
                                     .clickable { currentInput = prompt }
                                     .padding(horizontal = 9.dp, vertical = 5.dp)
                             ) {
-                                Text(prompt, color = Color(0xFFCBD5E1), fontSize = 11.sp, maxLines = 1)
+                                Text(prompt, color = Color(0xFFCBD5E1), fontSize = 14.sp, maxLines = 1)
                             }
                         }
                     }
@@ -1617,15 +1618,15 @@ fun ConsultantsScreen(
                                         Text(
                                             text = msg.sender,
                                             color = if (isUser) AstroPrimary else expert.avatarColor,
-                                            fontSize = 11.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                         if (isUser) {
                                             Text(
                                                 text = msg.text,
                                                 color = Color.White,
-                                                fontSize = 12.5.sp,
-                                                lineHeight = 18.sp
+                                                fontSize = 16.sp,
+                                                lineHeight = 22.sp
                                             )
                                         } else {
                                             AstroMarkdownText(
@@ -1646,7 +1647,7 @@ fun ConsultantsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 CircularProgressIndicator(color = expert.avatarColor, modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                                Text("${expert.name} is consulting your chart...", color = Color(0xFF94A3B8), fontSize = 11.5.sp)
+                                Text("${expert.name} is consulting your chart...", color = Color(0xFF94A3B8), fontSize = 14.sp)
                             }
                         }
                     }
@@ -1669,7 +1670,7 @@ fun ConsultantsScreen(
                                 Text(
                                     text = consultError ?: "Delivery interrupted. Tap Retry.",
                                     color = Color(0xFFFCA5A5),
-                                    fontSize = 11.5.sp,
+                                    fontSize = 14.sp,
                                     modifier = Modifier.weight(1f).padding(end = 8.dp)
                                 )
                                 if (lastFailedQuery != null) {
@@ -1685,7 +1686,7 @@ fun ConsultantsScreen(
                                         shape = RoundedCornerShape(6.dp),
                                         modifier = Modifier.testTag("consult_retry_button")
                                     ) {
-                                        Text("Retry", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("Retry", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -1710,8 +1711,8 @@ fun ConsultantsScreen(
                         Text(
                             text = "Transition to AI Follow-up",
                             color = AstroPrimary,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -1730,7 +1731,7 @@ fun ConsultantsScreen(
                                     consultError = null
                                 }
                             },
-                            placeholder = { Text("Ask ${expert.name} a question...", color = Color(0xFF64748B), fontSize = 12.5.sp) },
+                            placeholder = { Text("Ask ${expert.name} a question...", color = Color(0xFF64748B), fontSize = 16.sp) },
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("consultation_message_input"),
@@ -2061,14 +2062,14 @@ private fun VoiceCallModal(
                     Text(
                         text = "VOICE CONSULTATION",
                         color = expert.avatarColor,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 1.2.sp
                     )
                     Text(
                         text = "⏱ $formattedTimer",
                         color = Color.White,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -2085,13 +2086,13 @@ private fun VoiceCallModal(
                         text = expert.name.take(2).uppercase(),
                         color = expert.avatarColor,
                         fontSize = 24.sp,
-                        fontWeight = FontWeight.Black
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(expert.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(voiceStatus, color = AstroTextSecondary, fontSize = 12.sp)
+                    Text(expert.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(voiceStatus, color = AstroTextSecondary, fontSize = 16.sp)
                 }
 
                 // Animated Acoustic Waveform
@@ -2121,8 +2122,8 @@ private fun VoiceCallModal(
                 Text(
                     text = lastSpokenText,
                     color = Color(0xFFE2E8F0),
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
 
                 // Voice Quick Topic Triggers (especially useful if SpeechRecognizer isn't present)
@@ -2143,7 +2144,7 @@ private fun VoiceCallModal(
                                 .padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(topic, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+                            Text(topic, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

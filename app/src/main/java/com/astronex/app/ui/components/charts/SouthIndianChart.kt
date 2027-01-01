@@ -25,8 +25,7 @@ import com.astronex.app.model.NatalChart
 import com.astronex.app.model.PlanetPosition
 import com.astronex.app.ui.theme.AstroPrimary
 import com.astronex.app.ui.theme.AstroTextMuted
-import com.astronex.app.ui.theme.FontDisplay
-import com.astronex.app.ui.theme.FontSans
+import com.astronex.app.ui.theme.FontInter
 
 private data class SouthGridCell(
     val sign: String,
@@ -105,7 +104,7 @@ fun SouthIndianChart(
                         Text(
                             text = shortSign,
                             color = AstroPrimary,
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1
                         )
@@ -119,8 +118,8 @@ fun SouthIndianChart(
                                 Text(
                                     text = if (lang == LanguageCode.EN) "ASC" else LocaleUtils.translatePlanet("Ascendant", lang).take(4),
                                     color = Color.White,
-                                    fontSize = 7.5.sp,
-                                    fontWeight = FontWeight.ExtraBold
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -159,8 +158,8 @@ fun SouthIndianChart(
                                                 p.isRetrograde -> Color(0xFFFB7185)
                                                 else -> Color.White
                                             },
-                                            fontSize = 8.5.sp,
-                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 10.5.sp,
+                                            fontWeight = FontWeight.Bold,
                                             maxLines = 1
                                         )
                                     }
@@ -185,16 +184,16 @@ fun SouthIndianChart(
                 Text(
                     text = "ASTRORASHI",
                     color = AstroPrimary,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    fontFamily = FontDisplay,
-                    letterSpacing = 1.8.sp
+                    fontFamily = FontInter,
+                    letterSpacing = 1.2.sp
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = ChartsUiTranslations.southTitle(lang),
                     color = Color.White,
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
@@ -204,7 +203,8 @@ fun SouthIndianChart(
                 Text(
                     text = "$lagnaLabel: $ascSignLoc",
                     color = AstroTextMuted,
-                    fontSize = 9.5.sp,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
                 )
             }
@@ -215,8 +215,10 @@ fun SouthIndianChart(
         Text(
             text = ChartsUiTranslations.southFooter(lang),
             color = AstroTextMuted,
-            fontSize = 11.sp,
-            fontFamily = FontSans,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = FontInter,
             textAlign = TextAlign.Center
         )
     }

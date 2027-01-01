@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.astronex.app.data.AstrologyCalculator
+import com.astronex.app.i18n.BeginnerExplainerTranslations
 import com.astronex.app.i18n.ChartsPanelTranslations
 import com.astronex.app.i18n.ChartsUiTranslations
 import com.astronex.app.i18n.LocalAppLanguage
@@ -49,6 +50,100 @@ private val RoseBadge = Color(0xFFFB7185)
 private val DarkCardBg = Color(0xFF0C0D12)
 private val PanelBorder = Color(0xFF1E2230)
 
+@Composable
+private fun BeginnerGuideBanner(
+    title: String,
+    whatItIs: String,
+    whyItMatters: String
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFF121521))
+            .border(1.dp, AstroPrimary.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = "💡 $title",
+            color = AstroPrimary,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = whatItIs,
+            color = Color.White,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = whyItMatters,
+            color = AstroTextSecondary,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+private fun SimpleMeaningBlock(
+    lang: LanguageCode,
+    technicalResult: String,
+    simpleMeaning: String,
+    whyItMatters: String
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF12151E))
+            .border(1.dp, PanelBorder, RoundedCornerShape(10.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Text(
+            text = "${BeginnerExplainerTranslations.technicalResultLabel(lang)} $technicalResult",
+            color = AstroPrimary,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = "${BeginnerExplainerTranslations.simpleMeaningLabel(lang)} $simpleMeaning",
+            color = Color.White,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = "${BeginnerExplainerTranslations.whyItMattersLabel(lang)} $whyItMatters",
+            color = AstroTextSecondary,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+private fun plainHouseArea(house: Int): String = when (house) {
+    1 -> "your personality, appearance, and how you approach life"
+    2 -> "money, savings, family values, and communication"
+    3 -> "everyday communication, courage, skills, and siblings"
+    4 -> "home, family life, comfort, and emotional security"
+    5 -> "creativity, education, hobbies, joy, and children"
+    6 -> "work routines, health habits, service, and daily challenges"
+    7 -> "marriage, close relationships, and partnerships"
+    8 -> "major life changes, shared finances, and personal transformation"
+    9 -> "higher learning, beliefs, long journeys, and personal growth"
+    10 -> "career, professional life, and public reputation"
+    11 -> "friends, social circles, achievements, and long-term goals"
+    12 -> "rest, privacy, expenses, reflection, and foreign connections"
+    else -> "this traditional area of life"
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlacementCardsPanel(
@@ -64,6 +159,11 @@ fun PlacementCardsPanel(
             .testTag("placement_cards_panel"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        BeginnerGuideBanner(
+            title = "How to Read Planet Placements",
+            whatItIs = "Each card shows where a planet sits in your birth chart by sign (style), house (life area), and Nakshatra (Moon's star group, divided into 4 quarters called Pada). 'Rx' (Retrograde) means the planet appears to move backward from Earth; 'Combust' means it sits close to the Sun.",
+            whyItMatters = "Traditional interpretations reflect themes for self-reflection, not guaranteed events. Tap any planet to highlight it."
+        )
         chart.planets.forEach { planet ->
             val isSelected = selectedPlanet == planet.name
             val dignityColor = when (planet.dignity) {
@@ -108,7 +208,7 @@ fun PlacementCardsPanel(
                             Text(
                                 text = planet.symbol,
                                 color = AstroPrimary,
-                                fontSize = 18.sp,
+                                fontSize = 22.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -120,7 +220,7 @@ fun PlacementCardsPanel(
                                 Text(
                                     text = LocaleUtils.translatePlanet(planet.name, lang),
                                     color = Color.White,
-                                    fontSize = 15.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 if (planet.isRetrograde) {
@@ -133,7 +233,7 @@ fun PlacementCardsPanel(
                                         Text(
                                             text = "Rx ${appT("dignity.retrograde")}",
                                             color = RoseBadge,
-                                            fontSize = 10.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -148,7 +248,7 @@ fun PlacementCardsPanel(
                                         Text(
                                             text = appT("dignity.combust"),
                                             color = OrangeAccent,
-                                            fontSize = 10.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -157,8 +257,8 @@ fun PlacementCardsPanel(
                             Text(
                                 text = "${planet.signSymbol} ${LocaleUtils.translateSign(planet.sign, lang)} • ${LocaleUtils.formatInt(planet.degree, lang)}° ${LocaleUtils.formatInt(planet.minute, lang)}' • ${appT("charts.house")} ${LocaleUtils.formatInt(planet.house, lang)}",
                                 color = AstroPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -173,7 +273,7 @@ fun PlacementCardsPanel(
                         Text(
                             text = LocaleUtils.translateDignity(planet.dignity, lang),
                             color = dignityColor,
-                            fontSize = 10.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -190,40 +290,42 @@ fun PlacementCardsPanel(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Column {
-                        Text("${appT("charts.nakshatra")} & ${appT("charts.pada")}".uppercase(), color = AstroTextMuted, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                        Text("${appT("charts.nakshatra")} & ${appT("charts.pada")}".uppercase(), color = AstroTextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = if (nak != null) "${LocaleUtils.translateNakshatra(nak.name, lang)} (${nak.sanskritName}) • ${appT("charts.pada")} ${LocaleUtils.formatInt(nak.pada, lang)}" else "—",
                             color = Color.White,
-                            fontSize = 11.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                     Column {
-                        Text(ChartsPanelTranslations.starLordDeityLabel(lang), color = AstroTextMuted, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                        Text(ChartsPanelTranslations.starLordDeityLabel(lang), color = AstroTextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = if (nak != null) "${LocaleUtils.translatePlanet(nak.lord, lang)} • ${nak.deity}" else LocaleUtils.translatePlanet(planet.ruler, lang),
                             color = Color(0xFFE6D3A7),
-                            fontSize = 11.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                     Column {
-                        Text(ChartsPanelTranslations.speedLabel(lang), color = AstroTextMuted, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                        Text(ChartsPanelTranslations.speedLabel(lang), color = AstroTextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(
                             text = "${LocaleUtils.formatDecimal(planet.speed, 2, lang)}°/d",
                             color = if (planet.speed < 0) RoseBadge else EmeraldGreen,
-                            fontSize = 11.5.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontMono
                         )
                     }
                 }
 
-                Text(
-                    text = planet.interpretation,
-                    color = AstroTextSecondary,
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp
+                SimpleMeaningBlock(
+                    lang = lang,
+                    technicalResult = "${planet.name} in ${planet.sign}, House ${planet.house} (${planet.dignity})${if (planet.isRetrograde) ", Retrograde (Rx)" else ""}${if (planet.isCombust) ", Combust" else ""}.",
+                    simpleMeaning = planet.interpretation.ifBlank {
+                        "In traditional astrology, this links ${planet.name}'s themes with ${plainHouseArea(planet.house)}."
+                    },
+                    whyItMatters = "House ${planet.house} traditionally relates to ${plainHouseArea(planet.house)}."
                 )
 
                 Row(
@@ -234,7 +336,7 @@ fun PlacementCardsPanel(
                     Text(
                         text = "${LocaleUtils.translateElement(planet.element, lang)} • ${LocaleUtils.translateModality(planet.modality, lang)} • ${appT("charts.lord")}: ${LocaleUtils.translatePlanet(planet.ruler, lang)}",
                         color = AstroTextMuted,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
 
@@ -252,7 +354,7 @@ fun PlacementCardsPanel(
                         Text(
                             text = "✦ ${appT("tools.ask_ai")}",
                             color = AstroPrimary,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -262,6 +364,7 @@ fun PlacementCardsPanel(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VimshottariDashaDrilldownPanel(
     birthDate: String,
@@ -296,6 +399,11 @@ fun VimshottariDashaDrilldownPanel(
             .testTag("vimshottari_dasha_panel"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        BeginnerGuideBanner(
+            title = "Understanding Life Periods (Vimshottari Dasha)",
+            whatItIs = "Think of your life like a book of chapters: Mahadasha is the major chapter (years long), Antardasha is a sub-chapter (months to a few years), and Pratyantardasha is a short phase (weeks to months).",
+            whyItMatters = "Knowing which chapter is highlighted helps you notice the broad life themes people traditionally reflect on during that time. Tap any period below to explore."
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -310,15 +418,15 @@ fun VimshottariDashaDrilldownPanel(
                 Text(
                     text = ChartsUiTranslations.dashaActiveCycle(lang),
                     color = OrangeAccent,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
                 )
                 Text(
                     text = "${LocaleUtils.translatePlanet(dashaData.currentMahadasha, lang)} • ${LocaleUtils.translatePlanet(dashaData.currentAntardasha, lang)} • ${LocaleUtils.translatePlanet(dashaData.currentPratyantardasha, lang)}",
                     color = Color.White,
-                    fontSize = 14.5.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = ChartsPanelTranslations.dashaSummarySubtitle(
@@ -328,7 +436,7 @@ fun VimshottariDashaDrilldownPanel(
                         lang = lang
                     ),
                     color = AstroTextSecondary,
-                    fontSize = 11.sp
+                    fontSize = 14.sp
                 )
             }
         }
@@ -336,14 +444,14 @@ fun VimshottariDashaDrilldownPanel(
         Text(
             text = ChartsPanelTranslations.level1Maha(lang),
             color = AstroPrimary,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             dashaData.mahadashas.forEach { maha ->
                 val isSelected = maha.lord == activeMaha.lord
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
@@ -363,19 +471,23 @@ fun VimshottariDashaDrilldownPanel(
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                         .testTag("mahadasha_row_${maha.lord.lowercase()}"),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
                         Text(
                             text = "${LocaleUtils.translatePlanet(maha.lord, lang)} ${appT("charts.mahadasha")}",
                             color = Color.White,
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "(${LocaleUtils.formatDecimal(maha.durationYears.toDouble(), 0, lang)} ${appT("common.yrs")})",
                             color = AstroTextMuted,
-                            fontSize = 11.sp
+                            fontSize = 14.sp
                         )
                         if (maha.isCurrent) {
                             Box(
@@ -384,15 +496,16 @@ fun VimshottariDashaDrilldownPanel(
                                     .background(EmeraldGreen.copy(alpha = 0.2f))
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
-                                Text(ChartsPanelTranslations.currentLabel(lang), color = EmeraldGreen, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(ChartsPanelTranslations.currentLabel(lang), color = EmeraldGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             }
                         }
                     }
                     Text(
                         text = "${LocaleUtils.formatDate(maha.startDate, lang)} → ${LocaleUtils.formatDate(maha.endDate, lang)}",
                         color = AstroTextSecondary,
-                        fontSize = 11.sp,
-                        fontFamily = FontMono
+                        fontSize = 14.sp,
+                        fontFamily = FontMono,
+                        maxLines = 1
                     )
                 }
             }
@@ -403,14 +516,14 @@ fun VimshottariDashaDrilldownPanel(
         Text(
             text = ChartsPanelTranslations.level2Antar(activeMaha.lord, lang),
             color = OrangeAccent,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             activeMaha.antardashas.forEach { antar ->
                 val isSelected = antar.lord == activeAntar.lord
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(9.dp))
@@ -424,13 +537,17 @@ fun VimshottariDashaDrilldownPanel(
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                         .testTag("antardasha_row_${antar.lord.lowercase()}"),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(end = 8.dp)
+                    ) {
                         Text(
                             text = "${LocaleUtils.translatePlanet(activeMaha.lord, lang)} / ${LocaleUtils.translatePlanet(antar.lord, lang)}",
                             color = Color.White,
-                            fontSize = 12.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         if (antar.isCurrent) {
@@ -440,14 +557,14 @@ fun VimshottariDashaDrilldownPanel(
                                     .background(OrangeAccent.copy(alpha = 0.2f))
                                     .padding(horizontal = 5.dp, vertical = 1.dp)
                             ) {
-                                Text(appT("common.active"), color = OrangeAccent, fontSize = 8.5.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(appT("common.active"), color = OrangeAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             }
                         }
                     }
                     Text(
                         text = "${LocaleUtils.formatDate(antar.startDate, lang)} → ${LocaleUtils.formatDate(antar.endDate, lang)}",
                         color = AstroTextSecondary,
-                        fontSize = 10.5.sp,
+                        fontSize = 14.sp,
                         fontFamily = FontMono
                     )
                 }
@@ -459,8 +576,8 @@ fun VimshottariDashaDrilldownPanel(
         Text(
             text = ChartsPanelTranslations.level3Praty(activeMaha.lord, activeAntar.lord, lang),
             color = EmeraldGreen,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
         )
 
         Column(
@@ -486,13 +603,13 @@ fun VimshottariDashaDrilldownPanel(
                     Text(
                         text = "${LocaleUtils.translatePlanet(activeMaha.lord, lang)} • ${LocaleUtils.translatePlanet(activeAntar.lord, lang)} • ${LocaleUtils.translatePlanet(praty.lord, lang)}",
                         color = if (praty.isCurrent) EmeraldGreen else Color.White,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "${LocaleUtils.formatDate(praty.startDate, lang)} → ${LocaleUtils.formatDate(praty.endDate, lang)}",
                         color = AstroTextMuted,
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         fontFamily = FontMono
                     )
                 }
@@ -516,6 +633,11 @@ fun YogasAndDoshasPanel(chart: NatalChart) {
             .testTag("yogas_and_doshas_panel"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        BeginnerGuideBanner(
+            title = "What Are Yogas & Doshas?",
+            whatItIs = "Yogas are special combinations of planets that traditionally highlight strengths or recurring life patterns. Doshas are traditional caution areas or imbalances — they are NOT curses or permanent bad luck.",
+            whyItMatters = "Seeing a balanced summary helps you understand traditional strengths alongside areas that may benefit from extra patience and mindful effort."
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -528,8 +650,8 @@ fun YogasAndDoshasPanel(chart: NatalChart) {
             Text(
                 text = ChartsUiTranslations.panelYogasHeader(yogas.size, lang),
                 color = OrangeAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 0.8.sp
             )
 
@@ -537,7 +659,7 @@ fun YogasAndDoshasPanel(chart: NatalChart) {
                 Text(
                     text = ChartsPanelTranslations.noYogasText(lang),
                     color = AstroTextSecondary,
-                    fontSize = 12.5.sp
+                    fontSize = 16.sp
                 )
             } else {
                 yogas.forEach { yoga ->
@@ -559,7 +681,7 @@ fun YogasAndDoshasPanel(chart: NatalChart) {
                                 Text(
                                     text = yoga.name,
                                     color = Color.White,
-                                    fontSize = 14.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 val locPlanets = yoga.planetsInvolved.joinToString(" + ") { LocaleUtils.translatePlanet(it, lang) }
@@ -567,7 +689,7 @@ fun YogasAndDoshasPanel(chart: NatalChart) {
                                 Text(
                                     text = "${yoga.sanskritName} • $locPlanets (${appT("charts.house")}: $locHouses)",
                                     color = AstroPrimary,
-                                    fontSize = 11.sp
+                                    fontSize = 14.sp
                                 )
                             }
                             Box(
@@ -579,13 +701,13 @@ fun YogasAndDoshasPanel(chart: NatalChart) {
                                 Text(
                                     text = yoga.strength.uppercase(),
                                     color = EmeraldGreen,
-                                    fontSize = 9.5.sp,
-                                    fontWeight = FontWeight.ExtraBold
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
-                        Text(text = yoga.description, color = AstroTextSecondary, fontSize = 12.sp)
-                        Text(text = yoga.lifeImpact, color = Color(0xFFE6D3A7), fontSize = 11.5.sp)
+                        Text(text = yoga.description, color = AstroTextSecondary, fontSize = 16.sp)
+                        Text(text = yoga.lifeImpact, color = Color(0xFFE6D3A7), fontSize = 14.sp)
                     }
                 }
             }
@@ -651,7 +773,7 @@ private fun DoshaSummaryCard(
             Text(
                 text = title,
                 color = Color.White,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
@@ -661,16 +783,17 @@ private fun DoshaSummaryCard(
                     .background(accent.copy(alpha = 0.16f))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
-                Text(text = badge, color = accent, fontSize = 9.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text(text = badge, color = accent, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
-        Text(text = summary, color = AstroTextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+        Text(text = summary, color = AstroTextSecondary, fontSize = 16.sp, lineHeight = 22.sp)
         details.forEach { d ->
-            Text(text = "• $d", color = AstroTextMuted, fontSize = 11.sp)
+            Text(text = "• $d", color = AstroTextMuted, fontSize = 14.sp)
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun JaiminiAndKpPanel(chart: NatalChart) {
     val lang = LocalAppLanguage.current
@@ -684,6 +807,11 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
             .testTag("jaimini_and_kp_panel"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        BeginnerGuideBanner(
+            title = "Jaimini & KP Systems Explained Simply",
+            whatItIs = "Jaimini highlights your Atmakaraka (the planet with the highest degree, linked with personal purpose), Chara Karakas (life-role planets), and Ishta Devata (traditional guiding focus). KP (Krishnamurti Paddhati) refines timing with three planet layers: RL = Sign Lord (Rashi Lord), NL = Star Lord (Nakshatra Lord), SL = Sub Lord, and KP Horary (#1–249) for question-based checks.",
+            whyItMatters = "These are traditional alternative lenses to cross-check themes in your chart."
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -696,32 +824,32 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
             Text(
                 text = ChartsUiTranslations.panelJaiminiHeader(lang),
                 color = OrangeAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = ishta.primaryDeity,
                 color = Color.White,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontDisplay
             )
             Text(
                 text = "${appT("charts.atmakaraka")}: ${LocaleUtils.translatePlanet(ishta.atmakaraka, lang)} • ${LocaleUtils.translateSign(ishta.karakamsaSign, lang)} • XII: ${LocaleUtils.translateSign(ishta.twelfthFromKarakamsaSign, lang)} (${LocaleUtils.translatePlanet(ishta.guidingPlanet, lang)})",
                 color = AstroPrimary,
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = ishta.mantra,
                 color = Color(0xFFE6D3A7),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = ishta.spiritualPath,
                 color = AstroTextSecondary,
-                fontSize = 12.sp
+                fontSize = 16.sp
             )
         }
 
@@ -737,8 +865,8 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
             Text(
                 text = ChartsPanelTranslations.charaKarakasHeader(lang),
                 color = AstroPrimary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
             karakas.forEach { k ->
                 Row(
@@ -754,26 +882,26 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
                         Text(
                             text = "${k.code} • ${k.sanskritName} (${k.title})",
                             color = Color.White,
-                            fontSize = 12.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = k.signification,
                             color = AstroTextMuted,
-                            fontSize = 11.sp
+                            fontSize = 14.sp
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = "${LocaleUtils.translatePlanet(k.planet, lang)} • ${LocaleUtils.translateSign(k.sign, lang)}",
                             color = EmeraldGreen,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${k.formattedDegree} • ${appT("charts.house")} ${LocaleUtils.formatInt(k.house, lang)}",
                             color = OrangeAccent,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontMono
                         )
                     }
@@ -793,8 +921,8 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
             Text(
                 text = ChartsPanelTranslations.kpSubLordsHeader(lang),
                 color = OrangeAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
             kpSubLords.forEach { item ->
                 Column(
@@ -805,15 +933,18 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(text = LocaleUtils.translatePlanet(item.body, lang), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                        Text(text = "${item.degreeFormatted} • ${LocaleUtils.translateNakshatra(item.nakshatra, lang)}", color = AstroTextMuted, fontSize = 10.5.sp)
+                        Text(text = LocaleUtils.translatePlanet(item.body, lang), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 8.dp))
+                        Text(text = "${item.degreeFormatted} • ${LocaleUtils.translateNakshatra(item.nakshatra, lang)}", color = AstroTextMuted, fontSize = 14.sp)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         KpPill("RL: ${LocaleUtils.translatePlanet(item.signLord, lang)}", AstroTextSecondary)
                         KpPill("NL: ${LocaleUtils.translatePlanet(item.starLord, lang)}", AstroPrimary)
                         KpPill("SL: ${LocaleUtils.translatePlanet(item.subLord, lang)}", OrangeAccent)
@@ -844,13 +975,13 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
             Text(
                 text = ChartsPanelTranslations.kpHoraryHeader(lang),
                 color = OrangeAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(1, 27, 108, 144, 249).forEach { preset ->
                     val active = selectedHoraryNumber == preset
@@ -865,8 +996,8 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
                         Text(
                             text = "#${LocaleUtils.formatInt(preset, lang)}",
                             color = if (active) Color.White else AstroTextSecondary,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
                     }
@@ -875,7 +1006,7 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -888,15 +1019,18 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                         .testTag("kp_horary_prev_btn")
                 ) {
-                    Text("− ${appT("common.back")}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("− ${appT("common.back")}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
                 Text(
                     text = "#${LocaleUtils.formatInt(horaryResult.horaryNumber, lang)}/249 • ${horaryResult.startingDegree}° (${LocaleUtils.translateSign(horaryResult.sign, lang)})",
                     color = Color.White,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontMono,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.weight(1f)
                 )
                 Box(
                     modifier = Modifier
@@ -908,7 +1042,7 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
                         .padding(horizontal = 10.dp, vertical = 6.dp)
                         .testTag("kp_horary_next_btn")
                 ) {
-                    Text("${appT("common.next")} +", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text("${appT("common.next")} +", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
 
@@ -928,36 +1062,42 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
                     Text(
                         text = LocaleUtils.translateNakshatra(horaryResult.nakshatra, lang),
                         color = EmeraldGreen,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "${appT("charts.sign")}: ${LocaleUtils.translateSign(horaryResult.sign, lang)} (${LocaleUtils.translatePlanet(horaryResult.signLord, lang)})",
                         color = AstroTextMuted,
-                        fontSize = 10.5.sp
+                        fontSize = 14.sp
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    KpPill("RL: ${LocaleUtils.translatePlanet(horaryResult.signLord, lang)}", AstroTextSecondary)
-                    KpPill("NL: ${LocaleUtils.translatePlanet(horaryResult.starLord, lang)}", AstroPrimary)
-                    KpPill("SL: ${LocaleUtils.translatePlanet(horaryResult.subLord, lang)}", OrangeAccent)
+                    KpPill("Sign Lord (RL): ${LocaleUtils.translatePlanet(horaryResult.signLord, lang)}", AstroTextSecondary)
+                    KpPill("Star Lord (NL): ${LocaleUtils.translatePlanet(horaryResult.starLord, lang)}", AstroPrimary)
+                    KpPill("Sub Lord (SL): ${LocaleUtils.translatePlanet(horaryResult.subLord, lang)}", OrangeAccent)
                 }
             }
 
             Text(
                 text = horaryResult.guidance,
                 color = AstroTextSecondary,
-                fontSize = 11.5.sp,
-                lineHeight = 16.sp
+                fontSize = 14.sp,
+                lineHeight = 19.sp
             )
 
             HorizontalDivider(color = PanelBorder)
 
             Text(
-                text = "✦ KP RP (${rulingPlanets.calculatedAt} UTC)",
+                text = "✦ KP Current Ruling Planets (RP • ${rulingPlanets.calculatedAt} UTC)",
                 color = AstroPrimary,
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Planets traditionally associated with the current moment (Star Lord = NL, Sub Lord = SL).",
+                color = AstroTextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
             Row(
                 modifier = Modifier
@@ -966,8 +1106,8 @@ fun JaiminiAndKpPanel(chart: NatalChart) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 KpPill("${appT("common.day")}: ${LocaleUtils.translatePlanet(rulingPlanets.dayLord, lang)}", EmeraldGreen)
-                KpPill("${LocaleUtils.translatePlanet("Moon", lang)} NL/SL: ${LocaleUtils.translatePlanet(rulingPlanets.moonStarLord, lang)}/${LocaleUtils.translatePlanet(rulingPlanets.moonSubLord, lang)}", AstroPrimary)
-                KpPill("Lagna NL/SL: ${LocaleUtils.translatePlanet(rulingPlanets.ascendantStarLord, lang)}/${LocaleUtils.translatePlanet(rulingPlanets.ascendantSubLord, lang)}", OrangeAccent)
+                KpPill("${LocaleUtils.translatePlanet("Moon", lang)} Star/Sub: ${LocaleUtils.translatePlanet(rulingPlanets.moonStarLord, lang)}/${LocaleUtils.translatePlanet(rulingPlanets.moonSubLord, lang)}", AstroPrimary)
+                KpPill("Ascendant Star/Sub: ${LocaleUtils.translatePlanet(rulingPlanets.ascendantStarLord, lang)}/${LocaleUtils.translatePlanet(rulingPlanets.ascendantSubLord, lang)}", OrangeAccent)
             }
         }
     }
@@ -982,7 +1122,7 @@ private fun KpPill(label: String, color: Color) {
             .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 3.dp)
     ) {
-        Text(text = label, color = color, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(text = label, color = color, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
@@ -1005,6 +1145,11 @@ fun AshtakavargaPanel(chart: NatalChart) {
             .testTag("ashtakavarga_panel"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        BeginnerGuideBanner(
+            title = "Understanding Ashtakavarga & Bindus",
+            whatItIs = "Ashtakavarga is a traditional point-scoring table. Bindus are support points (from 0 to 8 per planet, combined into a sign total called SAV — Sarvashtakavarga). As a quick rule of thumb: 28+ points in a sign is traditionally strong, 30+ is very supportive, and under 25 means slower progress requiring steady effort.",
+            whyItMatters = "BAV (Bhinnashtakavarga) breaks the points down planet by planet so you can see which signs feel naturally easier."
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1023,13 +1168,13 @@ fun AshtakavargaPanel(chart: NatalChart) {
                     Text(
                         text = ChartsUiTranslations.panelSavHeader(lang),
                         color = OrangeAccent,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = savSummary,
                         color = AstroTextSecondary,
-                        fontSize = 11.5.sp
+                        fontSize = 14.sp
                     )
                 }
                 Box(
@@ -1041,8 +1186,8 @@ fun AshtakavargaPanel(chart: NatalChart) {
                     Text(
                         text = savTotal,
                         color = EmeraldGreen,
-                        fontSize = 10.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
                 }
@@ -1064,9 +1209,9 @@ fun AshtakavargaPanel(chart: NatalChart) {
                     Text(
                         text = LocaleUtils.translateSign(sign, lang).take(3).uppercase(),
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(36.dp)
+                        modifier = Modifier.widthIn(min = 44.dp)
                     )
                     Box(
                         modifier = Modifier
@@ -1086,10 +1231,10 @@ fun AshtakavargaPanel(chart: NatalChart) {
                     Text(
                         text = LocaleUtils.formatInt(bindus, lang),
                         color = barColor,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontMono,
-                        modifier = Modifier.width(26.dp)
+                        modifier = Modifier.widthIn(min = 32.dp)
                     )
                 }
             }
@@ -1107,8 +1252,8 @@ fun AshtakavargaPanel(chart: NatalChart) {
             Text(
                 text = ChartsPanelTranslations.bavHeader(lang),
                 color = AstroPrimary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
             Row(
                 modifier = Modifier
@@ -1116,22 +1261,23 @@ fun AshtakavargaPanel(chart: NatalChart) {
                     .horizontalScroll(rememberScrollState())
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(appT("charts.planet").uppercase(), color = AstroTextMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(64.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(appT("charts.planet").uppercase(), color = AstroTextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.widthIn(min = 84.dp))
                         ashtakavarga.signs.forEach { s ->
-                            Text(LocaleUtils.translateSign(s, lang).take(2).uppercase(), color = OrangeAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(24.dp))
+                            Text(LocaleUtils.translateSign(s, lang).take(2).uppercase(), color = OrangeAccent, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.widthIn(min = 34.dp))
                         }
                     }
                     ashtakavarga.bavMatrix.forEach { (planetName, rowBindus) ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(LocaleUtils.translatePlanet(planetName, lang), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(64.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(LocaleUtils.translatePlanet(planetName, lang), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.widthIn(min = 84.dp))
                             rowBindus.forEach { b ->
                                 Text(
                                     text = LocaleUtils.formatInt(b, lang),
                                     color = if (b >= 5) EmeraldGreen else AstroTextSecondary,
-                                    fontSize = 11.sp,
+                                    fontSize = 14.sp,
                                     fontFamily = FontMono,
-                                    modifier = Modifier.width(24.dp)
+                                    maxLines = 1,
+                                    modifier = Modifier.widthIn(min = 34.dp)
                                 )
                             }
                         }
@@ -1142,6 +1288,7 @@ fun AshtakavargaPanel(chart: NatalChart) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BhavaChalitAspectsTransitsPanel(
     chart: NatalChart,
@@ -1158,6 +1305,11 @@ fun BhavaChalitAspectsTransitsPanel(
             .testTag("bhava_aspects_transits_panel"),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        BeginnerGuideBanner(
+            title = "Strengths, Angles & Today's Sky Explained",
+            whatItIs = "This tab groups 5 classic tools: Shadbala (planet strength score in Rupas; S = Position, D = Direction, K = Time strength), Sudarshana Chakra (3-view summary from Ascendant, Moon, and Sun), Bhava Chalit (exact house boundary check), Aspects (angles between planets), and Transits (where planets are today compared to your birth chart).",
+            whyItMatters = "Together, they show which planets feel stronger in traditional calculations and how current sky movements compare with your birth chart."
+        )
         // 1. Shadbala Six-Fold Planetary Strength Table & Rupas
         Column(
             modifier = Modifier
@@ -1172,8 +1324,14 @@ fun BhavaChalitAspectsTransitsPanel(
             Text(
                 text = ChartsUiTranslations.shadbalaHeader(lang),
                 color = EmeraldGreen,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Score shown in Rupas (strength units vs required minimum). S = Position, D = Direction, K = Time strength.",
+                color = AstroTextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
             shadbalaRows.forEach { row ->
                 val isStrong = row.totalRupas >= row.requiredRupas
@@ -1194,13 +1352,13 @@ fun BhavaChalitAspectsTransitsPanel(
                         Text(
                             text = "${LocaleUtils.translatePlanet(row.planet, lang)} (${row.totalRupas} / ${row.requiredRupas})",
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${LocaleUtils.formatPercent(row.percentage, lang)} • S ${row.sthanaBala} | D ${row.digBala} | K ${row.kalaBala}",
                             color = barColor,
-                            fontSize = 10.5.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontMono,
                             fontWeight = FontWeight.Bold
                         )
@@ -1248,13 +1406,13 @@ fun BhavaChalitAspectsTransitsPanel(
             Text(
                 text = ChartsUiTranslations.sudarshanaHeader(lang),
                 color = AstroPrimary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = "${LocaleUtils.translatePlanet("Ascendant", lang)} (${LocaleUtils.translateSign(chart.ascendant.sign, lang)}) • ${LocaleUtils.translatePlanet("Moon", lang)} (${LocaleUtils.translateSign(moonSign, lang)}) • ${LocaleUtils.translatePlanet("Sun", lang)} (${LocaleUtils.translateSign(sunSign, lang)})",
                 color = AstroTextSecondary,
-                fontSize = 11.sp
+                fontSize = 14.sp
             )
             Row(
                 modifier = Modifier
@@ -1269,34 +1427,34 @@ fun BhavaChalitAspectsTransitsPanel(
                     val suryaSign = allSigns[(suryaStart + hIdx) % 12]
                     Column(
                         modifier = Modifier
-                            .width(92.dp)
+                            .widthIn(min = 116.dp)
                             .clip(RoundedCornerShape(10.dp))
                             .background(Color(0xFF12141C))
                             .border(1.dp, PanelBorder, RoundedCornerShape(10.dp))
-                            .padding(8.dp),
+                            .padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Text(
                             text = "${appT("charts.house").uppercase()} ${LocaleUtils.formatInt(houseNum, lang)}",
                             color = OrangeAccent,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${LocaleUtils.translatePlanet("Ascendant", lang)}: ${LocaleUtils.translateSign(lagnaSign, lang).take(3)}",
                             color = Color.White,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${LocaleUtils.translatePlanet("Moon", lang)}: ${LocaleUtils.translateSign(chandraSign, lang).take(3)}",
                             color = AstroPrimary,
-                            fontSize = 10.5.sp
+                            fontSize = 14.sp
                         )
                         Text(
                             text = "${LocaleUtils.translatePlanet("Sun", lang)}: ${LocaleUtils.translateSign(suryaSign, lang).take(3)}",
                             color = EmeraldGreen,
-                            fontSize = 10.5.sp
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -1314,8 +1472,14 @@ fun BhavaChalitAspectsTransitsPanel(
             Text(
                 text = ChartsUiTranslations.panelBhavaHeader(lang),
                 color = OrangeAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Checks each house's exact degree boundaries. If a planet sits near a border, it can shift houses here compared with the main chart.",
+                color = AstroTextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
             bhavaHouses.forEach { bh ->
                 Row(
@@ -1331,20 +1495,20 @@ fun BhavaChalitAspectsTransitsPanel(
                         Text(
                             text = "${appT("charts.house")} ${LocaleUtils.formatInt(bh.house, lang)} • ${bh.signSymbol} ${LocaleUtils.translateSign(bh.sign, lang)}",
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = "${bh.startDegree}° → ${bh.endDegree}° (${bh.cuspMidDegree}°)",
                             color = AstroTextMuted,
-                            fontSize = 10.5.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontMono
                         )
                     }
                     Text(
                         text = bh.bhavaPlanets.joinToString(", ") { LocaleUtils.translatePlanet(it, lang) }.ifEmpty { "—" },
                         color = if (bh.shiftedPlanets.isNotEmpty()) OrangeAccent else EmeraldGreen,
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1363,8 +1527,14 @@ fun BhavaChalitAspectsTransitsPanel(
             Text(
                 text = ChartsUiTranslations.aspectsHeader(lang),
                 color = AstroPrimary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Angles between two planets at birth. Smaller orb (degree gap) means the angle is closer and traditionally felt more strongly.",
+                color = AstroTextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
             chart.aspects.forEach { aspect ->
                 val badgeColor = if (aspect.isHarmonious) AstroPrimary else Color(0xFFC24E78)
@@ -1376,25 +1546,27 @@ fun BhavaChalitAspectsTransitsPanel(
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = "${LocaleUtils.translatePlanet(aspect.planet1, lang)} ${aspect.symbol} ${aspect.type} ${LocaleUtils.translatePlanet(aspect.planet2, lang)}",
                             color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(end = 8.dp)
                         )
                         Text(
                             text = "${aspect.orb}° • ${if (aspect.isHarmonious) ChartsUiTranslations.wheelLegendHarmonious(lang) else ChartsUiTranslations.wheelLegendChallenging(lang)}",
                             color = badgeColor,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
-                    Text(text = aspect.description, color = AstroTextSecondary, fontSize = 11.5.sp)
+                    Text(text = aspect.description, color = AstroTextSecondary, fontSize = 14.sp)
                 }
             }
         }
@@ -1411,8 +1583,14 @@ fun BhavaChalitAspectsTransitsPanel(
             Text(
                 text = ChartsUiTranslations.transitsHeader(lang),
                 color = EmeraldGreen,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Current sky planets compared with your birth chart. Tap any transit to ask the AI astrologer about it.",
+                color = AstroTextSecondary,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold
             )
             transits.forEach { tr ->
                 Column(
@@ -1431,15 +1609,15 @@ fun BhavaChalitAspectsTransitsPanel(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(text = tr.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text(text = tr.peakDate, color = OrangeAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(text = tr.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(text = tr.peakDate, color = OrangeAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                     Text(
                         text = "${LocaleUtils.translatePlanet(tr.transitPlanet, lang)} (${LocaleUtils.translateSign(tr.transitSign, lang)}) • ${tr.aspectType} • ${tr.natalTarget}",
                         color = AstroPrimary,
-                        fontSize = 11.sp
+                        fontSize = 14.sp
                     )
-                    Text(text = tr.summary, color = AstroTextSecondary, fontSize = 11.5.sp)
+                    Text(text = tr.summary, color = AstroTextSecondary, fontSize = 14.sp)
                 }
             }
         }
@@ -1452,18 +1630,20 @@ fun BirthChartDownloadModal(
     onClose: () -> Unit,
     profile: BirthProfile,
     chart: NatalChart,
-    isFreePlan: Boolean,
-    onNavigateUpgrade: () -> Unit,
+    isAuthenticated: Boolean,
+    ownerUid: String?,
+    onOpenSignIn: () -> Unit,
+    onOpenCreateAccount: () -> Unit,
     onPdfGenerated: ((File) -> Unit)? = null
 ) {
     if (!isOpen) return
     val context = LocalContext.current
     val lang = LocalAppLanguage.current
-    var exportedFile by remember { mutableStateOf<File?>(null) }
-    var statusMessage by remember { mutableStateOf<String?>(null) }
-    val (btnDownloadLabel, btnShareLabel) = ChartsPanelTranslations.pdfUnlockShare(isFreePlan, lang)
-
+    var exportedFile by remember(ownerUid, profile.id) { mutableStateOf<File?>(null) }
+    var statusMessage by remember(ownerUid, profile.id) { mutableStateOf<String?>(null) }
+    var errorMessage by remember(ownerUid, profile.id) { mutableStateOf<String?>(null) }
     val shareText = appT("common.share")
+
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -1487,218 +1667,259 @@ fun BirthChartDownloadModal(
                     Text(
                         text = ChartsPanelTranslations.pdfModalEyebrow(lang),
                         color = OrangeAccent,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     )
                     Text(
                         text = ChartsPanelTranslations.pdfModalTitle(profile.name, lang),
                         color = Color.White,
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.Bold
                     )
                 }
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(40.dp)
                         .clip(CircleShape)
                         .background(Color.White.copy(alpha = 0.08f))
                         .clickable(onClick = onClose)
                         .testTag("close_birth_chart_modal_button"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = appT("common.close"), tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Close, contentDescription = appT("common.close"), tint = Color.White, modifier = Modifier.size(18.dp))
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF1A1524))
-                    .border(1.dp, PanelBorder, RoundedCornerShape(12.dp))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = "${BirthChartPdfGenerator.DEFAULT_FILE_NAME} • A4 (4)",
-                    color = AstroPrimary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontMono
-                )
-                Text(
-                    text = ChartsPanelTranslations.pdfModalOutline(lang),
-                    color = AstroTextSecondary,
-                    fontSize = 11.5.sp,
-                    lineHeight = 17.sp
-                )
-            }
-
-            if (isFreePlan) {
-                Row(
+            if (!isAuthenticated) {
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(OrangeAccent.copy(alpha = 0.12f))
                         .border(1.dp, OrangeAccent.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.Lock, contentDescription = null, tint = OrangeAccent, modifier = Modifier.size(20.dp))
-                    Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = OrangeAccent, modifier = Modifier.size(22.dp))
                         Text(
-                            text = appT("charts.pdf_locked_title"),
+                            text = "Sign in to unlock your Birth Chart PDF.",
                             color = Color.White,
-                            fontSize = 12.5.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
+                    }
+                    Text(
+                        text = "Birth Chart PDF generation is available free with any registered AstroRashi account.",
+                        color = AstroTextSecondary,
+                        fontSize = 14.sp,
+                        lineHeight = 19.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Brush.horizontalGradient(listOf(Color(0xFFF97316), Color(0xFFEA580C))))
+                            .clickable {
+                                onClose()
+                                onOpenSignIn()
+                            }
+                            .padding(vertical = 12.dp)
+                            .testTag("modal_sign_in_pdf_button"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Sign In", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFF1B2234))
+                            .border(1.dp, AstroPrimary.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                onClose()
+                                onOpenCreateAccount()
+                            }
+                            .padding(vertical = 12.dp, horizontal = 8.dp)
+                            .testTag("modal_create_account_pdf_button"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("Create Free Account", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF1A1524))
+                        .border(1.dp, PanelBorder, RoundedCornerShape(12.dp))
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "${BirthChartPdfGenerator.DEFAULT_FILE_NAME} • A4 (4)",
+                        color = AstroPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontMono
+                    )
+                    Text(
+                        text = ChartsPanelTranslations.pdfModalOutline(lang),
+                        color = AstroTextSecondary,
+                        fontSize = 14.sp,
+                        lineHeight = 19.sp
+                    )
+                }
+
+                if (errorMessage != null) {
+                    Text(
+                        text = errorMessage ?: "",
+                        color = RoseBadge,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (statusMessage != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(EmeraldGreen.copy(alpha = 0.15f))
+                            .border(1.dp, EmeraldGreen.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                            .padding(10.dp)
+                            .testTag("pdf_export_status_banner"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(18.dp))
                         Text(
-                            text = appT("charts.pdf_locked_desc"),
-                            color = AstroTextSecondary,
-                            fontSize = 11.sp
+                            text = statusMessage ?: "",
+                            color = EmeraldGreen,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
-            }
 
-            if (statusMessage != null) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(EmeraldGreen.copy(alpha = 0.15f))
-                        .border(1.dp, EmeraldGreen.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
-                        .padding(10.dp)
-                        .testTag("pdf_export_status_banner"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(18.dp))
-                    Text(
-                        text = statusMessage ?: "",
-                        color = EmeraldGreen,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFFF97316), Color(0xFFEA580C))
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(Color(0xFFF97316), Color(0xFFEA580C))
+                                )
                             )
+                            .clickable {
+                                try {
+                                    errorMessage = null
+                                    val file = BirthChartPdfGenerator.generateFullBirthChartPdf(
+                                        context = context,
+                                        profile = profile,
+                                        chart = chart,
+                                        fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME,
+                                        ownerUid = ownerUid,
+                                        isAuthenticated = true
+                                    )
+                                    exportedFile = file
+                                    statusMessage = "${file.name} (${(file.length() / 1024).coerceAtLeast(1)} KB)"
+                                    onPdfGenerated?.invoke(file)
+                                } catch (sec: SecurityException) {
+                                    errorMessage = sec.message ?: "Authentication required."
+                                }
+                            }
+                            .padding(vertical = 12.dp)
+                            .testTag("confirm_generate_pdf_button"),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Download,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
                         )
-                        .clickable {
-                            if (isFreePlan) {
-                                onClose()
-                                onNavigateUpgrade()
-                                return@clickable
-                            }
-                            val file = BirthChartPdfGenerator.generateFullBirthChartPdf(
-                                context = context,
-                                profile = profile,
-                                chart = chart,
-                                fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME
-                            )
-                            exportedFile = file
-                            statusMessage = "${file.name} (${file.length() / 1024} KB)"
-                            onPdfGenerated?.invoke(file)
-                        }
-                        .padding(vertical = 12.dp)
-                        .testTag("confirm_generate_pdf_button"),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = if (isFreePlan) Icons.Default.Lock else Icons.Default.Download,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = if (isFreePlan) appT("common.premium_only") else appT("charts.download_pdf_unlocked"),
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                }
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = appT("charts.download_pdf_unlocked"),
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF1B2234))
-                        .border(1.dp, AstroPrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
-                        .clickable {
-                            if (isFreePlan) {
-                                onClose()
-                                onNavigateUpgrade()
-                                return@clickable
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0xFF1B2234))
+                            .border(1.dp, AstroPrimary.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                try {
+                                    errorMessage = null
+                                    val file = exportedFile ?: BirthChartPdfGenerator.generateFullBirthChartPdf(
+                                        context = context,
+                                        profile = profile,
+                                        chart = chart,
+                                        fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME,
+                                        ownerUid = ownerUid,
+                                        isAuthenticated = true
+                                    ).also {
+                                        exportedFile = it
+                                        onPdfGenerated?.invoke(it)
+                                    }
+                                    statusMessage = "$shareText: ${file.name}"
+                                    BirthChartPdfGenerator.shareBirthChartPdf(
+                                        context = context,
+                                        pdfFile = file,
+                                        profileName = profile.name,
+                                        ownerUid = ownerUid,
+                                        isAuthenticated = true
+                                    )
+                                } catch (sec: SecurityException) {
+                                    errorMessage = sec.message ?: "Authentication required."
+                                }
                             }
-                            val file = exportedFile ?: BirthChartPdfGenerator.generateFullBirthChartPdf(
-                                context = context,
-                                profile = profile,
-                                chart = chart,
-                                fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME
-                            ).also {
-                                exportedFile = it
-                                onPdfGenerated?.invoke(it)
-                            }
-                            statusMessage = "$shareText: ${file.name}"
-                            BirthChartPdfGenerator.shareBirthChartPdf(context, file, profile.name)
-                        }
-                        .padding(vertical = 12.dp)
-                        .testTag("share_birth_chart_pdf_button"),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = if (isFreePlan) Icons.Default.Lock else Icons.Default.Share,
-                        contentDescription = null,
-                        tint = AstroPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = btnShareLabel,
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            if (isFreePlan) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White.copy(alpha = 0.06f))
-                        .clickable {
-                            onClose()
-                            onNavigateUpgrade()
-                        }
-                        .padding(vertical = 10.dp)
-                        .testTag("modal_upgrade_plan_button"),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = "${appT("common.upgrade_now")} →",
-                        color = Color(0xFFE6D3A7),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                            .padding(vertical = 12.dp)
+                            .testTag("share_birth_chart_pdf_button"),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            tint = AstroPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = appT("charts.share_pdf"),
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
         }

@@ -87,6 +87,38 @@ object LifeReportPdfGenerator {
         data class Spacer(override val height: Float) : PdfElement
     }
 
+    private const val PRIVATE_PDF_DIR = "private_life_report_pdfs"
+
+    private fun sanitizeOwnerFolder(uid: String): String {
+        return uid.trim().replace(Regex("[^a-zA-Z0-9_\\-]"), "_").take(80)
+    }
+
+    fun getUserPrivatePdfDir(context: Context, safeOwnerUid: String): File {
+        val dir = File(File(context.cacheDir, PRIVATE_PDF_DIR), safeOwnerUid)
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun clearPrivatePdfCache(context: Context?, specificOwnerUid: String? = null) {
+        if (context == null) return
+        try {
+            val root = File(context.cacheDir, PRIVATE_PDF_DIR)
+            if (specificOwnerUid != null) {
+                val userDir = File(root, sanitizeOwnerFolder(specificOwnerUid))
+                if (userDir.exists()) userDir.deleteRecursively()
+            } else {
+                if (root.exists()) root.deleteRecursively()
+                // Remove legacy shared cached files so guests cannot discover old exports.
+                context.cacheDir.listFiles()?.forEach { file ->
+                    if (file.isFile && file.name.startsWith("AstroNex_Report_") && file.name.endsWith(".pdf", ignoreCase = true)) {
+                        file.delete()
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     fun defaultFileName(profileName: String, reportTitle: String): String {
         val safeName = profileName.replace(Regex("[^a-zA-Z0-9_-]"), "_")
         val safeTitle = reportTitle.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(30)
@@ -97,11 +129,17 @@ object LifeReportPdfGenerator {
         context: Context,
         profile: BirthProfile,
         reportId: String,
-        fileName: String = ""
+        fileName: String = "",
+        ownerUid: String? = null,
+        isAuthenticated: Boolean = false
     ): File {
+        val safeOwner = BirthChartPdfGenerator.requireAuthorizedOwnerUid(context, ownerUid, isAuthenticated)
         val report = ReportsEngine.generateFullReport(profile, reportId)
-        val actualFileName = fileName.ifBlank { defaultFileName(profile.name, report.title) }
-        val outputFile = File(context.cacheDir, actualFileName)
+        val rawFileName = fileName.ifBlank { defaultFileName(profile.name, report.title) }
+        val safeFileName = rawFileName.substringAfterLast('/').substringAfterLast('\\')
+            .takeIf { it.isNotBlank() && it.endsWith(".pdf", ignoreCase = true) }
+            ?: defaultFileName(profile.name, report.title)
+        val outputFile = File(getUserPrivatePdfDir(context, safeOwner), safeFileName)
 
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#1E293B")

@@ -8,6 +8,38 @@ import java.io.FileOutputStream
 
 object LifeReportDocGenerator {
 
+    private const val PRIVATE_DOC_DIR = "private_life_report_docs"
+
+    private fun sanitizeOwnerFolder(uid: String): String {
+        return uid.trim().replace(Regex("[^a-zA-Z0-9_\\-]"), "_").take(80)
+    }
+
+    fun getUserPrivateDocDir(context: Context, safeOwnerUid: String): File {
+        val dir = File(File(context.cacheDir, PRIVATE_DOC_DIR), safeOwnerUid)
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    fun clearPrivateDocCache(context: Context?, specificOwnerUid: String? = null) {
+        if (context == null) return
+        try {
+            val root = File(context.cacheDir, PRIVATE_DOC_DIR)
+            if (specificOwnerUid != null) {
+                val userDir = File(root, sanitizeOwnerFolder(specificOwnerUid))
+                if (userDir.exists()) userDir.deleteRecursively()
+            } else {
+                if (root.exists()) root.deleteRecursively()
+                // Remove legacy shared cached files so guests cannot discover old exports.
+                context.cacheDir.listFiles()?.forEach { file ->
+                    if (file.isFile && file.name.startsWith("AstroNex_Report_") && file.name.endsWith(".doc", ignoreCase = true)) {
+                        file.delete()
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     fun defaultFileName(profileName: String, reportTitle: String): String {
         val safeName = profileName.replace(Regex("[^a-zA-Z0-9_-]"), "_")
         val safeTitle = reportTitle.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(30)
@@ -18,11 +50,17 @@ object LifeReportDocGenerator {
         context: Context,
         profile: BirthProfile,
         reportId: String,
-        fileName: String = ""
+        fileName: String = "",
+        ownerUid: String? = null,
+        isAuthenticated: Boolean = false
     ): File {
+        val safeOwner = BirthChartPdfGenerator.requireAuthorizedOwnerUid(context, ownerUid, isAuthenticated)
         val report = ReportsEngine.generateFullReport(profile, reportId)
-        val actualFileName = fileName.ifBlank { defaultFileName(profile.name, report.title) }
-        val outputFile = File(context.cacheDir, actualFileName)
+        val rawFileName = fileName.ifBlank { defaultFileName(profile.name, report.title) }
+        val safeFileName = rawFileName.substringAfterLast('/').substringAfterLast('\\')
+            .takeIf { it.isNotBlank() && it.endsWith(".doc", ignoreCase = true) }
+            ?: defaultFileName(profile.name, report.title)
+        val outputFile = File(getUserPrivateDocDir(context, safeOwner), safeFileName)
 
         val htmlContent = buildHtmlDocument(profile, report)
         FileOutputStream(outputFile).use { fos ->

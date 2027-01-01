@@ -642,7 +642,7 @@ object VedicCalculators {
                 val todayStr = try { java.time.LocalDate.now().toString() } catch (_: Exception) { "2026-04-06" }
                 val gowri = AstrologyCalculator.calculateGowriPanchangam(todayStr, profile.latitude, profile.longitude, profile.timezone)
                 ToolOutputSection(
-                    headline = "Gowri Panchangam (${gowri.dayPeriods.count { it.nature == "Auspicious" }} Good Daytime Windows)",
+                    headline = "Gowri Calendar Timings (${gowri.dayPeriods.count { it.nature == "Auspicious" }} Good Daytime Windows)",
                     statusColorKey = "green",
                     metrics = listOf("Day Windows" to "8 Slots", "Night Windows" to "8 Slots"),
                     findings = gowri.dayPeriods.map { "${it.name}: ${it.startTime}–${it.endTime} (${it.nature} — ${it.bestFor})" }

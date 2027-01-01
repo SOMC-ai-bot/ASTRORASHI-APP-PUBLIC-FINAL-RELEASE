@@ -47,14 +47,14 @@ fun ReportDiagramCard(
             Text(
                 text = spec.title,
                 color = MysticGold,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = spec.caption,
                 color = AstroTextSecondary,
-                fontSize = 11.sp,
-                lineHeight = 15.sp
+                fontSize = 14.sp,
+                lineHeight = 19.sp
             )
         }
 
@@ -114,13 +114,13 @@ private fun ShadbalaBarDiagram(rows: List<ShadbalaRow>) {
                     Text(
                         text = row.planet,
                         color = Color.White,
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = "${row.totalRupas} / ${row.requiredRupas} Rupas (${row.percentage}%)",
                         color = barColor,
-                        fontSize = 10.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -190,7 +190,7 @@ private fun AshtakavargaBarDiagram(av: AshtakavargaResult) {
                         Text(
                             text = score.toString(),
                             color = Color.White,
-                            fontSize = 9.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(2.dp))
@@ -205,7 +205,7 @@ private fun AshtakavargaBarDiagram(av: AshtakavargaResult) {
                         Text(
                             text = sign.take(2),
                             color = AstroTextSecondary,
-                            fontSize = 9.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -215,7 +215,7 @@ private fun AshtakavargaBarDiagram(av: AshtakavargaResult) {
         Text(
             text = "Dashed line = 28-bindu neutral threshold • Peak: ${av.strongestSign} • Caution: ${av.weakestSign} (Total ${av.totalBindus})",
             color = AstroTextMuted,
-            fontSize = 10.sp
+            fontSize = 14.sp
         )
     }
 }
@@ -259,8 +259,8 @@ private fun DashaTimelineBarDiagram(dasha: VimshottariDashaData) {
                         Text(
                             text = m.lord.take(2),
                             color = Color.White,
-                            fontSize = 8.5.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -298,8 +298,8 @@ private fun DashaTimelineBarDiagram(dasha: VimshottariDashaData) {
                             Text(
                                 text = "${m.lord.take(3)} ${m.durationYears.roundToInt()}y${if (m.isCurrent) "*" else ""}",
                                 color = if (m.isCurrent) Color.White else AstroTextSecondary,
-                                fontSize = 9.5.sp,
-                                fontWeight = if (m.isCurrent) FontWeight.Bold else FontWeight.Medium
+                                fontSize = 14.sp,
+                                fontWeight = if (m.isCurrent) FontWeight.Bold else FontWeight.SemiBold
                             )
                         }
                     }
@@ -322,7 +322,7 @@ private fun TransitMatrixDiagram(transits: List<TransitEvent>) {
             Text(
                 text = "Slow outer transits maintain balanced neutral angles today.",
                 color = AstroTextSecondary,
-                fontSize = 11.sp
+                fontSize = 14.sp
             )
             return@Column
         }
@@ -349,21 +349,21 @@ private fun TransitMatrixDiagram(transits: List<TransitEvent>) {
                     Text(
                         text = "${tr.transitPlanet} in ${tr.transitSign}",
                         color = Color.White,
-                        fontSize = 11.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = tr.intensity,
                         color = pillColor,
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
                 Text(
                     text = "${tr.aspectType} • ${tr.summary}",
                     color = AstroTextSecondary,
-                    fontSize = 10.5.sp,
-                    lineHeight = 14.sp
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp
                 )
             }
         }
@@ -388,15 +388,15 @@ private fun AshtakootComparisonDiagram(match: KundliMatchResult) {
             Text(
                 text = "${match.personA.name} (${match.personA.moonSign}) vs ${match.personB.name}",
                 color = Color.White,
-                fontSize = 10.5.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
             Text(
                 text = "${match.totalScore}/${match.maxScore} (${match.percentage}%)",
                 color = MysticGold,
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
         }
 
@@ -411,13 +411,13 @@ private fun AshtakootComparisonDiagram(match: KundliMatchResult) {
                     Text(
                         text = "${k.koota} (${k.area})",
                         color = Color.White,
-                        fontSize = 10.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = "${k.score}/${k.maxScore}",
                         color = barColor,
-                        fontSize = 10.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -482,13 +482,13 @@ private fun LoShuGridDiagram(num: com.astronex.app.data.NumerologyResult) {
                             text = if (isPresent) digit.toString().repeat(count) else "—",
                             color = if (isPresent) MysticGold else AstroTextMuted,
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         )
                         Text(
                             text = "Pos $digit ($count)",
                             color = AstroTextSecondary,
-                            fontSize = 9.sp
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -498,7 +498,7 @@ private fun LoShuGridDiagram(num: com.astronex.app.data.NumerologyResult) {
         Text(
             text = "Active Planes: ${num.activePlanes.joinToString(" • ").ifBlank { "Individual digits" }}",
             color = AstroTextSecondary,
-            fontSize = 10.5.sp,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center
         )
     }

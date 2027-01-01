@@ -94,9 +94,12 @@ fun ChartsScreen(
     onNavigateTab: (NavTab) -> Unit,
     defaultChartStyle: String = "north",
     isAuthenticated: Boolean = false,
+    authenticatedOwnerUid: String? = null,
     hasUnsavedGuestChartEdits: Boolean = false,
     onEditActiveProfile: ((name: String, relation: String, birthDate: String, birthTime: String, birthPlace: String, latitude: Double, longitude: Double, timezone: String, gender: String?) -> Unit)? = null,
-    onSaveToProfile: (() -> String?)? = null
+    onSaveToProfile: (() -> String?)? = null,
+    onOpenSignIn: (() -> Unit)? = null,
+    onOpenCreateAccount: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val lang = LocalAppLanguage.current
@@ -107,15 +110,21 @@ fun ChartsScreen(
     var activeAnalysisTab by remember { mutableStateOf("grahas") }
     var showDownloadModal by remember { mutableStateOf(false) }
     var showAddProfileDialog by remember { mutableStateOf(false) }
-    var showEditBirthDialog by remember { mutableStateOf(false) }
+    var showEditBirthDialog by remember(isAuthenticated) { mutableStateOf(false) }
     var saveBannerMsg by remember { mutableStateOf<String?>(null) }
-    var lastExportedPdfName by remember { mutableStateOf<String?>(null) }
+    var lastExportedPdfName by remember(isAuthenticated, authenticatedOwnerUid, activeProfile.id) { mutableStateOf<String?>(null) }
+    var pdfErrorMessage by remember(isAuthenticated, authenticatedOwnerUid) { mutableStateOf<String?>(null) }
 
     val activeChart = remember(natalChart, subChartTab) {
         AstrologyCalculator.transformSubChart(natalChart, subChartTab)
     }
 
-    val canExportAndSharePdf = FeatureAccessPolicy.canExportOrShareCosmicBlueprintPdf(isAuthenticated, user.isPremium)
+    // Both signed-in Free AND signed-in Premium users unlock Birth Chart interpretations & PDFs.
+    // Guest and anonymous sessions are strictly restricted.
+    val isPermanentUser = isAuthenticated && !authenticatedOwnerUid.isNullOrBlank() &&
+        !authenticatedOwnerUid.startsWith("guest", ignoreCase = true)
+    val canViewInterpretation = FeatureAccessPolicy.canViewBirthChartInterpretation(isPermanentUser)
+    val canExportAndSharePdf = FeatureAccessPolicy.canExportOrShareBirthChartPdf(isPermanentUser)
     val isPdfLocked = !canExportAndSharePdf
     val isAdFreeOrPremium = user.isAdFree || user.isPremium
 
@@ -177,8 +186,8 @@ fun ChartsScreen(
             Text(
                 text = appT("charts.badge"),
                 color = OrangeAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
                 letterSpacing = 1.8.sp,
                 textAlign = TextAlign.Center
             )
@@ -213,8 +222,8 @@ fun ChartsScreen(
                         }
                     }
                 },
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -232,10 +241,10 @@ fun ChartsScreen(
             Text(
                 text = heroTitle,
                 color = Color.White,
-                fontSize = 27.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
                 fontFamily = FontSerif,
-                lineHeight = 33.sp,
+                lineHeight = 31.sp,
                 textAlign = TextAlign.Center
             )
 
@@ -245,7 +254,7 @@ fun ChartsScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (onEditActiveProfile != null) {
+                if (isAuthenticated && onEditActiveProfile != null) {
                     Row(
                         modifier = Modifier
                             .defaultMinSize(minHeight = 44.dp)
@@ -259,7 +268,7 @@ fun ChartsScreen(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = null, tint = OrangeAccent, modifier = Modifier.size(15.dp))
-                        Text(appT("charts.edit_birth_details"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(appT("charts.edit_birth_details"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 if (isAuthenticated && onSaveToProfile != null) {
@@ -284,7 +293,7 @@ fun ChartsScreen(
                         Text(
                             text = appT("charts.save_to_profile"),
                             color = AstroPrimary,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -301,7 +310,7 @@ fun ChartsScreen(
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                         .testTag("chart_saved_banner")
                 ) {
-                    Text(saveBannerMsg!!, color = EmeraldGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text(saveBannerMsg!!, color = EmeraldGreen, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
 
@@ -349,8 +358,8 @@ fun ChartsScreen(
                         Text(
                             text = "${profile.name} (${LocaleUtils.translateRelation(profile.relation, lang)})",
                             color = if (isActive) Color.White else AstroTextSecondary,
-                            fontSize = 11.5.sp,
-                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
+                            fontSize = 14.sp,
+                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Bold
                         )
                         if (isDeletable && user.savedProfiles.size > 1) {
                             Icon(
@@ -378,7 +387,7 @@ fun ChartsScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(14.dp))
-                        Text(appT("profile.add_profile"), color = AstroPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        Text(appT("profile.add_profile"), color = AstroPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -408,7 +417,7 @@ fun ChartsScreen(
                     Text(
                         text = appT("charts.vedic_sidereal"),
                         color = if (isVedic) Color.White else AstroTextSecondary,
-                        fontSize = 12.5.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -428,7 +437,7 @@ fun ChartsScreen(
                     Text(
                         text = appT("charts.western_tropical"),
                         color = if (!isVedic) Color.White else AstroTextSecondary,
-                        fontSize = 12.5.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -474,10 +483,10 @@ fun ChartsScreen(
                             Text(
                                 text = label,
                                 color = if (active) Color.White else AstroTextSecondary,
-                                fontSize = 12.5.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                softWrap = false
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -504,10 +513,10 @@ fun ChartsScreen(
                 Text(
                     text = appT("charts.ask_kundli"),
                     color = Color.White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    softWrap = false
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -525,13 +534,14 @@ fun ChartsScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (isVedic) {
-                Row(
+                FlowRow(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
                         .background(Color(0xFF14151C))
                         .border(1.dp, PanelBorder, RoundedCornerShape(10.dp))
                         .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     listOf("north" to appT("charts.north"), "south" to appT("charts.south"), "east" to appT("charts.east")).forEach { (styleId, label) ->
                         val active = chartStyle == styleId
@@ -540,16 +550,16 @@ fun ChartsScreen(
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(if (active) OrangeAccent else Color.Transparent)
                                 .clickable { chartStyle = styleId }
-                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                                .padding(horizontal = 14.dp, vertical = 6.dp)
                                 .testTag("chart_style_$styleId")
                         ) {
                             Text(
                                 text = label,
                                 color = if (active) Color.White else AstroTextSecondary,
-                                fontSize = 12.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                softWrap = false
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -558,7 +568,7 @@ fun ChartsScreen(
                 Text(
                     text = if (lang == LanguageCode.EN) "Western Tropical Wheel • Ecliptic" else appT("charts.western_tropical"),
                     color = OrangeAccent,
-                    fontSize = 12.5.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -619,14 +629,14 @@ fun ChartsScreen(
                         Text(
                             text = ChartsUiTranslations.selectedPlanetsHeader(selectedPlanets.size, lang),
                             color = OrangeAccent,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
                             modifier = Modifier.weight(1f).padding(end = 8.dp)
                         )
                         Text(
                             text = ChartsUiTranslations.clearSelection(lang),
                             color = AstroTextSecondary,
-                            fontSize = 11.5.sp,
+                            fontSize = 14.sp,
                             textDecoration = TextDecoration.Underline,
                             modifier = Modifier
                                 .clickable { selectedPlanets = emptyList() }
@@ -656,10 +666,10 @@ fun ChartsScreen(
                                         "${PLANET_ICONS[p.name] ?: "✨"} ${LocaleUtils.translatePlanet(p.name, lang)} • ${LocaleUtils.translateSign(p.sign, lang)} (${appT("charts.house")} ${LocaleUtils.formatInt(p.house, lang)})"
                                     },
                                     color = Color.White,
-                                    fontSize = 11.5.sp,
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
-                                    softWrap = false
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -689,8 +699,8 @@ fun ChartsScreen(
                                 lang = lang
                             ),
                             color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -700,10 +710,21 @@ fun ChartsScreen(
                 Text(
                     text = ChartsUiTranslations.tapPlanetTip(lang),
                     color = AstroTextMuted,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     textAlign = TextAlign.Center
                 )
             }
+        }
+
+        // 2b. Birth Chart Interpretation — strictly unlocked for authenticated registered users (Free OR Premium).
+        // Guests see the authentication prompt only, with zero restricted interpretation text rendered.
+        if (canViewInterpretation) {
+            BirthChartExplainedSection(chart = activeChart)
+        } else {
+            BirthChartInterpretationAuthPrompt(
+                onSignIn = { onOpenSignIn?.invoke() ?: onNavigateTab(NavTab.PROFILE) },
+                onCreateAccount = { onOpenCreateAccount?.invoke() ?: onNavigateTab(NavTab.PROFILE) }
+            )
         }
 
         // 3. Planet Positions Card (Matches Screenshot Header + Sleek Rows)
@@ -725,15 +746,15 @@ fun ChartsScreen(
                 Text(
                     text = "🪐 ${appT("charts.planet_positions")}",
                     color = Color.White,
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontSerif,
                     modifier = Modifier.weight(1f).padding(end = 8.dp)
                 )
                 Text(
                     text = ChartsUiTranslations.tapMultipleCompare(lang),
                     color = AstroTextSecondary,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     textAlign = TextAlign.End
                 )
             }
@@ -766,12 +787,12 @@ fun ChartsScreen(
                     ) {
                         Text(
                             text = PLANET_ICONS[planet.name] ?: "✨",
-                            fontSize = 15.sp
+                            fontSize = 16.sp
                         )
                         Text(
                             text = LocaleUtils.translatePlanet(planet.name, lang),
                             color = Color.White,
-                            fontSize = 14.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -780,7 +801,7 @@ fun ChartsScreen(
                             Text(
                                 text = "[R]",
                                 color = RoseBadge,
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontMono
                             )
@@ -789,7 +810,7 @@ fun ChartsScreen(
                             Text(
                                 text = "[C]",
                                 color = OrangeAccent,
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontMono
                             )
@@ -803,10 +824,10 @@ fun ChartsScreen(
                         Text(
                             text = "${LocaleUtils.translateSign(planet.sign, lang)} ${LocaleUtils.formatInt(planet.degree, lang)}°${LocaleUtils.formatInt(planet.minute, lang).padStart(2, '0')}'",
                             color = EmeraldGreen,
-                            fontSize = 13.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            softWrap = false
+                            overflow = TextOverflow.Ellipsis
                         )
                         Box(
                             modifier = Modifier
@@ -817,10 +838,10 @@ fun ChartsScreen(
                             Text(
                                 text = if (lang == LanguageCode.EN) "H${planet.house}" else "${appT("charts.house")} ${LocaleUtils.formatInt(planet.house, lang)}",
                                 color = OrangeAccent,
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                softWrap = false
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -843,11 +864,11 @@ fun ChartsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(text = "⬆️", fontSize = 14.sp)
+                    Text(text = "⬆️", fontSize = 16.sp)
                     Text(
                         text = appT("dashboard.ascendant"),
                         color = OrangeAccent,
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -860,10 +881,10 @@ fun ChartsScreen(
                     Text(
                         text = "${LocaleUtils.translateSign(activeChart.ascendant.sign, lang)} ${LocaleUtils.formatInt(activeChart.ascendant.degree, lang)}°${LocaleUtils.formatInt(activeChart.ascendant.minute, lang).padStart(2, '0')}'",
                         color = EmeraldGreen,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        softWrap = false
+                        overflow = TextOverflow.Ellipsis
                     )
                     Box(
                         modifier = Modifier
@@ -874,90 +895,94 @@ fun ChartsScreen(
                         Text(
                             text = if (lang == LanguageCode.EN) "H1" else "${appT("charts.house")} ${LocaleUtils.formatInt(1, lang)}",
                             color = OrangeAccent,
-                            fontSize = 11.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            softWrap = false
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
         }
 
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = ChartsUiTranslations.analysisSuiteHeader(lang),
-                color = OrangeAccent,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 1.2.sp
-            )
-
-            val analysisTabs = listOf(
-                "grahas" to appT("charts.tab_placements"),
-                "dasha" to appT("charts.tab_dasha"),
-                "yogas" to appT("charts.tab_yogas"),
-                "jaimini_kp" to appT("charts.tab_jaimini_kp"),
-                "ashtakavarga" to appT("charts.tab_ashtakavarga"),
-                "bhava_aspects" to appT("charts.tab_bhava")
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(DarkCardBg)
-                    .border(1.dp, PanelBorder, RoundedCornerShape(14.dp))
-                    .padding(4.dp)
-                    .testTag("analysis_tabs_row"),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+        // 4. Detailed Vedic & Astronomical Analysis Suite — unlocked ONLY for authenticated registered users
+        if (canViewInterpretation) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                analysisTabs.forEach { (tabId, label) ->
-                    val active = activeAnalysisTab == tabId
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (active) OrangeAccent else Color.Transparent)
-                            .clickable { activeAnalysisTab = tabId }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                            .testTag("analysis_tab_$tabId")
-                    ) {
-                        Text(
-                            text = label,
-                            color = if (active) Color.White else AstroTextSecondary,
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.Bold
-                        )
+                Text(
+                    text = ChartsUiTranslations.analysisSuiteHeader(lang),
+                    color = OrangeAccent,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
+                )
+
+                val analysisTabs = listOf(
+                    "grahas" to appT("charts.tab_placements"),
+                    "dasha" to appT("charts.tab_dasha"),
+                    "yogas" to appT("charts.tab_yogas"),
+                    "jaimini_kp" to appT("charts.tab_jaimini_kp"),
+                    "ashtakavarga" to appT("charts.tab_ashtakavarga"),
+                    "bhava_aspects" to appT("charts.tab_bhava")
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(DarkCardBg)
+                        .border(1.dp, PanelBorder, RoundedCornerShape(14.dp))
+                        .padding(4.dp)
+                        .testTag("analysis_tabs_row"),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    analysisTabs.forEach { (tabId, label) ->
+                        val active = activeAnalysisTab == tabId
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) OrangeAccent else Color.Transparent)
+                                .clickable { activeAnalysisTab = tabId }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                                .testTag("analysis_tab_$tabId")
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (active) Color.White else AstroTextSecondary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
-            }
 
-            when (activeAnalysisTab) {
-                "grahas" -> PlacementCardsPanel(
-                    chart = activeChart,
-                    selectedPlanet = selectedPlanets.lastOrNull(),
-                    onSelectPlanet = { handleSelectPlanet(it) },
-                    onAskAI = onAskAI
-                )
-                "dasha" -> VimshottariDashaDrilldownPanel(
-                    birthDate = activeProfile.birthDate,
-                    chart = natalChart
-                )
-                "yogas" -> YogasAndDoshasPanel(chart = activeChart)
-                "jaimini_kp" -> JaiminiAndKpPanel(chart = natalChart)
-                "ashtakavarga" -> AshtakavargaPanel(chart = activeChart)
-                "bhava_aspects" -> BhavaChalitAspectsTransitsPanel(
-                    chart = activeChart,
-                    transits = transits,
-                    onAskAI = onAskAI
-                )
+                when (activeAnalysisTab) {
+                    "grahas" -> PlacementCardsPanel(
+                        chart = activeChart,
+                        selectedPlanet = selectedPlanets.lastOrNull(),
+                        onSelectPlanet = { handleSelectPlanet(it) },
+                        onAskAI = onAskAI
+                    )
+                    "dasha" -> VimshottariDashaDrilldownPanel(
+                        birthDate = activeProfile.birthDate,
+                        chart = natalChart
+                    )
+                    "yogas" -> YogasAndDoshasPanel(chart = activeChart)
+                    "jaimini_kp" -> JaiminiAndKpPanel(chart = natalChart)
+                    "ashtakavarga" -> AshtakavargaPanel(chart = activeChart)
+                    "bhava_aspects" -> BhavaChalitAspectsTransitsPanel(
+                        chart = activeChart,
+                        transits = transits,
+                        onAskAI = onAskAI
+                    )
+                }
             }
         }
 
+        // 5. Birth Chart PDF Section — unlocked for ALL signed-in users (Free & Premium); restricted for guests
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -966,195 +991,131 @@ fun ChartsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (isPdfLocked) {
-                BoxWithConstraints(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(OrangeAccent.copy(alpha = 0.08f))
-                        .border(1.dp, OrangeAccent.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
-                        .padding(16.dp)
-                        .testTag("free_plan_pdf_gate_banner")
+                BirthChartPdfAuthPrompt(
+                    onSignIn = { onOpenSignIn?.invoke() ?: onNavigateTab(NavTab.PROFILE) },
+                    onCreateAccount = { onOpenCreateAccount?.invoke() ?: onNavigateTab(NavTab.PROFILE) }
+                )
+            } else {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    val isWideBanner = maxWidth >= 480.dp
-
-                    @Composable
-                    fun PdfGateTextContent(modifier: Modifier = Modifier) {
-                        Row(
-                            modifier = modifier,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(OrangeAccent.copy(alpha = 0.16f))
-                                    .border(1.dp, OrangeAccent.copy(alpha = 0.4f), RoundedCornerShape(10.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.Lock, contentDescription = null, tint = OrangeAccent, modifier = Modifier.size(18.dp))
-                            }
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = appT("charts.pdf_locked_title"),
-                                    color = Color.White,
-                                    fontSize = 13.5.sp,
-                                    lineHeight = 18.sp,
-                                    fontWeight = FontWeight.Bold
+                    Row(
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(Color(0xFFF97316), Color(0xFFEA580C))
                                 )
-                                Text(
-                                    text = appT("charts.pdf_locked_desc"),
-                                    color = AstroTextSecondary,
-                                    fontSize = 11.5.sp,
-                                    lineHeight = 16.sp
-                                )
+                            )
+                            .clickable {
+                                try {
+                                    pdfErrorMessage = null
+                                    val file = BirthChartPdfGenerator.generateFullBirthChartPdf(
+                                        context = context,
+                                        profile = activeProfile,
+                                        chart = activeChart,
+                                        fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME,
+                                        ownerUid = authenticatedOwnerUid,
+                                        isAuthenticated = true
+                                    )
+                                    lastExportedPdfName = file.name
+                                    showDownloadModal = true
+                                } catch (sec: SecurityException) {
+                                    pdfErrorMessage = sec.message ?: "Authentication required."
+                                }
                             }
-                        }
-                    }
-
-                    @Composable
-                    fun UpgradePlanButton(modifier: Modifier = Modifier) {
-                        Box(
-                            modifier = modifier
-                                .defaultMinSize(minHeight = 44.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(OrangeAccent)
-                                .clickable { onNavigateTab(NavTab.SUBSCRIPTION) }
-                                .padding(horizontal = 16.dp, vertical = 10.dp)
-                                .testTag("free_plan_upgrade_cta_button"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = appT("common.upgrade_now"),
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        }
-                    }
-
-                    if (isWideBanner) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            PdfGateTextContent(modifier = Modifier.weight(1f).padding(end = 12.dp))
-                            UpgradePlanButton()
-                        }
-                    } else {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            PdfGateTextContent(modifier = Modifier.fillMaxWidth())
-                            UpgradePlanButton(modifier = Modifier.fillMaxWidth())
-                        }
-                    }
-                }
-            }
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFFF97316), Color(0xFFEA580C))
-                            )
+                            .padding(horizontal = 22.dp, vertical = 12.dp)
+                            .testTag("download_your_birth_chart_button"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Download,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
                         )
-                        .clickable {
-                            if (isPdfLocked) {
-                                onNavigateTab(NavTab.SUBSCRIPTION)
-                                return@clickable
+                        Text(
+                            text = appT("charts.download_pdf_unlocked"),
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color(0xFF151924))
+                            .border(1.dp, AstroPrimary.copy(alpha = 0.5f), RoundedCornerShape(999.dp))
+                            .clickable {
+                                try {
+                                    pdfErrorMessage = null
+                                    val file = BirthChartPdfGenerator.generateFullBirthChartPdf(
+                                        context = context,
+                                        profile = activeProfile,
+                                        chart = activeChart,
+                                        fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME,
+                                        ownerUid = authenticatedOwnerUid,
+                                        isAuthenticated = true
+                                    )
+                                    lastExportedPdfName = file.name
+                                    BirthChartPdfGenerator.shareBirthChartPdf(
+                                        context = context,
+                                        pdfFile = file,
+                                        profileName = activeProfile.name,
+                                        ownerUid = authenticatedOwnerUid,
+                                        isAuthenticated = true
+                                    )
+                                } catch (sec: SecurityException) {
+                                    pdfErrorMessage = sec.message ?: "Authentication required."
+                                }
                             }
-                            val file = BirthChartPdfGenerator.generateFullBirthChartPdf(
-                                context = context,
-                                profile = activeProfile,
-                                chart = activeChart,
-                                fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME
-                            )
-                            lastExportedPdfName = file.name
-                            showDownloadModal = true
-                        }
-                        .padding(horizontal = 22.dp, vertical = 12.dp)
-                        .testTag("download_your_birth_chart_button"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isPdfLocked) Icons.Default.Lock else Icons.Default.Download,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = if (isPdfLocked) appT("charts.download_pdf") else appT("charts.download_pdf_unlocked"),
-                        color = Color.White,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
+                            .padding(horizontal = 18.dp, vertical = 12.dp)
+                            .testTag("direct_share_birth_chart_button"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = null,
+                            tint = AstroPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = appT("charts.share_pdf"),
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(999.dp))
-                        .background(Color(0xFF151924))
-                        .border(1.dp, AstroPrimary.copy(alpha = 0.5f), RoundedCornerShape(999.dp))
-                        .clickable {
-                            if (isPdfLocked) {
-                                onNavigateTab(NavTab.SUBSCRIPTION)
-                                return@clickable
-                            }
-                            val file = BirthChartPdfGenerator.generateFullBirthChartPdf(
-                                context = context,
-                                profile = activeProfile,
-                                chart = activeChart,
-                                fileName = BirthChartPdfGenerator.DEFAULT_FILE_NAME
-                            )
-                            lastExportedPdfName = file.name
-                            BirthChartPdfGenerator.shareBirthChartPdf(context, file, activeProfile.name)
-                        }
-                        .padding(horizontal = 18.dp, vertical = 12.dp)
-                        .testTag("direct_share_birth_chart_button"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = if (isPdfLocked) Icons.Default.Lock else Icons.Default.Share,
-                        contentDescription = null,
-                        tint = AstroPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
+                if (pdfErrorMessage != null) {
                     Text(
-                        text = if (isPdfLocked) appT("common.premium_only") else appT("charts.share_pdf"),
-                        color = Color.White,
-                        fontSize = 13.sp,
+                        text = pdfErrorMessage ?: "",
+                        color = RoseBadge,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
-            }
 
-            if (lastExportedPdfName != null && !isPdfLocked) {
-                val suffix = if (isAuthenticated && activeProfile.name.isNotBlank() && !activeProfile.name.equals("Guest Traveler", ignoreCase = true)) {
-                    " (${activeProfile.name})"
-                } else ""
-                Text(
-                    text = "✓ ${appT("common.saved")}: $lastExportedPdfName$suffix",
-                    color = EmeraldGreen,
-                    fontSize = 11.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("generated_pdf_confirmation_text")
-                )
+                if (lastExportedPdfName != null) {
+                    val suffix = if (activeProfile.name.isNotBlank() && !activeProfile.name.equals("Guest Traveler", ignoreCase = true)) {
+                        " (${activeProfile.name})"
+                    } else ""
+                    Text(
+                        text = "✓ ${appT("common.saved")}: $lastExportedPdfName$suffix",
+                        color = EmeraldGreen,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.testTag("generated_pdf_confirmation_text")
+                    )
+                }
             }
         }
 
@@ -1170,8 +1131,10 @@ fun ChartsScreen(
         onClose = { showDownloadModal = false },
         profile = activeProfile,
         chart = activeChart,
-        isFreePlan = isPdfLocked,
-        onNavigateUpgrade = { onNavigateTab(NavTab.SUBSCRIPTION) },
+        isAuthenticated = canExportAndSharePdf,
+        ownerUid = authenticatedOwnerUid,
+        onOpenSignIn = { onOpenSignIn?.invoke() ?: onNavigateTab(NavTab.PROFILE) },
+        onOpenCreateAccount = { onOpenCreateAccount?.invoke() ?: onNavigateTab(NavTab.PROFILE) },
         onPdfGenerated = { file -> lastExportedPdfName = file.name }
     )
 
@@ -1185,7 +1148,7 @@ fun ChartsScreen(
         )
     }
 
-    if (showEditBirthDialog && onEditActiveProfile != null) {
+    if (isAuthenticated && showEditBirthDialog && onEditActiveProfile != null) {
         EditActiveBirthDetailsDialog(
             profile = activeProfile,
             onDismiss = { showEditBirthDialog = false },
@@ -1244,7 +1207,7 @@ private fun EditActiveBirthDetailsDialog(
                 text = appT("charts.edit_dialog_title"),
                 color = Color.White,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.Bold
             )
             OutlinedTextField(
                 value = name,
@@ -1319,7 +1282,7 @@ private fun EditActiveBirthDetailsDialog(
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(appT("common.cancel"), color = AstroTextSecondary, fontSize = 12.5.sp)
+                    Text(appT("common.cancel"), color = AstroTextSecondary, fontSize = 16.sp)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
@@ -1359,7 +1322,7 @@ private fun EditActiveBirthDetailsDialog(
                         .testTag("save_edit_birth_details_button"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(appT("common.save"), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text(appT("common.save"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -1403,7 +1366,7 @@ private fun AddFamilyProfileDialog(
                 text = appT("charts.add_profile_title"),
                 color = Color.White,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.ExtraBold
+                fontWeight = FontWeight.Bold
             )
             OutlinedTextField(
                 value = name,
@@ -1480,7 +1443,7 @@ private fun AddFamilyProfileDialog(
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(appT("common.cancel"), color = AstroTextSecondary, fontSize = 12.5.sp)
+                    Text(appT("common.cancel"), color = AstroTextSecondary, fontSize = 16.sp)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
@@ -1510,7 +1473,7 @@ private fun AddFamilyProfileDialog(
                         .testTag("save_family_profile_button"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(appT("common.save"), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text(appT("common.save"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

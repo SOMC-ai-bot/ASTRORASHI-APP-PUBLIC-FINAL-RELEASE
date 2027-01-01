@@ -12,6 +12,10 @@ import com.astronex.app.data.FirebaseRepository
 import com.astronex.app.data.SavedCalculationDoc
 import com.astronex.app.data.SeedData
 import com.astronex.app.model.*
+import com.astronex.app.utils.BirthChartPdfGenerator
+import com.astronex.app.utils.KundliMatchPdfGenerator
+import com.astronex.app.utils.LifeReportDocGenerator
+import com.astronex.app.utils.LifeReportPdfGenerator
 import com.google.firebase.firestore.FirebaseFirestoreException
 import java.io.File
 import kotlinx.coroutines.CancellationException
@@ -96,6 +100,9 @@ class AstroRashiViewModel : ViewModel() {
     // Splash & Session state from app/page.tsx
     private val _showSplash = MutableStateFlow(true)
     val showSplash: StateFlow<Boolean> = _showSplash.asStateFlow()
+
+    private val _isGuestModeEntered = MutableStateFlow(false)
+    val isGuestModeEntered: StateFlow<Boolean> = _isGuestModeEntered.asStateFlow()
 
     private val _isOnboarded = MutableStateFlow(true)
     val isOnboarded: StateFlow<Boolean> = _isOnboarded.asStateFlow()
@@ -418,7 +425,7 @@ class AstroRashiViewModel : ViewModel() {
                         subscriptionPlan = _user.value.subscriptionPlan,
                         isEmailVerified = fbUser.isEmailVerified
                     )
-                    setAuthenticatedUser(merged, "firebase_cloud", navigateToDashboard = false)
+                    setAuthenticatedUser(merged, "firebase_cloud", navigateToDashboard = true)
                     startCloudObservers(appCtx, fbUser.uid)
                     refreshChatSessionsHistory(appCtx)
                 }
@@ -496,11 +503,19 @@ class AstroRashiViewModel : ViewModel() {
 
     fun finishSplash(context: Context? = null) {
         _showSplash.value = false
+        if (_isAuthenticated.value && (_activeTab.value == NavTab.HOME || _activeTab.value == NavTab.DISCOVER)) {
+            _activeTab.value = NavTab.DASHBOARD
+        }
         context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             ?.edit()
             ?.putBoolean(KEY_SESSION_ACTIVE, true)
             ?.putBoolean(KEY_ONBOARDED_V1, true)
             ?.apply()
+    }
+
+    fun enterGuestMode() {
+        _isGuestModeEntered.value = true
+        _activeTab.value = NavTab.HOME
     }
 
     // Exact route transition rules from AppShell.tsx lines 45-64
@@ -540,6 +555,20 @@ class AstroRashiViewModel : ViewModel() {
         _authPromptReason.value = reason
         _authStartInSignUp.value = startInSignUp
         _showAuthModal.value = true
+    }
+
+    fun openAuthModalForBirthChart(startInSignUp: Boolean = false) {
+        openAuthModal(
+            reason = "Sign in or create a free account to unlock your complete Birth Chart interpretation and PDF.",
+            startInSignUp = startInSignUp
+        )
+    }
+
+    fun openAuthModalForReports(startInSignUp: Boolean = false) {
+        openAuthModal(
+            reason = "Create your free AstroRashi account or sign in to explore your personalized astrology reports, detailed analysis, and deeper insights.",
+            startInSignUp = startInSignUp
+        )
     }
 
     fun closeAuthModal() {
@@ -802,12 +831,33 @@ class AstroRashiViewModel : ViewModel() {
         sessionMode: String,
         navigateToDashboard: Boolean
     ) {
+        val previousUid = _user.value.id
+        if (previousUid.isNotBlank() && previousUid != profile.id) {
+            BirthChartPdfGenerator.clearPrivatePdfCache(appContextRef, previousUid)
+            LifeReportPdfGenerator.clearPrivatePdfCache(appContextRef, previousUid)
+            LifeReportDocGenerator.clearPrivateDocCache(appContextRef, previousUid)
+            KundliMatchPdfGenerator.clearPrivatePdfCache(appContextRef, previousUid)
+        }
+        val preserveGuestChartOnChartsTab = !_isAuthenticated.value && _activeTab.value == NavTab.CHARTS
+        val preservedProfile = _activeProfile.value
+        val preservedChart = _natalChart.value
+        val preservedSystem = _chartSystem.value
+
         _user.value = profile
         _isAuthenticated.value = true
+        _isGuestModeEntered.value = false
         _authSessionMode.value = sessionMode
-        _activeProfile.value = profile.birthProfile
         _notificationsEnabled.value = profile.notificationsEnabled
-        recalculateChart(profile.birthProfile, _chartSystem.value)
+
+        if (preserveGuestChartOnChartsTab) {
+            // Keep the guest's entered birth details and calculated chart seamlessly unlocked on ChartsScreen.
+            _activeProfile.value = preservedProfile
+            _natalChart.value = preservedChart
+            _chartSystem.value = preservedSystem
+        } else {
+            _activeProfile.value = profile.birthProfile
+            recalculateChart(profile.birthProfile, _chartSystem.value)
+        }
         recalculateAccountEntitlementState()
         if (navigateToDashboard && (_activeTab.value == NavTab.HOME || _activeTab.value == NavTab.DISCOVER)) {
             _activeTab.value = NavTab.DASHBOARD
@@ -824,6 +874,7 @@ class AstroRashiViewModel : ViewModel() {
         val billingAdFree = if (keepBilling) _user.value.isAdFree else false
 
         _isAuthenticated.value = false
+        _isGuestModeEntered.value = false
         _isFirebaseAuthConnected.value = false
         _firebaseUserId.value = null
         _authSessionMode.value = "unauthenticated"
@@ -859,6 +910,11 @@ class AstroRashiViewModel : ViewModel() {
             clearLocalUserCaches(prefs, markSignedOut = markSignedOut)
         }
         clearLocalAvatarFiles(context ?: appContextRef)
+        val cacheCtx = context ?: appContextRef
+        BirthChartPdfGenerator.clearPrivatePdfCache(cacheCtx)
+        LifeReportPdfGenerator.clearPrivatePdfCache(cacheCtx)
+        LifeReportDocGenerator.clearPrivateDocCache(cacheCtx)
+        KundliMatchPdfGenerator.clearPrivatePdfCache(cacheCtx)
     }
 
     fun logout(context: Context? = null) {

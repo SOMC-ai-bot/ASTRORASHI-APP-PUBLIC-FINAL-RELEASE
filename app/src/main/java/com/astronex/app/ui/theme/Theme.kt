@@ -1,8 +1,12 @@
 package com.astronex.app.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 private val AstroRashiColorScheme = darkColorScheme(
     primary = AstroPrimary,
@@ -28,7 +32,11 @@ fun AstroRashiTheme(
 ) {
     MaterialTheme(
         colorScheme = AstroRashiColorScheme,
-        typography = Typography,
-        content = content
-    )
+        typography = Typography
+    ) {
+        ProvideTextStyle(
+            value = AstroTextStyles.body,
+            content = content
+        )
+    }
 }

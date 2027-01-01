@@ -35,7 +35,7 @@ import com.astronex.app.model.NatalChart
 import com.astronex.app.model.PlanetPosition
 import com.astronex.app.ui.theme.AstroPrimary
 import com.astronex.app.ui.theme.AstroTextMuted
-import com.astronex.app.ui.theme.FontSans
+import com.astronex.app.ui.theme.FontInter
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -160,43 +160,44 @@ fun EastIndianChart(
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                         color = android.graphics.Color.parseColor("#11A8EB")
-                        textSize = s(11f)
+                        textSize = s(12.5f)
                     }
                     val centerMainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                         color = android.graphics.Color.WHITE
-                        textSize = s(12f)
+                        textSize = s(13.5f)
                     }
                     val centerSubPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
-                        color = android.graphics.Color.parseColor("#A1A1AA")
-                        textSize = s(9.5f)
+                        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                        color = android.graphics.Color.parseColor("#CBD5E1")
+                        textSize = s(11f)
                     }
 
                     val centerTopText = if (lang == LanguageCode.EN) "EAST INDIAN" else AppI18n.t(lang, "charts.east")
                     val centerMainText = if (lang == LanguageCode.EN) "KUNDLI" else AppI18n.t(lang, "nav.kundli_short")
                     val lagnaLabel = LocaleUtils.translatePlanet("Ascendant", lang)
                     val ascSignLoc = LocaleUtils.translateSign(chart.ascendant.sign, lang)
-                    canvas.nativeCanvas.drawText(centerTopText, s(200f), s(188f), centerTopPaint)
+                    canvas.nativeCanvas.drawText(centerTopText, s(200f), s(186f), centerTopPaint)
                     canvas.nativeCanvas.drawText(centerMainText, s(200f), s(205f), centerMainPaint)
-                    canvas.nativeCanvas.drawText("$lagnaLabel: $ascSignLoc", s(200f), s(222f), centerSubPaint)
+                    canvas.nativeCanvas.drawText("$lagnaLabel: $ascSignLoc", s(200f), s(224f), centerSubPaint)
 
                     val signPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                        textSize = s(10f)
+                        textSize = s(11.5f)
                     }
                     val lagnaBadgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                         color = android.graphics.Color.parseColor("#FB7185")
-                        textSize = s(8.5f)
+                        textSize = s(10f)
                     }
                     val planetPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                        textSize = s(9.5f)
+                        textSize = s(11f)
                     }
 
                     eastSigns.forEach { cell ->
@@ -258,8 +259,10 @@ fun EastIndianChart(
         Text(
             text = ChartsUiTranslations.eastFooter(lang),
             color = AstroTextMuted,
-            fontSize = 11.sp,
-            fontFamily = FontSans
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            fontFamily = FontInter
         )
     }
 }

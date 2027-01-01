@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astronex.app.ads.InlineAdaptiveBanner
 import com.astronex.app.data.AstrologyCalculator
+import com.astronex.app.data.BeginnerPanchangExplainer
 import com.astronex.app.data.SeedData
+import com.astronex.app.i18n.BeginnerExplainerTranslations
+import com.astronex.app.i18n.LocalAppLanguage
 import com.astronex.app.i18n.appT
 import com.astronex.app.model.*
 import com.astronex.app.ui.theme.*
@@ -75,6 +79,7 @@ fun PanchangScreen(
 
     var showMonthDropdown by remember { mutableStateOf(false) }
     var showYearDropdown by remember { mutableStateOf(false) }
+    var showMoreTimings by remember { mutableStateOf(false) }
 
     val daysInMonth = remember(currentYear, currentMonth) {
         val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
@@ -139,6 +144,15 @@ fun PanchangScreen(
         calendarDays.find { it.date == safeSelectedDay } ?: calendarDays.first()
     }
     val selectedPanchang = selectedDayData.panchang
+    val lang = LocalAppLanguage.current
+    val selectedDateDisplay = "${MONTH_NAMES[currentMonth]} $safeSelectedDay, $currentYear"
+    val panchangExplanation = remember(selectedPanchang, selectedDateDisplay, selectedCity) {
+        BeginnerPanchangExplainer.explain(
+            p = selectedPanchang,
+            dateLabel = selectedDateDisplay,
+            cityLabel = selectedCity.name
+        )
+    }
 
     val choghadiyaData = remember(selectedDateStr, selectedCity) {
         AstrologyCalculator.calculateChoghadiya(
@@ -200,6 +214,61 @@ fun PanchangScreen(
             .testTag("panchang_screen"),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        // 0. Beginner-Friendly Daily Panchang Header & Today's Daily Summary
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFF131418))
+                .border(1.5.dp, AstroPrimary.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                .padding(18.dp)
+                .testTag("panchang_beginner_daily_summary"),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = BeginnerExplainerTranslations.panchangTitle(lang),
+                color = Color.White,
+                fontSize = 20.sp,
+                lineHeight = 27.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontSerif
+            )
+            Text(
+                text = "$selectedDateDisplay • ${selectedPanchang.vara.dayOfWeek} • ${selectedCity.name}",
+                color = AstroPrimary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SolarLunarMiniBox(Modifier.weight(1f), "Sunrise", selectedPanchang.sunrise, MysticGold)
+                SolarLunarMiniBox(Modifier.weight(1f), "Sunset", selectedPanchang.sunset, AstroPrimary)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SolarLunarMiniBox(Modifier.weight(1f), "Moonrise", selectedPanchang.moonrise, Color(0xFF38BDF8))
+                SolarLunarMiniBox(Modifier.weight(1f), "Moonset", selectedPanchang.moonset, MysticVioletSoft)
+            }
+            Text(
+                text = panchangExplanation.dailyOverview,
+                color = Color.White,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = BeginnerExplainerTranslations.traditionalDisclaimer(lang),
+                color = AstroTextSecondary,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+
         // 1. Top Status Widgets: Rahu Kaal Window, Abhijit Muhurat, Tithi & Moon Phase (Matches Reference Screenshot)
         Column(
             modifier = Modifier
@@ -231,21 +300,22 @@ fun PanchangScreen(
                     Text(
                         text = appT("panchang.rahu_kaal"),
                         color = AstroTextSecondary,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.8.sp
                     )
                 }
                 Text(
                     text = "${selectedPanchang.rahuKaal.start} - ${selectedPanchang.rahuKaal.end}",
                     color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Avoid auspicious ventures during this period",
+                    text = "Avoid new starts; routine work is fine",
                     color = AstroSuccess,
-                    fontSize = 12.sp
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
 
@@ -273,21 +343,22 @@ fun PanchangScreen(
                     Text(
                         text = appT("panchang.abhijit_muhurat"),
                         color = AstroTextSecondary,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.8.sp
                     )
                 }
                 Text(
                     text = "${selectedPanchang.abhijitMuhurta.start} - ${selectedPanchang.abhijitMuhurta.end}",
                     color = Color.White,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Most Auspicious Window for Important Undertakings",
+                    text = "Best midday window for important work",
                     color = MysticGold,
-                    fontSize = 12.sp
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
 
@@ -315,21 +386,22 @@ fun PanchangScreen(
                     Text(
                         text = appT("panchang.tithi_moon"),
                         color = AstroTextSecondary,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.8.sp
                     )
                 }
                 Text(
                     text = "${selectedPanchang.tithi.name} (${selectedPanchang.tithi.paksha})",
                     color = Color.White,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Nakshatra: ${selectedPanchang.nakshatra.name} • Pada ${selectedPanchang.nakshatra.pada}",
+                    text = "Moon Star: ${selectedPanchang.nakshatra.name}",
                     color = MysticVioletSoft,
-                    fontSize = 12.sp
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
@@ -385,7 +457,7 @@ fun PanchangScreen(
                     Text(
                         text = MONTH_NAMES[currentMonth],
                         color = Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -413,10 +485,10 @@ fun PanchangScreen(
                     Text(
                         text = "$currentYear",
                         color = Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        softWrap = false
+                        overflow = TextOverflow.Ellipsis
                     )
                     Icon(
                         imageVector = Icons.Default.KeyboardArrowDown,
@@ -465,7 +537,7 @@ fun PanchangScreen(
                                 .padding(horizontal = 10.dp, vertical = 6.dp)
                                 .testTag("panchang_month_option_$idx")
                         ) {
-                            Text(mName, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text(mName, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -490,7 +562,7 @@ fun PanchangScreen(
                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                                 .testTag("panchang_year_option_$yVal")
                         ) {
-                            Text("$yVal", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text("$yVal", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -516,10 +588,10 @@ fun PanchangScreen(
                     Text(
                         text = appT("panchang.current_month"),
                         color = Color.White,
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        softWrap = false
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -547,10 +619,10 @@ fun PanchangScreen(
                         Text(
                             text = catLabel,
                             color = if (active) Color(0xFFFED7AA) else AstroTextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
-                            softWrap = false
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -571,9 +643,11 @@ fun PanchangScreen(
                         Text(
                             text = dayLabel.uppercase(),
                             color = if (i == 0) MysticOrange else AstroTextSecondary,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.5.sp
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.2.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -595,7 +669,7 @@ fun PanchangScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(74.dp)
+                                        .heightIn(min = 82.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(Color.White.copy(alpha = 0.015f))
                                 )
@@ -609,7 +683,7 @@ fun PanchangScreen(
                                 Column(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(74.dp)
+                                        .heightIn(min = 82.dp)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(
                                             when {
@@ -635,15 +709,15 @@ fun PanchangScreen(
                                     Text(
                                         text = "${item.date}",
                                         color = if (isSelected) MysticOrange else if (dimmed) AstroTextMuted else Color.White,
-                                        fontSize = 12.5.sp,
-                                        fontWeight = FontWeight.ExtraBold
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
 
                                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                         Text(
                                             text = item.panchang.tithi.name,
                                             color = if (dimmed) AstroTextMuted else Color(0xFFF1F5F9),
-                                            fontSize = 8.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -651,7 +725,7 @@ fun PanchangScreen(
                                         Text(
                                             text = item.panchang.nakshatra.name,
                                             color = AstroTextSecondary.copy(alpha = if (dimmed) 0.45f else 0.9f),
-                                            fontSize = 7.5.sp,
+                                            fontSize = 14.sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -678,7 +752,7 @@ fun PanchangScreen(
                                             Text(
                                                 text = badgeLabel,
                                                 color = pillFg,
-                                                fontSize = 7.sp,
+                                                fontSize = 14.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
@@ -722,8 +796,8 @@ fun PanchangScreen(
                     Text(
                         text = "$safeSelectedDay",
                         color = MysticOrange,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
@@ -734,15 +808,15 @@ fun PanchangScreen(
                     Text(
                         text = "${MONTH_NAMES[currentMonth].uppercase()} $safeSelectedDay, $currentYear • ${appT("panchang.daily_details")}",
                         color = Color.White,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontSerif,
                         lineHeight = 23.sp
                     )
                     Text(
                         text = "${selectedPanchang.tithi.name} (${selectedPanchang.tithi.paksha}) • ${selectedPanchang.nakshatra.name} Nakshatra",
                         color = AstroTextSecondary,
-                        fontSize = 12.5.sp
+                        fontSize = 14.sp
                     )
                 }
             }
@@ -764,7 +838,7 @@ fun PanchangScreen(
                             Text(
                                 text = "✦ $fest",
                                 color = Color(0xFFFDA4AF),
-                                fontSize = 12.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -780,7 +854,7 @@ fun PanchangScreen(
                             Text(
                                 text = "✦ $yogaLabel",
                                 color = Color(0xFF6EE7B7),
-                                fontSize = 12.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -818,14 +892,14 @@ fun PanchangScreen(
             Text(
                 text = "✓ Recommended Today: ${selectedPanchang.auspiciousActivities.joinToString(" • ")}",
                 color = AstroSuccess,
-                fontSize = 12.sp,
-                lineHeight = 17.sp
+                fontSize = 14.sp,
+                lineHeight = 19.sp
             )
             Text(
                 text = "⚠ Cautions Today: ${selectedPanchang.avoidActivities.joinToString(" • ")}",
                 color = Color(0xFFF87171),
-                fontSize = 12.sp,
-                lineHeight = 17.sp
+                fontSize = 14.sp,
+                lineHeight = 19.sp
             )
         }
 
@@ -846,8 +920,6 @@ fun PanchangScreen(
                 .padding(16.dp)
                 .testTag("daily_panchang_calculation_cards")
         ) {
-            val isWideMetrics = maxWidth >= 460.dp
-
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -860,15 +932,15 @@ fun PanchangScreen(
                     Text(
                         text = "${appT("panchang.complete_daily")} — $selectedDateStr",
                         color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(end = 8.dp)
                     )
                     Text(
-                        text = "Vikram ${selectedPanchang.vikramSamvat} • Shaka ${selectedPanchang.shakaSamvat}",
+                        text = "Vikram ${selectedPanchang.vikramSamvat}",
                         color = MysticGold,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
 
@@ -893,7 +965,7 @@ fun PanchangScreen(
                         Text(
                             text = "${String.format(Locale.US, "%.2f°N, %.2f°E", selectedCity.latitude, selectedCity.longitude)} (${selectedCity.name})",
                             color = MysticGold,
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -913,9 +985,9 @@ fun PanchangScreen(
                         Text(
                             text = "$selectedDateStr • ${selectedCity.timezone}",
                             color = Color.White,
-                            fontSize = 11.5.sp,
+                            fontSize = 14.sp,
                             fontFamily = FontMono,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -954,8 +1026,8 @@ fun PanchangScreen(
                                 Text(
                                     text = "${city.name}, ${city.stateOrRegion} (${city.country})",
                                     color = Color.White,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f).padding(end = 8.dp)
@@ -963,7 +1035,7 @@ fun PanchangScreen(
                                 Text(
                                     text = "${String.format(Locale.US, "%.2f, %.2f", city.latitude, city.longitude)} • ${city.timezone}",
                                     color = MysticGold,
-                                    fontSize = 10.5.sp,
+                                    fontSize = 14.sp,
                                     fontFamily = FontMono,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -975,112 +1047,173 @@ fun PanchangScreen(
                     }
                 }
 
-                // Sunrise, Sunset, Moonrise, Moonset responsive grid
-                if (isWideMetrics) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        SolarLunarMiniBox(Modifier.weight(1f), "Sunrise", selectedPanchang.sunrise, MysticGold)
-                        SolarLunarMiniBox(Modifier.weight(1f), "Sunset", selectedPanchang.sunset, AstroPrimary)
-                        SolarLunarMiniBox(Modifier.weight(1f), "Moonrise", selectedPanchang.moonrise, Color(0xFF38BDF8))
-                        SolarLunarMiniBox(Modifier.weight(1f), "Moonset", selectedPanchang.moonset, MysticVioletSoft)
-                    }
+                // 5 Limbs of Panchang — Short, Beginner-Friendly Summary
+                val pakshaSimpleLabel = if (selectedPanchang.tithi.paksha.equals("Shukla", ignoreCase = true)) {
+                    "Waxing Moon"
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SolarLunarMiniBox(Modifier.weight(1f), "Sunrise", selectedPanchang.sunrise, MysticGold)
-                            SolarLunarMiniBox(Modifier.weight(1f), "Sunset", selectedPanchang.sunset, AstroPrimary)
-                        }
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SolarLunarMiniBox(Modifier.weight(1f), "Moonrise", selectedPanchang.moonrise, Color(0xFF38BDF8))
-                            SolarLunarMiniBox(Modifier.weight(1f), "Moonset", selectedPanchang.moonset, MysticVioletSoft)
-                        }
-                    }
+                    "Waning Moon"
                 }
-
-                // 5 Limbs of Panchang
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    PanchangMetricCard(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        label = "TITHI & PAKSHA",
-                        primary = "${selectedPanchang.tithi.name} (#${selectedPanchang.tithi.number})",
-                        secondary = "${selectedPanchang.tithi.paksha} Paksha • ${selectedPanchang.tithi.progressPercent}% elapsed"
+                    PanchangExplainedLimbCard(
+                        label = "Tithi (Lunar Day)",
+                        value = "${selectedPanchang.tithi.name} • $pakshaSimpleLabel",
+                        explanation = panchangExplanation.tithiMeaning
                     )
-                    PanchangMetricCard(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        label = "NAKSHATRA & PADA",
-                        primary = "${selectedPanchang.nakshatra.name} (Pada ${selectedPanchang.nakshatra.pada})",
-                        secondary = "Star #${selectedPanchang.nakshatra.number} • Ruling Lord: ${selectedPanchang.nakshatra.lord}"
+                    PanchangExplainedLimbCard(
+                        label = "Nakshatra (Moon Star)",
+                        value = selectedPanchang.nakshatra.name,
+                        explanation = panchangExplanation.nakshatraMeaning
                     )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    PanchangMetricCard(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        label = "YOGA & KARANA",
-                        primary = "Yoga: ${selectedPanchang.yoga.name} (#${selectedPanchang.yoga.number})",
-                        secondary = "Karana: ${selectedPanchang.karana.name}"
+                    PanchangExplainedLimbCard(
+                        label = "Yoga (Daily Pattern)",
+                        value = selectedPanchang.yoga.name,
+                        explanation = panchangExplanation.yogaMeaning
                     )
-                    PanchangMetricCard(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        label = "VARA (WEEKDAY)",
-                        primary = selectedPanchang.vara.dayOfWeek,
-                        secondary = "Day Lord: ${selectedPanchang.vara.planetLord}"
+                    PanchangExplainedLimbCard(
+                        label = "Karana (Half Day)",
+                        value = selectedPanchang.karana.name,
+                        explanation = panchangExplanation.karanaMeaning
+                    )
+                    PanchangExplainedLimbCard(
+                        label = "Vara (Weekday)",
+                        value = "${selectedPanchang.vara.dayOfWeek} • ${selectedPanchang.vara.planetLord}",
+                        explanation = panchangExplanation.varaMeaning
                     )
                 }
 
-                HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
                 Text(
-                    text = "DAILY MUHURAT & INAUSPICIOUS KAAL WINDOWS",
+                    text = "IMPORTANT TIMES TODAY",
                     color = MysticGold,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.6.sp
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp
                 )
 
-                val allTimingChips = listOf(
-                    Triple("Rahu Kaal", "${selectedPanchang.rahuKaal.start} - ${selectedPanchang.rahuKaal.end}", false),
-                    Triple("Yamaganda", "${selectedPanchang.yamaganda.start} - ${selectedPanchang.yamaganda.end}", false),
-                    Triple("Gulika Kaal", "${selectedPanchang.gulika.start} - ${selectedPanchang.gulika.end}", false),
-                    Triple("Abhijit Muhurat", "${selectedPanchang.abhijitMuhurta.start} - ${selectedPanchang.abhijitMuhurta.end}", true),
-                    Triple("Brahma Muhurat", "${selectedPanchang.brahmaMuhurta.start} - ${selectedPanchang.brahmaMuhurta.end}", true),
-                    Triple("Amrit Kaal", "${selectedPanchang.amritKaal.start} - ${selectedPanchang.amritKaal.end}", true)
-                )
+                val visibleTimings = if (showMoreTimings) {
+                    panchangExplanation.timings
+                } else {
+                    panchangExplanation.timings.take(2)
+                }
 
-                val columnsPerRow = if (isWideMetrics) 3 else 2
-                allTimingChips.chunked(columnsPerRow).forEach { rowChips ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(IntrinsicSize.Max),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        rowChips.forEach { (label, window, isGood) ->
-                            TimingWindowChip(
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                label = label,
-                                window = window,
-                                isAuspicious = isGood
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    visibleTimings.forEach { timing ->
+                        val accent = when {
+                            timing.isQuietReflection -> Color(0xFF93C5FD)
+                            timing.isFavourable -> AstroSuccess
+                            else -> Color(0xFFF87171)
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(accent.copy(alpha = 0.08f))
+                                .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = timing.name,
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(accent.copy(alpha = 0.2f))
+                                        .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = timing.badge,
+                                        color = accent,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                            Text(
+                                text = timing.window,
+                                color = accent,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontMono
+                            )
+                            Text(
+                                text = timing.shortExplanation,
+                                color = Color.White.copy(alpha = 0.9f),
+                                fontSize = 14.sp,
+                                lineHeight = 19.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
-                        if (rowChips.size < columnsPerRow) {
-                            repeat(columnsPerRow - rowChips.size) {
-                                Spacer(modifier = Modifier.weight(1f))
-                            }
+                    }
+
+                    if (panchangExplanation.timings.size > 2) {
+                        TextButton(
+                            onClick = { showMoreTimings = !showMoreTimings },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .testTag("panchang_toggle_more_timings")
+                        ) {
+                            Text(
+                                text = if (showMoreTimings) {
+                                    "Hide extra timings"
+                                } else {
+                                    "Show more timings (${panchangExplanation.timings.size - 2})"
+                                },
+                                color = AstroPrimary,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }
+            }
+        }
+
+        // 4b. "WHAT DOES TODAY'S PANCHANG MEAN?" Plain-Language Summary Card
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color(0xFF131418))
+                .border(1.dp, AstroSuccess.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                .padding(18.dp)
+                .testTag("panchang_meaning_today_card"),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = BeginnerExplainerTranslations.panchangMeaningTitle(lang),
+                color = AstroSuccess,
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontSerif
+            )
+            panchangExplanation.meaningOfTodayPoints.forEach { point ->
+                Text(
+                    text = "• $point",
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
@@ -1100,17 +1233,17 @@ fun PanchangScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "Vedic Muhurat Timings",
+                    text = "GOOD AND AVOID TIMES",
                     color = Color.White,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontSerif
                 )
                 Text(
-                    text = "Choghadiya, Gowri Panchangam & 24-Hour Planetary Hora for $selectedDateStr (${selectedCity.name})",
+                    text = "Daily time windows for $selectedDateStr (${selectedCity.name})",
                     color = AstroTextSecondary,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp
                 )
             }
 
@@ -1121,9 +1254,9 @@ fun PanchangScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
-                    "choghadiya" to "Choghadiya (Day & Night)",
-                    "gowri" to "Gowri Panchangam",
-                    "hora" to "24-Hr Planetary Hora"
+                    "choghadiya" to "Day & Night Slots",
+                    "gowri" to "Gowri Timings",
+                    "hora" to "Hourly Windows"
                 ).forEach { (id, label) ->
                     val active = activeTimingSection == id
                     Box(
@@ -1144,10 +1277,10 @@ fun PanchangScreen(
                         Text(
                             text = label,
                             color = Color.White,
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
-                            softWrap = false
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1176,13 +1309,15 @@ fun PanchangScreen(
                                 Text(
                                     text = "☀ Daytime Choghadiya (8 Periods)",
                                     color = MysticGold,
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.ExtraBold
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Text(
-                                    text = "Sunrise ${selectedPanchang.sunrise} to Sunset ${selectedPanchang.sunset}",
+                                    text = "Sunrise ${selectedPanchang.sunrise}–${selectedPanchang.sunset} • Rated Good, Neutral, or Avoid.",
                                     color = AstroTextSecondary,
-                                    fontSize = 11.5.sp
+                                    fontSize = 14.sp,
+                                    lineHeight = 19.sp,
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             }
                             choghadiyaData.dayPeriods.forEachIndexed { idx, period ->
@@ -1194,13 +1329,13 @@ fun PanchangScreen(
                                 Text(
                                     text = "☾ Night-time Choghadiya (8 Periods)",
                                     color = Color(0xFF93C5FD),
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.ExtraBold
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "Sunset ${selectedPanchang.sunset} to Next Sunrise",
                                     color = AstroTextSecondary,
-                                    fontSize = 11.5.sp
+                                    fontSize = 14.sp
                                 )
                             }
                             choghadiyaData.nightPeriods.forEachIndexed { idx, period ->
@@ -1223,15 +1358,17 @@ fun PanchangScreen(
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
-                                        text = "✦ Gowri Panchangam",
+                                        text = "✦ Gowri Timings",
                                         color = AstroSuccess,
-                                        fontSize = 13.5.sp,
-                                        fontWeight = FontWeight.ExtraBold
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                     Text(
-                                        text = "8 Daytime & 8 Night-time auspicious/inauspicious periods",
+                                        text = "8 day & 8 night slots showing good vs cautious times.",
                                         color = AstroTextSecondary,
-                                        fontSize = 11.5.sp
+                                        fontSize = 14.sp,
+                                        lineHeight = 19.sp,
+                                        fontWeight = FontWeight.SemiBold
                                     )
                                 }
                                 if (isWideGowri) {
@@ -1243,7 +1380,7 @@ fun PanchangScreen(
                                             modifier = Modifier.weight(1f),
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Text("☀ Day Gowri (8 Periods)", color = MysticGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text("☀ Day Gowri (8 Periods)", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                             gowriData.dayPeriods.forEachIndexed { idx, g ->
                                                 GowriCompactRow(idx = idx + 1, period = g)
                                             }
@@ -1252,7 +1389,7 @@ fun PanchangScreen(
                                             modifier = Modifier.weight(1f),
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Text("☾ Night Gowri (8 Periods)", color = Color(0xFF93C5FD), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                            Text("☾ Night Gowri (8 Periods)", color = Color(0xFF93C5FD), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                             gowriData.nightPeriods.forEachIndexed { idx, g ->
                                                 GowriCompactRow(idx = idx + 1, period = g)
                                             }
@@ -1263,7 +1400,7 @@ fun PanchangScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text("☀ Day Gowri (8 Periods)", color = MysticGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text("☀ Day Gowri (8 Periods)", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                         gowriData.dayPeriods.forEachIndexed { idx, g ->
                                             GowriCompactRow(idx = idx + 1, period = g)
                                         }
@@ -1272,7 +1409,7 @@ fun PanchangScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Text("☾ Night Gowri (8 Periods)", color = Color(0xFF93C5FD), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text("☾ Night Gowri (8 Periods)", color = Color(0xFF93C5FD), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                         gowriData.nightPeriods.forEachIndexed { idx, g ->
                                             GowriCompactRow(idx = idx + 1, period = g)
                                         }
@@ -1298,8 +1435,8 @@ fun PanchangScreen(
                                 Text(
                                     text = "🪐 24-Hour Planetary Hora Table",
                                     color = MysticVioletSoft,
-                                    fontSize = 13.5.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(end = 8.dp)
                                 )
                                 Box(
@@ -1312,18 +1449,25 @@ fun PanchangScreen(
                                     Text(
                                         text = "Day Lord: ${horaData.dayLord}",
                                         color = MysticGold,
-                                        fontSize = 11.sp,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
-                                        softWrap = false
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
 
                             Text(
+                                text = "Each hour from sunrise to next sunrise is guided by one planet.",
+                                color = AstroTextSecondary,
+                                fontSize = 14.sp,
+                                lineHeight = 19.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
                                 text = "☀ Daytime Horas (1–12)",
                                 color = MysticGold,
-                                fontSize = 12.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             horaData.dayHoras.forEach { h ->
@@ -1334,7 +1478,7 @@ fun PanchangScreen(
                             Text(
                                 text = "☾ Night-time Horas (13–24)",
                                 color = Color(0xFF93C5FD),
-                                fontSize = 12.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             horaData.nightHoras.forEach { h ->
@@ -1366,13 +1510,13 @@ private fun SelectedDayMetricTile(
         Text(
             text = label,
             color = AstroTextSecondary,
-            fontSize = 12.sp
+            fontSize = 14.sp
         )
         Text(
             text = value,
             color = valueColor,
-            fontSize = 15.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
         )
     }
 }
@@ -1396,14 +1540,14 @@ private fun SolarLunarMiniBox(
         Text(
             text = label.uppercase(),
             color = AstroTextSecondary,
-            fontSize = 9.5.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
         )
         Text(
             text = value,
             color = accent,
-            fontSize = 13.5.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
             fontFamily = FontMono
         )
     }
@@ -1427,19 +1571,19 @@ private fun PanchangMetricCard(
         Text(
             text = label,
             color = MysticGold,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = primary,
             color = Color.White,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = secondary,
             color = AstroTextSecondary,
-            fontSize = 11.sp
+            fontSize = 14.sp
         )
     }
 }
@@ -1463,19 +1607,20 @@ private fun TimingWindowChip(
         Text(
             text = label,
             color = accent,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = window,
             color = Color.White,
-            fontSize = 11.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontMono
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ChoghadiyaPeriodRow(
     idx: Int,
@@ -1497,19 +1642,17 @@ private fun ChoghadiyaPeriodRow(
             .testTag("choghadiya_${prefix}_row_$idx"),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
                 text = "#$idx ${period.name} (${period.rulingPlanet})",
                 color = Color.White,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(end = 8.dp)
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1518,11 +1661,11 @@ private fun ChoghadiyaPeriodRow(
                 Text(
                     text = "${period.startTime} - ${period.endTime}",
                     color = Color.White,
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontMono,
                     maxLines = 1,
-                    softWrap = false
+                    overflow = TextOverflow.Ellipsis
                 )
                 Box(
                     modifier = Modifier
@@ -1534,10 +1677,10 @@ private fun ChoghadiyaPeriodRow(
                     Text(
                         text = period.nature,
                         color = badgeColor,
-                        fontSize = 10.5.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        softWrap = false
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -1546,18 +1689,19 @@ private fun ChoghadiyaPeriodRow(
         Text(
             text = period.sanskritMeaning,
             color = badgeColor,
-            fontSize = 11.5.sp,
-            fontWeight = FontWeight.SemiBold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = period.recommendation,
             color = AstroTextSecondary,
-            fontSize = 11.5.sp,
-            lineHeight = 16.5.sp
+            fontSize = 14.sp,
+            lineHeight = 19.sp
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GowriCompactRow(
     idx: Int,
@@ -1574,19 +1718,17 @@ private fun GowriCompactRow(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
                 text = "$idx. ${period.name}",
                 color = Color.White,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(end = 8.dp)
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1595,11 +1737,11 @@ private fun GowriCompactRow(
                 Text(
                     text = "${period.startTime} - ${period.endTime}",
                     color = Color.White,
-                    fontSize = 11.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontMono,
                     maxLines = 1,
-                    softWrap = false
+                    overflow = TextOverflow.Ellipsis
                 )
                 Box(
                     modifier = Modifier
@@ -1611,10 +1753,10 @@ private fun GowriCompactRow(
                     Text(
                         text = period.nature,
                         color = color,
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
-                        softWrap = false
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -1622,12 +1764,13 @@ private fun GowriCompactRow(
         Text(
             text = period.bestFor,
             color = AstroTextSecondary,
-            fontSize = 11.5.sp,
-            lineHeight = 16.sp
+            fontSize = 14.sp,
+            lineHeight = 19.sp
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HoraPeriodRow(
     hora: HoraPeriod
@@ -1642,19 +1785,17 @@ private fun HoraPeriodRow(
             .testTag("hora_row_${hora.index}"),
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
                 text = "Hora #${hora.index} • ${hora.planet}",
                 color = Color.White,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(end = 8.dp)
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(end = 8.dp)
             )
             Box(
                 modifier = Modifier
@@ -1666,25 +1807,63 @@ private fun HoraPeriodRow(
                 Text(
                     text = "${hora.startTime} - ${hora.endTime}",
                     color = Color.White,
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontMono,
                     maxLines = 1,
-                    softWrap = false
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
         Text(
             text = hora.traditionalTheme,
             color = MysticGold,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold
         )
         Text(
             text = hora.recommendedActivities,
             color = AstroTextSecondary,
-            fontSize = 11.5.sp,
-            lineHeight = 16.5.sp
+            fontSize = 16.sp,
+            lineHeight = 22.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
+@Composable
+private fun PanchangExplainedLimbCard(
+    label: String,
+    value: String,
+    explanation: String
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF0C0D10))
+            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Text(
+            text = label,
+            color = MysticGold,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            text = value,
+            color = Color.White,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = explanation,
+            color = AstroTextSecondary,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = FontWeight.SemiBold
         )
     }
 }

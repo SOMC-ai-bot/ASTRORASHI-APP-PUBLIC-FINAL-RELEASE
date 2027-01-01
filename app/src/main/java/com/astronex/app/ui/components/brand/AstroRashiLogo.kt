@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -34,10 +35,10 @@ enum class LogoSize(
     val subSize: TextUnit,
     val gap: Dp
 ) {
-    SM(32.dp, 20.dp, 16.sp, 7.5.sp, 8.dp),
-    MD(40.dp, 24.dp, 19.sp, 8.5.sp, 10.dp),
-    LG(52.dp, 32.dp, 24.sp, 11.sp, 14.dp),
-    XL(72.dp, 46.dp, 32.sp, 13.sp, 14.dp)
+    SM(34.dp, 22.dp, 18.sp, 9.sp, 8.dp),
+    MD(42.dp, 26.dp, 20.sp, 10.sp, 10.dp),
+    LG(52.dp, 32.dp, 26.sp, 12.sp, 14.dp),
+    XL(72.dp, 46.dp, 32.sp, 16.sp, 14.dp)
 }
 
 /**
@@ -174,8 +175,8 @@ fun AstroRashiLogo(
                         withStyle(
                             SpanStyle(
                                 color = AstroTextPrimary,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontFamily = FontOutfit
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontInter
                             )
                         ) {
                             append("Astro")
@@ -183,15 +184,17 @@ fun AstroRashiLogo(
                         withStyle(
                             SpanStyle(
                                 color = AstroPrimary,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontFamily = FontOutfit
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontInter
                             )
                         ) {
                             append(" Rashi")
                         }
                     },
                     fontSize = size.fontSize,
-                    lineHeight = size.fontSize
+                    lineHeight = size.fontSize * 1.15f,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 if (showSubtitle) {
@@ -200,9 +203,10 @@ fun AstroRashiLogo(
                         color = AstroTextSecondary,
                         fontSize = size.subSize,
                         fontWeight = FontWeight.SemiBold,
-                        fontFamily = FontSans,
-                        letterSpacing = 0.9.sp,
+                        fontFamily = FontInter,
+                        letterSpacing = 0.7.sp,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 2.dp)
                     )
                 }

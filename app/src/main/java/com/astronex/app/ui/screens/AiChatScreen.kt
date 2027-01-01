@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.astronex.app.BuildConfig
 import com.astronex.app.ads.AdsManager
 import com.astronex.app.ads.InlineAdaptiveBanner
 import com.astronex.app.api.AICompletionRequest
@@ -142,6 +143,7 @@ val ASTROLOGER_MODES = listOf(
 private const val KEY_AI_SESSIONS = "astronex_ai_sessions_v1"
 private const val KEY_AI_ACTIVE_SESSION = "astronex_ai_active_session_v1"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AiChatScreen(
     user: UserProfile,
@@ -663,8 +665,8 @@ fun AiChatScreen(
                         Text(
                             text = activeMode.name.uppercase(),
                             color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Black,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
                             fontFamily = FontSerif,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -673,7 +675,7 @@ fun AiChatScreen(
                             Text(
                                 text = activeMode.title,
                                 color = AstroTextSecondary,
-                                fontSize = 10.sp,
+                                fontSize = 14.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -690,7 +692,7 @@ fun AiChatScreen(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Icon(Icons.Default.Schedule, contentDescription = null, tint = Color(0xFFF97316), modifier = Modifier.size(11.dp))
-                                Text(timerFormatted, color = Color(0xFFF97316), fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                                Text(timerFormatted, color = Color(0xFFF97316), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     } else {
@@ -701,16 +703,16 @@ fun AiChatScreen(
                                 .border(1.dp, MysticGold, RoundedCornerShape(8.dp))
                                 .padding(horizontal = 7.dp, vertical = 4.dp)
                         ) {
-                            Text("VIP", color = MysticGold, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("VIP", color = MysticGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
                 if (!isKeyboardTight) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Box(
                             modifier = Modifier
@@ -722,7 +724,7 @@ fun AiChatScreen(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Icon(Icons.Default.History, contentDescription = "History", tint = AstroTextSecondary, modifier = Modifier.size(13.dp))
-                                Text(appT("ai.history"), color = AstroTextSecondary, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
+                                Text(appT("ai.history"), color = AstroTextSecondary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
 
@@ -742,8 +744,8 @@ fun AiChatScreen(
                             Text(
                                 text = if (highThinkingEnabled) appT("ai.deep_think_on") else appT("ai.deep_think_off"),
                                 color = if (highThinkingEnabled) Color(0xFFD8B4FE) else AstroTextSecondary,
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Bold
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -786,8 +788,8 @@ fun AiChatScreen(
                                     Text(
                                         text = mode.name,
                                         color = if (isSelected) Color.White else AstroTextSecondary,
-                                        fontSize = 11.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        fontSize = 14.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Bold
                                     )
                                 }
                             }
@@ -808,7 +810,7 @@ fun AiChatScreen(
                             Text(
                                 text = "15m free consultation limit ($timerFormatted left)",
                                 color = Color(0xFFCBD5E1),
-                                fontSize = 10.5.sp,
+                                fontSize = 14.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f).padding(end = 6.dp)
@@ -817,10 +819,10 @@ fun AiChatScreen(
                                 onClick = { viewModel.setActiveTab(NavTab.SUBSCRIPTION) },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
                                 shape = RoundedCornerShape(6.dp),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                                modifier = Modifier.height(24.dp)
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                                modifier = Modifier.heightIn(min = 34.dp)
                             ) {
-                                Text(appT("header.GoPro"), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(appT("header.GoPro"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                             }
                         }
                     }
@@ -858,7 +860,7 @@ fun AiChatScreen(
                                     .padding(horizontal = 10.dp, vertical = 6.dp)
                                     .testTag("quick_prompt_${prompt.take(6)}")
                             ) {
-                                Text(text = prompt, color = Color(0xFFE2E8F0), fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                                Text(text = prompt, color = Color(0xFFE2E8F0), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -872,7 +874,7 @@ fun AiChatScreen(
                     Text(
                         text = "${msg.sender} • ${msg.timestamp}",
                         color = AstroTextSecondary,
-                        fontSize = 10.sp,
+                        fontSize = 14.sp,
                         modifier = Modifier.padding(bottom = 4.dp, start = 4.dp, end = 4.dp)
                     )
 
@@ -892,8 +894,8 @@ fun AiChatScreen(
                             Text(
                                 text = msg.text,
                                 color = Color.White,
-                                fontSize = 13.5.sp,
-                                lineHeight = 19.sp
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp
                             )
                         } else {
                             AstroMarkdownText(
@@ -924,7 +926,7 @@ fun AiChatScreen(
                                 Text(
                                     text = if (copiedMsgId == msg.id) appT("ai.copied") else appT("ai.copy"),
                                     color = if (copiedMsgId == msg.id) AstroSuccess else AstroTextSecondary,
-                                    fontSize = 10.5.sp
+                                    fontSize = 14.sp
                                 )
                             }
 
@@ -945,7 +947,7 @@ fun AiChatScreen(
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                                     ) {
                                         Icon(Icons.Default.Refresh, contentDescription = appT("ai.regenerate"), tint = AstroTextSecondary, modifier = Modifier.size(12.dp))
-                                        Text(appT("ai.regenerate"), color = AstroTextSecondary, fontSize = 10.5.sp)
+                                        Text(appT("ai.regenerate"), color = AstroTextSecondary, fontSize = 14.sp)
                                     }
                                 }
                             }
@@ -967,7 +969,7 @@ fun AiChatScreen(
                                         .clickable { handleSend(sug) }
                                         .padding(horizontal = 8.dp, vertical = 4.dp)
                                 ) {
-                                    Text(sug, color = activeMode.accentColor, fontSize = 11.sp)
+                                    Text(sug, color = activeMode.accentColor, fontSize = 14.sp)
                                 }
                             }
                         }
@@ -986,7 +988,7 @@ fun AiChatScreen(
                         Text(
                             text = if (highThinkingEnabled) "Deep Jyotish Reasoning over your Dasha & Ephemeris..." else "AstroRashi Oracle is consulting your chart...",
                             color = AstroTextSecondary,
-                            fontSize = 11.5.sp
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -1013,7 +1015,7 @@ fun AiChatScreen(
                         Text(
                             text = lastErrorMessage ?: "Delivery interrupted. Tap to retry.",
                             color = Color(0xFFFCA5A5),
-                            fontSize = 11.5.sp,
+                            fontSize = 14.sp,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).padding(end = 8.dp)
@@ -1027,13 +1029,13 @@ fun AiChatScreen(
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                                shape = RoundedCornerShape(6.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 modifier = Modifier
-                                    .height(30.dp)
+                                    .heightIn(min = 48.dp)
                                     .testTag("ai_retry_button")
                             ) {
-                                Text("Retry", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Retry", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1077,7 +1079,7 @@ fun AiChatScreen(
                     modifier = Modifier
                         .weight(1f)
                         .testTag("ai_chat_input"),
-                    textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+                    textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
                     minLines = 1,
                     maxLines = 4,
                     keyboardOptions = KeyboardOptions(
@@ -1096,7 +1098,7 @@ fun AiChatScreen(
                             Text(
                                 text = appT("ai.ask_placeholder"),
                                 color = AstroTextSecondary,
-                                fontSize = 13.5.sp
+                                fontSize = 16.sp
                             )
                         }
                         innerTextField()
@@ -1174,9 +1176,9 @@ fun AiChatScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text("Consultation History", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, fontFamily = FontSerif)
-                            Text("${storedSessions.size} saved sessions", color = AstroTextSecondary, fontSize = 11.5.sp)
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text("Consultation History", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontSerif)
+                            Text("${storedSessions.size} saved sessions", color = AstroTextSecondary, fontSize = 14.sp)
                         }
                         IconButton(
                             onClick = { showHistoryDrawer = false },
@@ -1201,7 +1203,7 @@ fun AiChatScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Icon(Icons.Default.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            Text("New Consultation Thread", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("New Consultation Thread", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
@@ -1221,7 +1223,7 @@ fun AiChatScreen(
                                     "Guest conversations stay temporary and are not saved after your session ends. Sign in to save chat history."
                                 },
                                 color = AstroTextSecondary,
-                                fontSize = 12.sp
+                                fontSize = 16.sp
                             )
                         } else {
                             storedSessions.forEach { session ->
@@ -1255,7 +1257,7 @@ fun AiChatScreen(
                                         Text(
                                             text = session.title,
                                             color = Color.White,
-                                            fontSize = 12.5.sp,
+                                            fontSize = 16.sp,
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -1263,7 +1265,7 @@ fun AiChatScreen(
                                         Text(
                                             text = "${session.messages.size} messages • ${session.updatedAt}",
                                             color = AstroTextSecondary,
-                                            fontSize = 10.5.sp
+                                            fontSize = 14.sp
                                         )
                                     }
                                     IconButton(
@@ -1310,8 +1312,8 @@ fun AiChatScreen(
                 Text(
                     text = "Your free 15-minute consultation session has ended. Please upgrade to VIP/Premium to continue unlimited AI astrological consultations.",
                     color = AstroTextSecondary,
-                    fontSize = 13.sp,
-                    lineHeight = 18.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
             },
             confirmButton = {
@@ -1364,10 +1366,10 @@ fun AiChatScreen(
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = "TEST AD • INTERSTITIAL",
+                            text = if (BuildConfig.DEBUG) "TEST AD • INTERSTITIAL" else "SPONSORED",
                             color = Color(0xFFFDE68A),
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -1418,24 +1420,26 @@ fun AiChatScreen(
                     Text(
                         text = "AdMob Interstitial Placement",
                         color = Color.White,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontSerif,
                         textAlign = TextAlign.Center
                     )
 
-                    Text(
-                        text = "Ad Unit: ${AdsManager.TEST_INTERSTITIAL_ID}",
-                        color = AstroTextSecondary,
-                        fontSize = 11.sp,
-                        textAlign = TextAlign.Center
-                    )
+                    if (BuildConfig.DEBUG) {
+                        Text(
+                            text = "Ad Unit: ${AdsManager.INTERSTITIAL_AD_UNIT_ID}",
+                            color = AstroTextSecondary,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center
+                        )
+                    }
 
                     Text(
-                        text = "Your AI Vedic consultation prompt is being processed. Upgrade to AstroRashi VIP or Ad-Free to enjoy uninterrupted consultations without interstitial ads.",
+                        text = "Your AI Vedic consultation prompt is being processed. Upgrade to AstroRashi VIP to enjoy uninterrupted consultations without interstitial ads.",
                         color = Color(0xFFCBD5E1),
-                        fontSize = 13.sp,
-                        lineHeight = 19.sp,
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
                         textAlign = TextAlign.Center
                     )
 
@@ -1463,7 +1467,7 @@ fun AiChatScreen(
                             .defaultMinSize(minHeight = 48.dp)
                             .testTag("dismiss_ai_interstitial_ad_button")
                     ) {
-                        Text("Continue to AI Response", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("Continue to AI Response", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
             }

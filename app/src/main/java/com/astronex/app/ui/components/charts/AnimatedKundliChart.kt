@@ -61,6 +61,7 @@ data class HouseCenterCoord(
  * - Rotating outer celestial ring + golden diamond geometry + 9 glowing vertex nodes
  * - Interactive house tap/selection + house selector pills + "Consult on House" AI CTA
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AnimatedKundliChart(
     natalChart: NatalChart,
@@ -165,9 +166,9 @@ fun AnimatedKundliChart(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -184,8 +185,8 @@ fun AnimatedKundliChart(
                         Text(
                             text = ChartsUiTranslations.animatedBannerTitle(lang, safeChartOwner),
                             color = MysticGoldAmber,
-                            fontSize = 10.5.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
                             letterSpacing = 0.6.sp,
                             fontFamily = FontSans
                         )
@@ -193,9 +194,10 @@ fun AnimatedKundliChart(
                     Text(
                         text = ChartsUiTranslations.liveEphemeris(lang),
                         color = MysticEmerald,
-                        fontSize = 11.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        fontFamily = FontSans
+                        fontFamily = FontSans,
+                        maxLines = 1
                     )
                 }
 
@@ -204,17 +206,18 @@ fun AnimatedKundliChart(
                 Text(
                     text = ChartsUiTranslations.animatedSubtitle(lang, chartMode == "d1"),
                     color = Color.White,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontSacred
                 )
             }
         }
 
         // Mode Toggle Pills (D1 Lagna / D9 Navamsa)
-        Row(
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             listOf(
                 "d1" to ChartsUiTranslations.subTabLagna(lang),
@@ -243,9 +246,10 @@ fun AnimatedKundliChart(
                     Text(
                         text = label,
                         color = if (isCurrent) Color.Black else AstroTextSecondary,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontFamily = FontSans
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = FontSans,
+                        maxLines = 1
                     )
                 }
             }
@@ -459,8 +463,8 @@ fun AnimatedKundliChart(
                     Text(
                         text = if (lang == LanguageCode.EN) "H$h" else "${appT("charts.house").take(1)}${LocaleUtils.formatInt(h, lang)}",
                         color = if (isSelected) Color(0xFFFDE047) else AstroTextSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -468,19 +472,18 @@ fun AnimatedKundliChart(
 
         // Interactive Tooltip & House Explanatory Capsule
         val activeHouseCoord = houseCenters.find { it.house == selectedHouse }
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(Color(0xE6141221))
                 .border(1.dp, MysticGoldAmber.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
                 .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(
@@ -499,7 +502,10 @@ fun AnimatedKundliChart(
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
                     Text(
                         text = if (activeHouseCoord != null) {
                             val themeLoc = LocaleUtils.translateHouseTheme(activeHouseCoord.house, lang)
@@ -513,8 +519,9 @@ fun AnimatedKundliChart(
                             "${appT("dashboard.ascendant")}: $lagnaSignLoc (${LocaleUtils.formatInt(natalChart.ascendant.degree, lang)}°)"
                         },
                         color = Color.White,
-                        fontSize = 13.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontSans
                     )
 
@@ -530,17 +537,17 @@ fun AnimatedKundliChart(
                             ChartsUiTranslations.animatedHint(lang)
                         },
                         color = AstroTextMuted,
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
                         fontFamily = FontSans
                     )
                 }
             }
 
             if (onAskAI != null) {
-                Spacer(modifier = Modifier.width(8.dp))
                 Row(
                     modifier = Modifier
+                        .align(Alignment.End)
                         .clip(RoundedCornerShape(999.dp))
                         .background(Brush.linearGradient(listOf(MysticGoldAmber, MysticGoldDark)))
                         .clickable {
@@ -552,7 +559,7 @@ fun AnimatedKundliChart(
                             }
                             onAskAI(prompt)
                         }
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
                         .testTag("kundli_consult_house_button"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -561,14 +568,15 @@ fun AnimatedKundliChart(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = null,
                         tint = Color.Black,
-                        modifier = Modifier.size(13.dp)
+                        modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = appT("charts.consult_house"),
                         color = Color.Black,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontFamily = FontSans
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontSans,
+                        maxLines = 1
                     )
                 }
             }

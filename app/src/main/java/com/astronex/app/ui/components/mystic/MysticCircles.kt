@@ -45,6 +45,7 @@ import com.astronex.app.ui.theme.*
  * Exact native Jetpack Compose implementation of components/mystic/MysticCircles.tsx
  * and components/mystic/TestimonialsSection.tsx (the 6 verbatim client testimonials).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MysticCircles(
     user: UserProfile,
@@ -64,7 +65,8 @@ fun MysticCircles(
         // Background Celtic Knotwork Wireframe Pattern (viewBox 0 0 440 260)
         Canvas(
             modifier = Modifier
-                .width(340.dp)
+                .fillMaxWidth()
+                .widthIn(max = 340.dp)
                 .height(220.dp)
         ) {
             val sx = size.width / 440f
@@ -177,8 +179,8 @@ private fun MemberCirclePortal(
         Text(
             text = if (isPaidMember) "${planTier.id.uppercase()} ${appT("header.ProActive")}" else appT("home.mystic_member_title"),
             fontFamily = FontDisplay,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
             color = Color.White,
             textAlign = TextAlign.Center
         )
@@ -191,9 +193,9 @@ private fun MemberCirclePortal(
             } else {
                 appT("home.mystic_member_free_desc")
             },
-            fontSize = 11.5.sp,
+            fontSize = 14.sp,
             color = MysticMutedViolet,
-            lineHeight = 16.sp,
+            lineHeight = 20.sp,
             textAlign = TextAlign.Center,
             fontFamily = FontSans
         )
@@ -212,7 +214,7 @@ private fun MemberCirclePortal(
             Text(
                 text = if (isPaidMember) appT("home.mystic_view_benefits") else appT("home.mystic_join_membership"),
                 color = Color.White,
-                fontSize = 11.5.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontSans
             )
@@ -264,8 +266,8 @@ private fun MatchingCirclePortal(
         Text(
             text = appT("home.mystic_matching_title"),
             fontFamily = FontDisplay,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
             color = Color.White,
             textAlign = TextAlign.Center
         )
@@ -274,9 +276,9 @@ private fun MatchingCirclePortal(
 
         Text(
             text = appT("home.mystic_matching_desc"),
-            fontSize = 11.5.sp,
+            fontSize = 14.sp,
             color = Color(0xFFFED7AA),
-            lineHeight = 16.sp,
+            lineHeight = 20.sp,
             textAlign = TextAlign.Center,
             fontFamily = FontSans
         )
@@ -295,7 +297,7 @@ private fun MatchingCirclePortal(
             Text(
                 text = appT("home.mystic_match_charts"),
                 color = Color.White,
-                fontSize = 11.5.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontSans
             )
@@ -351,7 +353,7 @@ val ORIGINAL_TESTIMONIALS = listOf(
         rating = 5,
         avatarColorStart = 0xFF38BDF8,
         avatarColorEnd = 0xFF0284C7,
-        highlight = "We scheduled our seed-round incorporación using the Panchang & Hora engine.",
+        highlight = "We scheduled our seed-round incorporation using the Calendar & Hora engine.",
         review = "Having real-time Swiss Ephemeris calculations, Choghadiya, and Jupiter Hora timings inside one clean interface is a game changer. The 2nd and 11th house Dhana Yoga report highlighted my Rahu-Jupiter period as a high-leverage expansion cycle. We closed our funding round smoothly and I still check the daily Tithi before every major board signing."
     ),
     ClientTestimonial(
@@ -376,7 +378,7 @@ val ORIGINAL_TESTIMONIALS = listOf(
         avatarColorStart = 0xFF34D399,
         avatarColorEnd = 0xFF059669,
         highlight = "The 25-page printable Kundli PDF is more thorough than ₹5,000 manual reports.",
-        review = "I generated birth dossiers for my son and daughter-in-law. From Avakhada Chakra, Shadbala planetary strength, and Bhava Chalit to 120-year Vimshottari timelines and gemstone cautions—every calculation matched traditional Banaras Panchang tables down to the arc-minute."
+        review = "I generated birth dossiers for my son and daughter-in-law. From Avakhada Chakra, Shadbala planetary strength, and Bhava Chalit to 120-year Vimshottari timelines and gemstone cautions—every calculation matched traditional Banaras Calendar tables down to the arc-minute."
     ),
     ClientTestimonial(
         id = "rev-6",
@@ -417,8 +419,8 @@ fun TestimonialsSection(
             ) {
                 Text(
                     text = appT("home.testimonials_badge"),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     color = MysticGold,
                     letterSpacing = 1.4.sp,
                     fontFamily = FontSans
@@ -426,18 +428,18 @@ fun TestimonialsSection(
             }
             Text(
                 text = appT("home.testimonials_title"),
-                fontSize = 26.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 fontFamily = FontDisplay,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = appT("home.testimonials_subtitle"),
-                fontSize = 13.5.sp,
+                fontSize = 16.sp,
                 color = Color(0xFFCBD5E1),
                 textAlign = TextAlign.Center,
-                lineHeight = 20.sp,
+                lineHeight = 22.sp,
                 fontFamily = FontSans
             )
         }
@@ -480,10 +482,11 @@ fun TestimonialsSection(
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 // Top Star Row + Verified Seeker Pill
-                                Row(
+                                @OptIn(ExperimentalLayoutApi::class)
+                                FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -492,12 +495,12 @@ fun TestimonialsSection(
                                         Text(
                                             text = "★★★★★",
                                             color = MysticGold,
-                                            fontSize = 14.sp
+                                            fontSize = 16.sp
                                         )
                                         Text(
                                             text = LocaleUtils.formatDecimal(5.0, 1, language),
                                             color = MysticGold,
-                                            fontSize = 11.5.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -519,7 +522,7 @@ fun TestimonialsSection(
                                         Text(
                                             text = appT("home.verified_seeker"),
                                             color = MysticEmeraldLight,
-                                            fontSize = 10.5.sp,
+                                            fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -528,19 +531,19 @@ fun TestimonialsSection(
                                 // Highlight Quote Line
                                 Text(
                                     text = "“${rev.localizedHighlight(language)}”",
-                                    fontSize = 14.5.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = Color(0xFFF8FAFC),
-                                    lineHeight = 20.sp,
+                                    lineHeight = 22.sp,
                                     fontFamily = FontSans
                                 )
 
                                 // Main Review Text
                                 Text(
                                     text = rev.localizedReview(language),
-                                    fontSize = 13.sp,
+                                    fontSize = 14.sp,
                                     color = Color(0xFFCBD5E1),
-                                    lineHeight = 21.sp,
+                                    lineHeight = 20.sp,
                                     fontFamily = FontSans
                                 )
 
@@ -573,22 +576,22 @@ fun TestimonialsSection(
                                         ) {
                                             Text(
                                                 text = initials,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Bold,
                                                 color = Color(0xFF06070E)
                                             )
                                         }
                                         Column {
                                             Text(
                                                 text = rev.name,
-                                                fontSize = 13.5.sp,
-                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 16.sp,
+                                                fontWeight = FontWeight.Bold,
                                                 color = Color.White,
                                                 fontFamily = FontSans
                                             )
                                             Text(
                                                 text = "${rev.localizedRole(language)} • ${rev.city}",
-                                                fontSize = 11.5.sp,
+                                                fontSize = 14.sp,
                                                 color = Color(0xFF94A3B8),
                                                 fontFamily = FontSans
                                             )
@@ -605,7 +608,7 @@ fun TestimonialsSection(
                                 ) {
                                     Text(
                                         text = rev.localizedService(language),
-                                        fontSize = 10.5.sp,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MysticGold,
                                         fontFamily = FontSans

@@ -8,7 +8,7 @@ enum class NavTab(val id: String, val label: String) {
     DISCOVER("discover", "Discover"),
     CHARTS("charts", "Birth Chart"),
     MATCHING("matching", "Matchmaking"),
-    PANCHANG("panchang", "Panchang"),
+    PANCHANG("panchang", "Calendar"),
     TOOLS("tools", "Astrology Tools"),
     REPORTS("reports", "Life Reports"),
     AI("ai", "AI Astrologer"),
@@ -87,6 +87,25 @@ object FeatureAccessPolicy {
 
     fun canExportOrShareCosmicBlueprintPdf(isAuthenticated: Boolean, isPremiumVerified: Boolean): Boolean =
         isAuthenticated && isPremiumVerified
+
+    // Birth Chart interpretations & PDFs require a permanent authenticated account (Free OR Premium).
+    // Anonymous Firebase sessions and guests are denied.
+    fun canViewBirthChartInterpretation(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
+        isAuthenticated && !isAnonymousSession
+
+    fun canExportOrShareBirthChartPdf(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
+        isAuthenticated && !isAnonymousSession
+
+    // All astrological reports, deep insights, and personalized PDF exports require a registered account.
+    // Anonymous Firebase sessions and guests are strictly denied.
+    fun canAccessReports(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
+        isAuthenticated && !isAnonymousSession
+
+    fun canAccessDeepInsights(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
+        isAuthenticated && !isAnonymousSession
+
+    fun canAccessMatchPdf(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
+        isAuthenticated && !isAnonymousSession
 }
 
 data class BirthProfile(

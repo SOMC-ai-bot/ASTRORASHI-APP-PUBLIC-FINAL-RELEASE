@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -424,6 +425,7 @@ The ultimate destination of Pisces is pure self-realization: navigating earthly 
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ZodiacWheelCards(
     onSelectSign: ((String) -> Unit)? = null,
@@ -449,7 +451,7 @@ fun ZodiacWheelCards(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = MysticUiTranslations.zodiacHeaderBadge(language),
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = MysticGold,
                 letterSpacing = 1.4.sp,
@@ -458,13 +460,13 @@ fun ZodiacWheelCards(
             Text(
                 text = MysticUiTranslations.zodiacHeaderTitle(language),
                 fontSize = 20.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 fontFamily = FontDisplay
             )
             Text(
                 text = MysticUiTranslations.zodiacHeaderDesc(language),
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 color = Color(0xFFCBD5E1),
                 fontFamily = FontSans
             )
@@ -529,7 +531,7 @@ fun ZodiacWheelCards(
                                 Text(
                                     text = sign.localizedName(language),
                                     fontFamily = FontDisplay,
-                                    fontSize = 14.5.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) Color.White else Color(0xFFF1F5F9),
                                     textAlign = TextAlign.Center
@@ -537,15 +539,15 @@ fun ZodiacWheelCards(
 
                                 Text(
                                     text = "${sign.sanskrit} • ${sign.symbol}",
-                                    fontSize = 11.sp,
+                                    fontSize = 16.sp,
                                     color = MysticGold,
-                                    fontWeight = FontWeight.SemiBold,
+                                    fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center
                                 )
 
                                 Text(
                                     text = sign.localizedDates(language),
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     color = Color(0xFF94A3B8),
                                     textAlign = TextAlign.Center
                                 )
@@ -554,9 +556,9 @@ fun ZodiacWheelCards(
 
                                 Text(
                                     text = MysticUiTranslations.viewChartArrow(language),
-                                    fontSize = 10.sp,
+                                    fontSize = 14.sp,
                                     color = MysticSky,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -589,21 +591,21 @@ fun ZodiacWheelCards(
             ) {
                 Text(
                     text = currentSelectedSign.symbol,
-                    fontSize = 28.sp,
+                    fontSize = 29.sp,
                     color = MysticGold
                 )
                 Column {
                     Text(
                         text = "${currentSelectedSign.localizedName(language)} (${currentSelectedSign.sanskrit})",
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Bold,
                         color = Color.White,
                         fontFamily = FontDisplay
                     )
                     Text(
                         text = "${currentSelectedSign.localizedMonth(language)} • ${currentSelectedSign.localizedDates(language)}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
                         color = MysticGold,
                         fontFamily = FontSans
                     )
@@ -612,9 +614,9 @@ fun ZodiacWheelCards(
 
             Text(
                 text = currentSelectedSign.localizedCoreTrait(language),
-                fontSize = 13.5.sp,
+                fontSize = 16.sp,
                 color = Color(0xFFE2E8F0),
-                lineHeight = 21.sp,
+                lineHeight = 22.sp,
                 fontFamily = FontSans
             )
 
@@ -637,8 +639,8 @@ fun ZodiacWheelCards(
                 Text(
                     text = MysticUiTranslations.openZodiacGuideLabel(language, currentSelectedSign.localizedName(language)),
                     color = Color(0xFF06070E),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
                     fontFamily = FontSans
                 )
             }
@@ -651,22 +653,22 @@ fun ZodiacWheelCards(
             ) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column {
-                        Text(MysticUiTranslations.labelElement(language), fontSize = 11.5.sp, color = Color(0xFF94A3B8))
-                        Text(currentSelectedSign.localizedElement(language), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(MysticUiTranslations.labelElement(language), fontSize = 14.sp, color = Color(0xFF94A3B8))
+                        Text(currentSelectedSign.localizedElement(language), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
                     Column {
-                        Text(MysticUiTranslations.labelModality(language), fontSize = 11.5.sp, color = Color(0xFF94A3B8))
-                        Text(currentSelectedSign.localizedModality(language), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(MysticUiTranslations.labelModality(language), fontSize = 14.sp, color = Color(0xFF94A3B8))
+                        Text(currentSelectedSign.localizedModality(language), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                     }
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column {
-                        Text(MysticUiTranslations.labelRulingLord(language), fontSize = 11.5.sp, color = Color(0xFF94A3B8))
-                        Text(currentSelectedSign.localizedLord(language), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = MysticGold)
+                        Text(MysticUiTranslations.labelRulingLord(language), fontSize = 14.sp, color = Color(0xFF94A3B8))
+                        Text(currentSelectedSign.localizedLord(language), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MysticGold)
                     }
                     Column {
-                        Text(MysticUiTranslations.labelBodyAnatomy(language), fontSize = 11.5.sp, color = Color(0xFF94A3B8))
-                        Text(currentSelectedSign.localizedBodyPart(language), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = MysticSky)
+                        Text(MysticUiTranslations.labelBodyAnatomy(language), fontSize = 14.sp, color = Color(0xFF94A3B8))
+                        Text(currentSelectedSign.localizedBodyPart(language), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MysticSky)
                     }
                 }
             }
@@ -674,15 +676,15 @@ fun ZodiacWheelCards(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = MysticUiTranslations.labelKarmicSuperpower(language),
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = MysticEmerald
                 )
                 Text(
                     text = currentSelectedSign.localizedKarmicGift(language),
-                    fontSize = 13.sp,
+                    fontSize = 16.sp,
                     color = Color(0xFFCBD5E1),
-                    lineHeight = 19.sp
+                    lineHeight = 22.sp
                 )
             }
         }
@@ -699,7 +701,8 @@ fun ZodiacWheelCards(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color(0xE006070E))
-                    .padding(16.dp)
+                    .systemBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 20.dp)
                     .testTag("zodiac_masterclass_modal"),
                 contentAlignment = Alignment.Center
             ) {
@@ -707,7 +710,7 @@ fun ZodiacWheelCards(
                     modifier = Modifier
                         .fillMaxWidth()
                         .widthIn(max = 820.dp)
-                        .fillMaxHeight(0.9f)
+                        .fillMaxHeight(0.86f)
                         .clip(RoundedCornerShape(16.dp))
                         .background(Color(0xFF0A0D1B))
                         .border(1.5.dp, MysticGold.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
@@ -724,32 +727,34 @@ fun ZodiacWheelCards(
                                     )
                                 )
                             )
-                            .padding(horizontal = 20.dp, vertical = 16.dp),
+                            .padding(horizontal = 18.dp, vertical = 14.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.weight(1f)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
                         ) {
                             Text(
                                 text = activeModalSign.symbol,
-                                fontSize = 34.sp,
+                                fontSize = 30.sp,
                                 color = MysticGold
                             )
-                            Column {
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 val modalLocalizedName = activeModalSign.localizedName(language)
                                 Text(
                                     text = "$modalLocalizedName (${activeModalSign.sanskrit})",
-                                    fontSize = 22.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 20.sp,
+                                    lineHeight = 26.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = Color.White,
                                     fontFamily = FontDisplay
                                 )
                                 Text(
                                     text = "${activeModalSign.localizedMonth(language)} • ${activeModalSign.localizedDates(language)} • ${appT("charts.lord")}: ${activeModalSign.localizedLord(language)}",
-                                    fontSize = 12.sp,
+                                    fontSize = 14.sp,
+                                    lineHeight = 19.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MysticGold
                                 )
@@ -827,15 +832,15 @@ fun ZodiacWheelCards(
                         ) {
                             Text(
                                 text = MysticUiTranslations.modalNakshatraTitle(language, activeModalSign.localizedName(language).uppercase()),
-                                fontSize = 11.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MysticGold,
                                 letterSpacing = 0.8.sp
                             )
                             Text(
                                 text = activeModalSign.nakshatras,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
                                 color = Color.White
                             )
                         }
@@ -857,9 +862,9 @@ fun ZodiacWheelCards(
                             activeModalSign.localizedDeepArticle(language).split("\n\n").forEach { para ->
                                 Text(
                                     text = para,
-                                    fontSize = 13.5.sp,
+                                    fontSize = 16.sp,
                                     color = Color(0xFFCBD5E1),
-                                    lineHeight = 22.sp
+                                    lineHeight = 24.sp
                                 )
                             }
                         }
@@ -880,12 +885,12 @@ fun ZodiacWheelCards(
                             ) {
                                 Text(
                                     text = MysticUiTranslations.modalStrengthsTitle(language),
-                                    fontSize = 12.5.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MysticEmeraldLight
                                 )
                                 activeModalSign.localizedStrengths(language).forEach { str ->
-                                    Text("• $str", fontSize = 12.5.sp, color = Color(0xFFE2E8F0))
+                                    Text("• $str", fontSize = 16.sp, color = Color(0xFFE2E8F0))
                                 }
                             }
 
@@ -900,12 +905,12 @@ fun ZodiacWheelCards(
                             ) {
                                 Text(
                                     text = MysticUiTranslations.modalChallengesTitle(language),
-                                    fontSize = 12.5.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFFF87171)
                                 )
                                 activeModalSign.localizedChallenges(language).forEach { ch ->
-                                    Text("• $ch", fontSize = 12.5.sp, color = Color(0xFFE2E8F0))
+                                    Text("• $ch", fontSize = 16.sp, color = Color(0xFFE2E8F0))
                                 }
                             }
                         }
@@ -922,13 +927,13 @@ fun ZodiacWheelCards(
                         ) {
                             Text(
                                 text = MysticUiTranslations.modalCareerTitle(language),
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFFBBF24)
                             )
                             Text(
                                 text = activeModalSign.localizedCareerPaths(language).joinToString(" • "),
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 color = Color(0xFFCBD5E1)
                             )
                         }
@@ -944,7 +949,7 @@ fun ZodiacWheelCards(
                         ) {
                             Text(
                                 text = MysticUiTranslations.modalSynastryTitle(language),
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFFF472B6)
                             )
@@ -953,7 +958,7 @@ fun ZodiacWheelCards(
                                     language,
                                     activeModalSign.localizedCompatibleSigns(language).joinToString(", ")
                                 ),
-                                fontSize = 13.sp,
+                                fontSize = 16.sp,
                                 color = Color.White
                             )
                         }
@@ -978,14 +983,14 @@ fun ZodiacWheelCards(
                         ) {
                             Text(
                                 text = MysticUiTranslations.modalMantraHeader(language),
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MysticGold,
                                 letterSpacing = 1.sp
                             )
                             Text(
                                 text = activeModalSign.mantra,
-                                fontSize = 14.5.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
                                 fontFamily = FontMono,
@@ -993,7 +998,7 @@ fun ZodiacWheelCards(
                             )
                             Text(
                                 text = MysticUiTranslations.modalMantraHint(language),
-                                fontSize = 11.sp,
+                                fontSize = 14.sp,
                                 color = Color(0xFFCBD5E1),
                                 textAlign = TextAlign.Center
                             )
@@ -1002,66 +1007,89 @@ fun ZodiacWheelCards(
 
                     HorizontalDivider(color = MysticGold.copy(alpha = 0.2f))
 
-                    // Modal Footer Actions
-                    Row(
+                    // Modal Footer Actions (FlowRow prevents horizontal crushing on compact phones)
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(Color.Black.copy(alpha = 0.4f))
-                            .padding(horizontal = 20.dp, vertical = 14.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        if (onOpenChart != null) {
+                            Row(
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 42.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Brush.linearGradient(listOf(MysticGold, MysticGoldDark)))
+                                    .clickable {
+                                        val id = activeModalSign.id
+                                        modalSign = null
+                                        onOpenChart(id)
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(Icons.Default.PieChart, null, tint = Color(0xFF06070E), modifier = Modifier.size(16.dp))
+                                Text(
+                                    text = MysticUiTranslations.calculateBirthChartBtn(language),
+                                    color = Color(0xFF06070E),
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
+                        if (onAskAI != null) {
+                            Row(
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 42.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF8B5CF6).copy(alpha = 0.2f))
+                                    .border(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        val sName = activeModalSign.localizedName(language)
+                                        val sSanskrit = activeModalSign.sanskrit
+                                        modalSign = null
+                                        onAskAI(MysticUiTranslations.askSignForecastPrompt(language, sName, sSanskrit))
+                                    }
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(Icons.Default.AutoAwesome, null, tint = MysticVioletLight, modifier = Modifier.size(16.dp))
+                                Text(
+                                    text = MysticUiTranslations.askAstrologerBtn(language),
+                                    color = MysticVioletLight,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+
                         Box(
                             modifier = Modifier
+                                .defaultMinSize(minHeight = 42.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(Color.White.copy(alpha = 0.06f))
                                 .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(8.dp))
                                 .clickable { modalSign = null }
-                                .padding(horizontal = 16.dp, vertical = 10.dp)
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Text(MysticUiTranslations.closeDossier(language), color = Color(0xFFCBD5E1), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
-                        }
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (onAskAI != null) {
-                                Row(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF8B5CF6).copy(alpha = 0.2f))
-                                        .border(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.5f), RoundedCornerShape(8.dp))
-                                        .clickable {
-                                            val sName = activeModalSign.localizedName(language)
-                                            val sSanskrit = activeModalSign.sanskrit
-                                            modalSign = null
-                                            onAskAI(MysticUiTranslations.askSignForecastPrompt(language, sName, sSanskrit))
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(Icons.Default.AutoAwesome, null, tint = MysticVioletLight, modifier = Modifier.size(14.dp))
-                                    Text(MysticUiTranslations.askAstrologerBtn(language), color = MysticVioletLight, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-
-                            if (onOpenChart != null) {
-                                Row(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Brush.linearGradient(listOf(MysticGold, MysticGoldDark)))
-                                        .clickable {
-                                            val id = activeModalSign.id
-                                            modalSign = null
-                                            onOpenChart(id)
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(Icons.Default.PieChart, null, tint = Color(0xFF06070E), modifier = Modifier.size(14.dp))
-                                    Text(MysticUiTranslations.calculateBirthChartBtn(language), color = Color(0xFF06070E), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold)
-                                }
-                            }
+                            Text(
+                                text = MysticUiTranslations.closeDossier(language),
+                                color = Color(0xFFCBD5E1),
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
@@ -1085,8 +1113,8 @@ private fun ModalSpecCard(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(text = label, fontSize = 11.sp, color = Color(0xFF94A3B8))
-        Text(text = value, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = valueColor)
+        Text(text = label, fontSize = 14.sp, color = Color(0xFF94A3B8))
+        Text(text = value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = valueColor)
     }
 }
 

@@ -133,7 +133,7 @@ fun TopBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        horizontal = if (isCompactMobile) 12.dp else 20.dp,
+                        horizontal = if (isCompactMobile) 10.dp else 20.dp,
                         vertical = if (isCompactMobile) 8.dp else 10.dp
                     ),
                 verticalAlignment = Alignment.CenterVertically,
@@ -141,8 +141,9 @@ fun TopBar(
             ) {
                 // 1. Left: Brand Logo (always shows "VEDIC COSMIC INTELLIGENCE" subtitle per TopBar.tsx line 1143)
                 AstroRashiLogo(
+                    modifier = if (isCompactMobile) Modifier.weight(1f).padding(end = 6.dp) else Modifier,
                     size = if (isCompactMobile) LogoSize.SM else LogoSize.MD,
-                    showSubtitle = true,
+                    showSubtitle = !isCompactMobile,
                     onClick = {
                         onTabChange(if (isAuthenticated) NavTab.DASHBOARD else NavTab.HOME)
                     }
@@ -201,8 +202,8 @@ fun TopBar(
                                 Text(
                                     text = item.label,
                                     color = textColor,
-                                    fontSize = 12.5.sp,
-                                    fontWeight = if (isActive || item.highlight) FontWeight.Bold else FontWeight.Medium,
+                                    fontSize = 16.sp,
+                                    fontWeight = if (isActive || item.highlight) FontWeight.Bold else FontWeight.Bold,
                                     fontFamily = FontSans,
                                     maxLines = 1
                                 )
@@ -214,7 +215,7 @@ fun TopBar(
                 // 3. Right Actions: Language Selector Pill + Auth/Profile Pill + Mobile Hamburger
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(if (isCompactMobile) 4.dp else 6.dp)
                 ) {
                     // 15-Language Dropdown Selector Pill (TopBar.tsx lines 1244-1267: 🌐 EN)
                     Box {
@@ -224,7 +225,7 @@ fun TopBar(
                                 .background(Color.White.copy(alpha = 0.05f))
                                 .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
                                 .clickable { showLangMenu = true }
-                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                                .padding(horizontal = if (isCompactMobile) 7.dp else 10.dp, vertical = 6.dp)
                                 .testTag("language_selector_button"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -238,8 +239,8 @@ fun TopBar(
                             Text(
                                 text = language.scriptLabel,
                                 color = Color(0xFFE2E8F0),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 fontFamily = FontSans,
                                 maxLines = 1
                             )
@@ -256,8 +257,8 @@ fun TopBar(
                         ) {
                             Text(
                                 text = t("header.select_language"),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 color = AstroTextMuted,
                                 letterSpacing = 0.8.sp,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -275,13 +276,13 @@ fun TopBar(
                                             Text(
                                                 text = lang.nativeName,
                                                 color = if (isCurrent) Color.White else AstroTextPrimary,
-                                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                                                fontSize = 12.5.sp
+                                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Bold,
+                                                fontSize = 16.sp
                                             )
                                             Text(
                                                 text = lang.englishName,
                                                 color = if (isCurrent) Color.White else AstroTextSecondary,
-                                                fontSize = 11.sp
+                                                fontSize = 14.sp
                                             )
                                         }
                                     },
@@ -321,17 +322,18 @@ fun TopBar(
                                     Text(
                                         text = user.name.firstOrNull()?.uppercase() ?: "U",
                                         color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.ExtraBold
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                                 Text(
                                     text = user.name.split(" ").firstOrNull() ?: user.name,
                                     color = Color(0xFFF1F5F9),
-                                    fontSize = 12.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = if (isCompactMobile) 72.dp else 140.dp)
                                 )
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowDown,
@@ -353,13 +355,13 @@ fun TopBar(
                                     Text(
                                         text = user.name,
                                         color = AstroTextPrimary,
-                                        fontSize = 13.5.sp,
+                                        fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Text(
                                         text = user.email.ifEmpty { t("common.free_tier") },
                                         color = AstroTextSecondary,
-                                        fontSize = 11.5.sp
+                                        fontSize = 14.sp
                                     )
                                 }
                                 HorizontalDivider(color = AstroBorder)
@@ -370,7 +372,7 @@ fun TopBar(
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
                                             Icon(Icons.Default.Dashboard, null, tint = AstroPrimary, modifier = Modifier.size(15.dp))
-                                            Text(t("nav.dashboard"), color = AstroTextPrimary, fontSize = 12.5.sp)
+                                            Text(t("nav.dashboard"), color = AstroTextPrimary, fontSize = 16.sp)
                                         }
                                     },
                                     onClick = {
@@ -385,7 +387,7 @@ fun TopBar(
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
                                             Icon(Icons.Default.Person, null, tint = AstroPrimary, modifier = Modifier.size(15.dp))
-                                            Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 12.5.sp)
+                                            Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 16.sp)
                                         }
                                     },
                                     onClick = {
@@ -403,7 +405,7 @@ fun TopBar(
                                             Text(
                                                 text = if (unreadNotificationsCount > 0) "${t("header.cosmic_alerts")} ($unreadNotificationsCount)" else t("header.cosmic_alerts"),
                                                 color = AstroTextPrimary,
-                                                fontSize = 12.5.sp
+                                                fontSize = 16.sp
                                             )
                                         }
                                     },
@@ -420,7 +422,7 @@ fun TopBar(
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
                                             Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = AstroTextPrimary, modifier = Modifier.size(15.dp))
-                                            Text(t("common.sign_out"), color = AstroTextPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                                            Text(t("common.sign_out"), color = AstroTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                         }
                                     },
                                     onClick = {
@@ -461,23 +463,27 @@ fun TopBar(
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(AstroPrimary)
                                 .clickable(onClick = onOpenAuth)
-                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .padding(horizontal = if (isCompactMobile) 10.dp else 14.dp, vertical = 6.dp)
                                 .testTag("top_bar_sign_in_button"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Login,
-                                contentDescription = t("common.sign_in"),
-                                tint = Color.White,
-                                modifier = Modifier.size(13.dp)
-                            )
+                            if (!isCompactMobile) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Login,
+                                    contentDescription = t("common.sign_in"),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                             Text(
                                 text = t("common.sign_in"),
                                 color = Color.White,
-                                fontSize = 12.sp,
+                                fontSize = if (isCompactMobile) 14.sp else 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                fontFamily = FontSans
+                                fontFamily = FontInter,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -605,8 +611,8 @@ fun TopBar(
                                 Text(
                                     text = item.label,
                                     color = txtCol,
-                                    fontSize = 14.sp,
-                                    fontWeight = if (isActive || item.highlight) FontWeight.Bold else FontWeight.Medium,
+                                    fontSize = 16.sp,
+                                    fontWeight = if (isActive || item.highlight) FontWeight.Bold else FontWeight.Bold,
                                     fontFamily = FontSans
                                 )
                             }
@@ -635,7 +641,7 @@ fun TopBar(
                             ) {
                                 Icon(Icons.Default.Person, null, tint = AstroTextPrimary, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
                             Row(
                                 modifier = Modifier
@@ -653,7 +659,7 @@ fun TopBar(
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = AstroTextPrimary, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(t("common.sign_out"), color = AstroTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(t("common.sign_out"), color = AstroTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     } else {
@@ -675,7 +681,7 @@ fun TopBar(
                             ) {
                                 Icon(Icons.Default.Person, null, tint = AstroPrimary, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
                             Row(
                                 modifier = Modifier
@@ -693,7 +699,7 @@ fun TopBar(
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.Login, null, tint = Color.White, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(t("common.sign_in_register"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(t("common.sign_in_register"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -727,12 +733,12 @@ fun TopBar(
                         text = t("header.cosmic_alerts_title"),
                         color = Color.White,
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = t("header.mark_all_read"),
                         color = AstroPrimary,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable {
                             notifications = notifications.map { it.copy(isRead = true) }
@@ -761,9 +767,9 @@ fun TopBar(
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(note.localizedTitle(language), color = if (!note.isRead) MysticGold else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text(note.localizedMessage(language), color = AstroTextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
-                        Text(note.localizedTime(language), color = AstroTextMuted, fontSize = 10.5.sp)
+                        Text(note.localizedTitle(language), color = if (!note.isRead) MysticGold else Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(note.localizedMessage(language), color = AstroTextSecondary, fontSize = 16.sp, lineHeight = 22.sp)
+                        Text(note.localizedTime(language), color = AstroTextMuted, fontSize = 14.sp)
                     }
                 }
 
@@ -775,7 +781,7 @@ fun TopBar(
                         .clickable { showNotificationsModal = false }
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Text(t("common.close"), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(t("common.close"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

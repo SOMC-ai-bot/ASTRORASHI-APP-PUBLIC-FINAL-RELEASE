@@ -110,7 +110,7 @@ fun ProfileAvatarView(
                 text = name.trim().take(2).uppercase().ifBlank { "AS" },
                 color = Color.White,
                 fontSize = (sizeDp / 3).sp,
-                fontWeight = FontWeight.Black
+                fontWeight = FontWeight.Bold
             )
         }
     }
@@ -130,13 +130,11 @@ fun ProfileHeaderSection(
 ) {
     val tierBadgeText = when {
         entitlementTier == EntitlementTier.PREMIUM_ENTITLEMENT -> "Verified Premium"
-        user.isAdFree -> "Ad-Free Plan"
         isAuthenticated -> "Free Account"
         else -> ""
     }
     val tierBadgeColor = when {
         entitlementTier == EntitlementTier.PREMIUM_ENTITLEMENT -> MysticGold
-        user.isAdFree -> AstroSuccess
         isAuthenticated -> AstroPrimary
         else -> Color(0xFF94A3B8)
     }
@@ -203,8 +201,8 @@ fun ProfileHeaderSection(
                 Text(
                     text = if (isAuthenticated) user.name else appT("profile.account_title"),
                     color = Color.White,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -215,8 +213,8 @@ fun ProfileHeaderSection(
                         appT("profile.signin_subtitle")
                     },
                     color = AstroTextSecondary,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp,
                     maxLines = if (isAuthenticated) 1 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -235,7 +233,7 @@ fun ProfileHeaderSection(
                             Text(
                                 text = tierBadgeText,
                                 color = tierBadgeColor,
-                                fontSize = 10.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -249,7 +247,7 @@ fun ProfileHeaderSection(
                             Text(
                                 text = if (user.isEmailVerified) "Verified" else "Unverified",
                                 color = verColor,
-                                fontSize = 10.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -267,7 +265,7 @@ fun ProfileHeaderSection(
                 Text(
                     text = "AI Credits: ${user.aiCreditsRemaining} • State: ${accountState.name}",
                     color = AstroTextSecondary,
-                    fontSize = 11.5.sp
+                    fontSize = 14.sp
                 )
                 Row(
                     modifier = Modifier
@@ -282,7 +280,7 @@ fun ProfileHeaderSection(
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Icon(Icons.Default.Edit, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(14.dp))
-                    Text("Edit Info", color = AstroPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Edit Info", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         } else {
@@ -297,8 +295,8 @@ fun ProfileHeaderSection(
                 Text(
                     text = appT("profile.privacy_note"),
                     color = AstroTextSecondary,
-                    fontSize = 11.5.sp,
-                    lineHeight = 16.sp
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp
                 )
             }
 
@@ -320,7 +318,7 @@ fun ProfileHeaderSection(
                     Text(
                         text = appT("common.sign_in"),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -337,7 +335,7 @@ fun ProfileHeaderSection(
                         text = appT("common.create_account"),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontSize = 16.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -376,7 +374,7 @@ fun PersonalInformationSection(
             Text(
                 text = appT("profile.personal_info"),
                 color = MysticGold,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
             if (isAuthenticated) {
@@ -384,7 +382,7 @@ fun PersonalInformationSection(
                     onClick = onEditPersonalInfo,
                     modifier = Modifier.testTag("personal_info_edit_link")
                 ) {
-                    Text("Edit", color = AstroPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                    Text("Edit", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -393,14 +391,14 @@ fun PersonalInformationSection(
             Text(
                 text = "Personal details are empty in Guest Mode. Sign in or create a free account to manage your name, phone number, profile photo, and verified email.",
                 color = AstroTextSecondary,
-                fontSize = 12.sp,
-                lineHeight = 17.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
             OutlinedButton(
                 onClick = onOpenAuth,
                 modifier = Modifier.defaultMinSize(minHeight = 48.dp)
             ) {
-                Text("Sign In to Manage Personal Info", color = AstroPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                Text("Sign In to Manage Personal Info", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         } else {
             ProfileDetailRow(label = "Full Name", value = user.name)
@@ -429,9 +427,9 @@ fun PersonalInformationSection(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(Icons.Default.Image, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(16.dp))
-                    Text("Profile Avatar Photo (System Photo Picker)", color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Profile Avatar Photo (System Photo Picker)", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
-                Text("Choose", color = AstroPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Choose", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
 
             if (!user.isEmailVerified && user.email.isNotBlank()) {
@@ -448,8 +446,8 @@ fun PersonalInformationSection(
                     Text(
                         text = "Email verification recommended to secure password recovery and cloud account actions.",
                         color = MysticGold,
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp
+                        fontSize = 14.sp,
+                        lineHeight = 19.sp
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
@@ -457,13 +455,13 @@ fun PersonalInformationSection(
                             colors = ButtonDefaults.buttonColors(containerColor = MysticGold),
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 42.dp).testTag("send_verification_email_button")
                         ) {
-                            Text("Verify Email", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("Verify Email", color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = onRefreshVerificationStatus,
                             modifier = Modifier.weight(1f).defaultMinSize(minHeight = 42.dp).testTag("refresh_verification_status_button")
                         ) {
-                            Text("Refresh Status", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Refresh Status", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -473,7 +471,7 @@ fun PersonalInformationSection(
                 Text(
                     text = emailVerificationFeedback,
                     color = AstroSuccess,
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     modifier = Modifier.testTag("email_verification_feedback")
                 )
             }
@@ -507,14 +505,16 @@ fun BirthProfileVedicSection(
             Text(
                 text = appT("profile.birth_profile"),
                 color = MysticGold,
-                fontSize = 15.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
-            TextButton(
-                onClick = onEditBirthDetails,
-                modifier = Modifier.testTag("profile_edit_birth_button")
-            ) {
-                Text("Edit Birth Data", color = AstroPrimary, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+            if (isAuthenticated) {
+                TextButton(
+                    onClick = onEditBirthDetails,
+                    modifier = Modifier.testTag("profile_edit_birth_button")
+                ) {
+                    Text("Edit Birth Data", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
 
@@ -546,14 +546,14 @@ fun BirthProfileVedicSection(
                     "Sign in to save your birth profile"
                 },
                 color = if (isAuthenticated && isFirebaseConnected) AstroSuccess else AstroTextSecondary,
-                fontSize = 11.5.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f).testTag("profile_cloud_sync_status")
             )
             Text(
                 text = if (isAuthenticated) "Sync Chart" else "Save to Profile",
                 color = AstroPrimary,
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clickable(onClick = onSaveChartAction)
@@ -592,7 +592,7 @@ fun AstrologyHubSection(
         Text(
             text = appT("profile.astrology_hub"),
             color = Color.White,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
 
@@ -635,7 +635,7 @@ fun AstrologyHubSection(
                 Text(
                     text = "Cloud Calculation History",
                     color = Color.White,
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold
                 )
                 TextButton(
@@ -646,7 +646,7 @@ fun AstrologyHubSection(
                     Text(
                         text = if (isSavingCalc) "Saving..." else "Save Snapshot",
                         color = MysticGold,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -655,7 +655,7 @@ fun AstrologyHubSection(
                 Text(
                     text = "No cloud calculations archived yet. Tap Save Snapshot to save a chart snapshot.",
                     color = AstroTextSecondary,
-                    fontSize = 12.sp
+                    fontSize = 16.sp
                 )
             } else {
                 savedCalculations.take(5).forEach { calc ->
@@ -670,8 +670,8 @@ fun AstrologyHubSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(calc.title, color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                            Text(calc.summary, color = AstroTextSecondary, fontSize = 11.sp)
+                            Text(calc.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(calc.summary, color = AstroTextSecondary, fontSize = 14.sp)
                         }
                         IconButton(onClick = { onDeleteCalculation(calc.id) }) {
                             Icon(Icons.Default.DeleteOutline, contentDescription = "Delete calculation", tint = Color(0xFFF87171))
@@ -704,14 +704,13 @@ fun SubscriptionServicesSection(
         Text(
             text = appT("profile.subscription_services"),
             color = Color.White,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold
         )
         ProfileDetailRow(
             label = "Current Plan",
             value = when {
                 entitlementTier == EntitlementTier.PREMIUM_ENTITLEMENT -> "AstroRashi VIP Premium"
-                user.isAdFree -> "Ad-Free Pass"
                 else -> "Free Plan (Verified Play Billing)"
             }
         )
@@ -733,7 +732,7 @@ fun SubscriptionServicesSection(
                     text = appT("profile.manage_subscription"),
                     color = Color.Black,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
+                    fontSize = 16.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -746,8 +745,8 @@ fun SubscriptionServicesSection(
                 Text(
                     text = appT("store.restore_purchases"),
                     color = Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -763,8 +762,8 @@ private fun ProfileDetailRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top
     ) {
-        Text(text = label, color = AstroTextSecondary, fontSize = 12.sp, modifier = Modifier.padding(end = 12.dp))
-        Text(text = value, color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+        Text(text = label, color = AstroTextSecondary, fontSize = 16.sp, modifier = Modifier.padding(end = 12.dp))
+        Text(text = value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -796,8 +795,8 @@ private fun HubActionTile(
         ) {
             Icon(icon, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(18.dp))
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(subtitle, color = AstroTextSecondary, fontSize = 11.sp)
+                Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(subtitle, color = AstroTextSecondary, fontSize = 14.sp)
             }
         }
         Icon(Icons.Default.ChevronRight, contentDescription = null, tint = AstroTextSecondary, modifier = Modifier.size(18.dp))

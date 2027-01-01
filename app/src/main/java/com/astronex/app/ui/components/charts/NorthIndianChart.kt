@@ -34,7 +34,7 @@ import com.astronex.app.model.NatalChart
 import com.astronex.app.model.PlanetPosition
 import com.astronex.app.ui.theme.AstroPrimary
 import com.astronex.app.ui.theme.AstroTextMuted
-import com.astronex.app.ui.theme.FontSans
+import com.astronex.app.ui.theme.FontInter
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -59,18 +59,20 @@ fun NorthIndianChart(
 
     val houseCoords = remember {
         listOf(
-            NorthHouseCoord(1, 200f, 55f, 200f, 115f),
-            NorthHouseCoord(2, 105f, 35f, 105f, 72f),
-            NorthHouseCoord(3, 35f, 105f, 70f, 140f),
-            NorthHouseCoord(4, 55f, 200f, 120f, 200f),
-            NorthHouseCoord(5, 35f, 295f, 70f, 260f),
-            NorthHouseCoord(6, 105f, 365f, 105f, 328f),
-            NorthHouseCoord(7, 200f, 345f, 200f, 285f),
-            NorthHouseCoord(8, 295f, 365f, 295f, 328f),
-            NorthHouseCoord(9, 365f, 295f, 330f, 260f),
-            NorthHouseCoord(10, 345f, 200f, 280f, 200f),
-            NorthHouseCoord(11, 365f, 105f, 330f, 140f),
-            NorthHouseCoord(12, 295f, 35f, 295f, 72f)
+            // Diamond houses (1, 4, 7, 10)
+            NorthHouseCoord(1, 200f, 52f, 200f, 112f),
+            NorthHouseCoord(4, 52f, 200f, 118f, 200f),
+            NorthHouseCoord(7, 200f, 348f, 200f, 288f),
+            NorthHouseCoord(10, 348f, 200f, 282f, 200f),
+            // Corner triangle houses (true wide-zone centroids so planets stay clear of diagonals & sign labels)
+            NorthHouseCoord(2, 105f, 30f, 105f, 58f),
+            NorthHouseCoord(3, 27f, 105f, 67f, 105f),
+            NorthHouseCoord(5, 27f, 295f, 67f, 295f),
+            NorthHouseCoord(6, 105f, 370f, 105f, 342f),
+            NorthHouseCoord(8, 295f, 370f, 295f, 342f),
+            NorthHouseCoord(9, 374f, 295f, 329f, 295f),
+            NorthHouseCoord(11, 374f, 105f, 329f, 105f),
+            NorthHouseCoord(12, 295f, 30f, 295f, 58f)
         )
     }
 
@@ -94,11 +96,11 @@ fun NorthIndianChart(
                             onSelectHouse?.invoke(tapped.houseNumber)
                             val occupants = chart.planets.filter { it.house == tapped.houseNumber }
                             if (occupants.isNotEmpty()) {
-                                val totalPlanetHeight = (occupants.size - 1) * 14f
+                                val totalPlanetHeight = (occupants.size - 1) * 13f
                                 val startY = tapped.planetY - totalPlanetHeight / 2f
                                 val tappedPlanet = occupants.minByOrNull { p ->
                                     val idx = occupants.indexOf(p)
-                                    val py = (startY + idx * 14f) * scale
+                                    val py = (startY + idx * 13f) * scale
                                     abs(offset.y - py)
                                 } ?: occupants.first()
                                 onSelectPlacement?.invoke(tappedPlanet)
@@ -155,12 +157,12 @@ fun NorthIndianChart(
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                         color = android.graphics.Color.parseColor("#11A8EB")
-                        textSize = s(12f)
+                        textSize = s(14f)
                     }
                     val planetPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                         textAlign = Paint.Align.CENTER
                         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                        textSize = s(10.5f)
+                        textSize = s(11.2f)
                     }
 
                     houseCoords.forEach { hc ->
@@ -174,7 +176,7 @@ fun NorthIndianChart(
                             signPaint
                         )
 
-                        val totalPlanetHeight = (occupants.size - 1) * 14f
+                        val totalPlanetHeight = (occupants.size - 1) * 13f
                         val startY = hc.planetY - totalPlanetHeight / 2f
 
                         occupants.forEachIndexed { idx, p ->
@@ -190,7 +192,7 @@ fun NorthIndianChart(
                             canvas.nativeCanvas.drawText(
                                 label,
                                 s(hc.planetX),
-                                s(startY + idx * 14f + 4f),
+                                s(startY + idx * 13f + 4f),
                                 planetPaint
                             )
                         }
@@ -204,8 +206,10 @@ fun NorthIndianChart(
         Text(
             text = ChartsUiTranslations.northFooter(lang),
             color = AstroTextMuted,
-            fontSize = 11.sp,
-            fontFamily = FontSans
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            fontFamily = FontInter
         )
     }
 }

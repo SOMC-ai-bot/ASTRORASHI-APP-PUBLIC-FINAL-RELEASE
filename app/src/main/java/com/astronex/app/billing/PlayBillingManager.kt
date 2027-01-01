@@ -25,7 +25,6 @@ enum class EntitlementVerificationState {
 /**
  * Native Google Play Billing 9.1.0 client implementation for AstroRashi (com.astronex.app).
  * Product IDs aligned with Play Console:
- * - In-App: astrorashi_remove_ads (one-time lifetime ad removal)
  * - Subscriptions: astrorashi_premium (monthly-plan, yearly-plan), astrorashi_premium_monthly, astrorashi_premium_yearly
  * - Consumables: astrorashi_consult_radhakant, astrorashi_consult_meenakshi, astrorashi_consult_somnath, astrorashi_consult_devendra
  */
@@ -33,8 +32,6 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
 
     companion object {
         private const val TAG = "PlayBillingManager"
-
-        const val PRODUCT_REMOVE_ADS = "astrorashi_remove_ads"
 
         const val PRODUCT_CONSULT_RADHAKANT = "astrorashi_consult_radhakant"
         const val PRODUCT_CONSULT_MEENAKSHI = "astrorashi_consult_meenakshi"
@@ -48,7 +45,6 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
         const val SUB_PREMIUM_MONTHLY_ALT = "astrorashi_premium_monthly"
         const val SUB_PREMIUM_YEARLY_ALT = "astrorashi_premium_yearly"
 
-        const val FALLBACK_REMOVE_ADS_PRICE = "₹149"
         const val FALLBACK_MONTHLY_PRICE = "₹59"
         const val FALLBACK_YEARLY_PRICE = "₹499"
 
@@ -67,17 +63,11 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
     private val _isBillingReady = MutableStateFlow(false)
     val isBillingReady: StateFlow<Boolean> = _isBillingReady.asStateFlow()
 
-    private val _removeAdsPrice = MutableStateFlow(FALLBACK_REMOVE_ADS_PRICE)
-    val removeAdsPrice: StateFlow<String> = _removeAdsPrice.asStateFlow()
-
     private val _monthlyPrice = MutableStateFlow(FALLBACK_MONTHLY_PRICE)
     val monthlyPrice: StateFlow<String> = _monthlyPrice.asStateFlow()
 
     private val _yearlyPrice = MutableStateFlow(FALLBACK_YEARLY_PRICE)
     val yearlyPrice: StateFlow<String> = _yearlyPrice.asStateFlow()
-
-    private val _isAdFreePurchased = MutableStateFlow(false)
-    val isAdFreePurchased: StateFlow<Boolean> = _isAdFreePurchased.asStateFlow()
 
     private val _isPremiumActive = MutableStateFlow(false)
     val isPremiumActive: StateFlow<Boolean> = _isPremiumActive.asStateFlow()
@@ -161,9 +151,8 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
         val client = billingClient
         if (client == null || !client.isReady) return
 
-        // 1. Query INAPP products (Remove Ads + 4 Consultant passes)
+        // 1. Query INAPP products (4 Consultant passes)
         val inAppProducts = listOf(
-            PRODUCT_REMOVE_ADS,
             PRODUCT_CONSULT_RADHAKANT,
             PRODUCT_CONSULT_MEENAKSHI,
             PRODUCT_CONSULT_SOMNATH,
@@ -183,11 +172,6 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 productDetailsResult.productDetailsList.forEach { details ->
                     cachedProductDetails[details.productId] = details
-                    if (details.productId == PRODUCT_REMOVE_ADS) {
-                        details.oneTimePurchaseOfferDetails?.formattedPrice?.let {
-                            _removeAdsPrice.value = it
-                        }
-                    }
                 }
                 if (BuildConfig.DEBUG && productDetailsResult.unfetchedProductList.isNotEmpty()) {
                     Log.w(TAG, "Unfetched INAPP products: ${productDetailsResult.unfetchedProductList.map { it.productId }}")
@@ -253,18 +237,11 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
 
         client.queryPurchasesAsync(inAppParams) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                var hasAdFree = false
                 purchases.forEach { purchase ->
                     if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
                         acknowledgeIfNeeded(purchase)
-                        if (purchase.products.contains(PRODUCT_REMOVE_ADS)) {
-                            hasAdFree = true
-                            foundAny = true
-                            syncEntitlementWithBackend(purchase)
-                        }
                     }
                 }
-                _isAdFreePurchased.value = hasAdFree
             }
 
             // Query SUBS (PBL 9.1 suspended check: !purchase.isSuspended)
@@ -290,7 +267,7 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
                     if (hasSuspendedSub && !hasSub) {
                         _billingNotice.value = "Subscription payment is on hold / suspended in Google Play. Update payment method in Play Store to restore Premium."
                     }
-                    _entitlementVerificationState.value = if (hasSub || _isAdFreePurchased.value) {
+                    _entitlementVerificationState.value = if (hasSub) {
                         EntitlementVerificationState.VERIFIED_ACTIVE
                     } else {
                         EntitlementVerificationState.VERIFIED_INACTIVE
@@ -299,11 +276,6 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
                 onComplete?.invoke(foundAny)
             }
         }
-    }
-
-    fun launchRemoveAdsPurchase(activity: Activity, onResult: (Boolean, String) -> Unit) {
-        pendingConsultantExpertId = null
-        launchInAppPurchase(activity, PRODUCT_REMOVE_ADS, onResult)
     }
 
     fun launchConsultantPurchase(activity: Activity, expertId: String, onResult: (Boolean, String) -> Unit) {
@@ -534,9 +506,6 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
 
         purchase.products.forEach { prodId ->
             when (prodId) {
-                PRODUCT_REMOVE_ADS -> {
-                    _isAdFreePurchased.value = true
-                }
                 SUB_PREMIUM, SUB_PREMIUM_MONTHLY_ALT, SUB_PREMIUM_YEARLY_ALT -> {
                     _isPremiumActive.value = true
                 }
@@ -612,12 +581,7 @@ class PlayBillingManager private constructor(private val appContext: Context) : 
         _billingNotice.value = null
     }
 
-    // Debug-only preview helpers (strictly disabled in release builds)
-    fun setAdFreeState(adFree: Boolean) {
-        if (!BuildConfig.DEBUG) return
-        _isAdFreePurchased.value = adFree
-    }
-
+    // Debug-only preview helper (strictly disabled in release builds)
     fun setPremiumState(premium: Boolean) {
         if (!BuildConfig.DEBUG) return
         _isPremiumActive.value = premium

@@ -140,7 +140,7 @@ object AdminManager {
     val dashboardMetrics: StateFlow<AdminDashboardMetrics> = _dashboardMetrics.asStateFlow()
 
     // Test Mode simulation state
-    private val _testModeSimulatedTier = MutableStateFlow<String?>(null) // null | "free" | "premium" | "ad_free"
+    private val _testModeSimulatedTier = MutableStateFlow<String?>(null) // null | "free" | "premium"
     val testModeSimulatedTier: StateFlow<String?> = _testModeSimulatedTier.asStateFlow()
 
     fun verifyAdminCredentials(nameInput: String, emailInput: String, codeInput: String): Pair<Boolean, String> {

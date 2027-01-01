@@ -56,9 +56,9 @@ fun EditPersonalProfileDialog(
                 .testTag("edit_personal_profile_dialog"),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Edit Personal Information", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Edit Personal Information", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             if (errorMsg != null) {
-                Text(errorMsg!!, color = Color(0xFFFCA5A5), fontSize = 12.sp)
+                Text(errorMsg!!, color = Color(0xFFFCA5A5), fontSize = 16.sp)
             }
             OutlinedTextField(
                 value = name,
@@ -134,9 +134,9 @@ fun EditBirthProfileDialog(
                 .testTag("profile_edit_birth_dialog"),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Edit Birth Details", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Edit Birth Details", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             if (errorMsg != null) {
-                Text(errorMsg!!, color = Color(0xFFFCA5A5), fontSize = 12.sp)
+                Text(errorMsg!!, color = Color(0xFFFCA5A5), fontSize = 16.sp)
             }
             OutlinedTextField(
                 value = name,
@@ -190,7 +190,7 @@ fun EditBirthProfileDialog(
                             .clickable { birthPlace = city.displayLabel }
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
-                        Text(city.name, color = AstroTextSecondary, fontSize = 11.sp)
+                        Text(city.name, color = AstroTextSecondary, fontSize = 14.sp)
                     }
                 }
             }
@@ -283,7 +283,7 @@ fun FamilyProfilesManagerDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Saved Kundlis & Family Profiles", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Saved Kundlis & Family Profiles", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Default.Close, contentDescription = "Close", tint = AstroTextSecondary)
                 }
@@ -293,7 +293,7 @@ fun FamilyProfilesManagerDialog(
                 Text(
                     text = "Guest profiles live only in memory for this session. Sign in to sync family profiles across devices.",
                     color = MysticGold,
-                    fontSize = 11.5.sp
+                    fontSize = 14.sp
                 )
             }
 
@@ -315,8 +315,8 @@ fun FamilyProfilesManagerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("${profile.name} (${profile.relation})", color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
-                        Text("${profile.birthDate} • ${profile.birthTime} • ${profile.birthPlace}", color = AstroTextSecondary, fontSize = 11.sp)
+                        Text("${profile.name} (${profile.relation})", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                        Text("${profile.birthDate} • ${profile.birthTime} • ${profile.birthPlace}", color = AstroTextSecondary, fontSize = 14.sp)
                     }
                     if (!isProtected && profiles.size > 1) {
                         IconButton(onClick = { onDeleteProfile(profile.id) }) {
@@ -336,7 +336,7 @@ fun FamilyProfilesManagerDialog(
                 }
             } else {
                 HorizontalDivider(color = AstroBorder)
-                if (formError != null) Text(formError!!, color = Color(0xFFFCA5A5), fontSize = 12.sp)
+                if (formError != null) Text(formError!!, color = Color(0xFFFCA5A5), fontSize = 16.sp)
                 OutlinedTextField(
                     value = newName,
                     onValueChange = { newName = it },
@@ -443,7 +443,7 @@ fun ChatHistoryManagerDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Saved AI & Expert Chat History", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Saved AI & Expert Chat History", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 IconButton(onClick = onDismiss) {
                     Icon(Icons.Default.Close, contentDescription = "Close", tint = AstroTextSecondary)
                 }
@@ -453,15 +453,15 @@ fun ChatHistoryManagerDialog(
                 Text(
                     text = "In Guest Mode, AI Astrologer and Expert consultation transcripts are kept strictly in memory and are never saved. Sign in to archive conversations in your private cloud account.",
                     color = AstroTextSecondary,
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
             } else if (sessions.isEmpty()) {
                 Text(
                     text = "No saved AI or Expert consultation chats yet. Conversations appear here once you ask a question while signed in.",
                     color = AstroTextSecondary,
-                    fontSize = 12.5.sp,
-                    lineHeight = 18.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
             } else {
                 sessions.forEach { session ->
@@ -485,7 +485,7 @@ fun ChatHistoryManagerDialog(
                                 Text(
                                     text = session.title.ifBlank { "Astrology Session" },
                                     color = Color.White,
-                                    fontSize = 13.sp,
+                                    fontSize = 16.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -494,7 +494,7 @@ fun ChatHistoryManagerDialog(
                                 Text(
                                     text = "$typeLabel • ${session.messageCount} messages",
                                     color = AstroTextSecondary,
-                                    fontSize = 11.sp
+                                    fontSize = 14.sp
                                 )
                             }
                             IconButton(onClick = { onDeleteSession(session.id) }) {
@@ -520,7 +520,7 @@ fun ChatHistoryManagerDialog(
                             }
                             HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
                             previewMessages.forEach { line ->
-                                Text(line, color = AstroTextSecondary, fontSize = 11.5.sp, lineHeight = 16.sp)
+                                Text(line, color = AstroTextSecondary, fontSize = 14.sp, lineHeight = 20.sp)
                             }
                         }
                     }
@@ -559,10 +559,10 @@ fun ReauthenticateDeleteDialog(
                 Text(
                     text = "For security, permanent account deletion requires recent sign-in verification.",
                     color = AstroTextSecondary,
-                    fontSize = 12.5.sp
+                    fontSize = 16.sp
                 )
                 if (!errorText.isNullOrBlank()) {
-                    Text(errorText, color = Color(0xFFFCA5A5), fontSize = 12.sp)
+                    Text(errorText, color = Color(0xFFFCA5A5), fontSize = 16.sp)
                 }
                 if (supportsPassword) {
                     OutlinedTextField(

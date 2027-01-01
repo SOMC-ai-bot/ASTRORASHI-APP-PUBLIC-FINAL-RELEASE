@@ -35,13 +35,12 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             combine(
                 billingManager.isBillingReady,
-                billingManager.isPremiumActive,
-                billingManager.isAdFreePurchased
-            ) { ready, prem, adFree ->
-                Triple(ready, prem, adFree)
-            }.collect { (ready, prem, adFree) ->
+                billingManager.isPremiumActive
+            ) { ready, prem ->
+                ready to prem
+            }.collect { (ready, prem) ->
                 if (ready) {
-                    viewModel.syncEntitlementsFromBilling(isPremium = prem, isAdFree = adFree)
+                    viewModel.syncEntitlementsFromBilling(isPremium = prem, isAdFree = prem)
                 }
             }
         }

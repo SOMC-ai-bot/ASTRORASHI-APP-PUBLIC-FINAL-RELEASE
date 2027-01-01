@@ -32,6 +32,7 @@ import com.astronex.app.ads.AdsManager
 import com.astronex.app.ads.InlineAdaptiveBanner
 import com.astronex.app.i18n.appT
 import com.astronex.app.model.*
+import com.astronex.app.ui.components.charts.LockedInsightsAuthPrompt
 import com.astronex.app.ui.components.reports.ReportDiagramCard
 import com.astronex.app.ui.theme.*
 import com.astronex.app.utils.LifeReportDocGenerator
@@ -45,19 +46,35 @@ fun ReportsScreen(
     user: UserProfile,
     activeProfile: BirthProfile,
     isAuthenticated: Boolean = false,
+    authenticatedOwnerUid: String? = null,
     onNavigateTab: (NavTab) -> Unit,
-    onAskAI: (prompt: String) -> Unit
+    onAskAI: (prompt: String) -> Unit,
+    onOpenSignIn: () -> Unit = {},
+    onOpenCreateAccount: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val isAdFreeOrPremium = user.isAdFree || user.isPremium
-    val canExportAndShare = FeatureAccessPolicy.canExportOrShareLifeInsightsPdf(isAuthenticated, user.isPremium)
+    val isPermanentUser = isAuthenticated &&
+        !authenticatedOwnerUid.isNullOrBlank() &&
+        !authenticatedOwnerUid.startsWith("guest", ignoreCase = true) &&
+        !authenticatedOwnerUid.equals("unauthenticated", ignoreCase = true)
+    val canAccessReports = FeatureAccessPolicy.canAccessReports(isPermanentUser)
+    val isAdFreeOrPremium = isPermanentUser && (user.isAdFree || user.isPremium)
+    val canExportAndShare = FeatureAccessPolicy.canExportOrShareLifeInsightsPdf(isPermanentUser, user.isPremium)
 
     var selectedCategory by remember { mutableStateOf("All 10 Reports") }
     var viewingReportItem by remember { mutableStateOf<ReportCatalogueItem?>(null) }
     var generatedReport by remember { mutableStateOf<GeneratedLifeReport?>(null) }
     var exportStatusMessage by remember { mutableStateOf<String?>(null) }
     var isExporting by remember { mutableStateOf(false) }
+
+    LaunchedEffect(canAccessReports, authenticatedOwnerUid) {
+        if (!canAccessReports) {
+            viewingReportItem = null
+            generatedReport = null
+            exportStatusMessage = null
+        }
+    }
 
     val categories = listOf("All 10 Reports", "Core Blueprints", "Love & Marriage", "Timelines & Transits", "Doshas & Remedies")
 
@@ -70,6 +87,10 @@ fun ReportsScreen(
     }
 
     fun openReport(item: ReportCatalogueItem) {
+        if (!canAccessReports) {
+            onOpenSignIn()
+            return
+        }
         if (!item.isFree && !user.isPremium) {
             onNavigateTab(NavTab.SUBSCRIPTION)
             return
@@ -113,7 +134,7 @@ fun ReportsScreen(
                     text = appT("reports.title"),
                     color = Color.White,
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontWeight = FontWeight.Bold,
                     fontFamily = FontSerif
                 )
             }
@@ -123,29 +144,44 @@ fun ReportsScreen(
             Text(
                 text = appT("reports.subtitle") + safeProfileSuffix,
                 color = AstroTextSecondary,
-                fontSize = 12.5.sp,
-                lineHeight = 18.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
 
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF0C0D10))
-                    .border(1.dp, MysticGold.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
-                    .clickable { onNavigateTab(NavTab.SUBSCRIPTION) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                    .testTag("unlock_all_reports_banner_button"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = MysticGold, modifier = Modifier.size(14.dp))
-                Text(
-                    text = if (user.isPremium) "✓ All 10 Reports Unlocked (${appT("common.pro_active")})" else appT("reports.unlock_all"),
-                    color = MysticGold,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
-                )
+            if (canAccessReports) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF0C0D10))
+                        .border(1.dp, MysticGold.copy(alpha = 0.4f), RoundedCornerShape(10.dp))
+                        .clickable { onNavigateTab(NavTab.SUBSCRIPTION) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .testTag("unlock_all_reports_banner_button"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(Icons.Default.Lock, contentDescription = null, tint = MysticGold, modifier = Modifier.size(14.dp))
+                    Text(
+                        text = if (user.isPremium) "✓ All 10 Reports Unlocked (${appT("common.pro_active")})" else appT("reports.unlock_all"),
+                        color = MysticGold,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
+        }
+
+        if (!canAccessReports) {
+            LockedInsightsAuthPrompt(
+                onSignIn = onOpenSignIn,
+                onCreateAccount = onOpenCreateAccount
+            )
+            InlineAdaptiveBanner(
+                isAdFreeOrPremium = false,
+                screenId = "reports",
+                testTag = "reports_ad_banner"
+            )
+            return@Column
         }
 
         // 2. Category Filter Pills
@@ -173,8 +209,8 @@ fun ReportsScreen(
                     Text(
                         text = cat,
                         color = if (active) Color.White else AstroTextSecondary,
-                        fontSize = 11.5.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -243,10 +279,10 @@ fun ReportsScreen(
                             Text(
                                 text = if (isUnlocked) (if (item.isFree) "Free Report" else "✓ Unlocked") else item.priceLabel,
                                 color = if (isUnlocked) AstroSuccess else MysticGold,
-                                fontSize = 11.5.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
-                                softWrap = false
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -254,15 +290,15 @@ fun ReportsScreen(
                     Text(
                         text = item.title,
                         color = Color.White,
-                        fontSize = 16.5.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
                     )
 
                     Text(
                         text = item.description,
                         color = Color(0xFFCBD5E1),
-                        fontSize = 12.5.sp,
-                        lineHeight = 18.sp
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp
                     )
 
                     Row(
@@ -273,8 +309,8 @@ fun ReportsScreen(
                         Text(
                             text = "${item.chapterCount} In-Depth Structured Chapters • Tables & Charts",
                             color = MysticGold,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
 
@@ -298,7 +334,7 @@ fun ReportsScreen(
                             Text(
                                 text = if (isUnlocked) appT("reports.generate_view") else "Unlock with Premium (₹59)",
                                 color = if (isUnlocked) Color.White else MysticGold,
-                                fontSize = 12.5.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -314,8 +350,8 @@ fun ReportsScreen(
         )
     }
 
-    // Rich Structured Dossier Viewer Dialog
-    if (viewingReportItem != null && generatedReport != null) {
+    // Rich Structured Dossier Viewer Dialog (strictly registered users only)
+    if (canAccessReports && viewingReportItem != null && generatedReport != null) {
         val item = viewingReportItem!!
         val rep = generatedReport!!
         val listState = rememberLazyListState()
@@ -345,8 +381,8 @@ fun ReportsScreen(
                         Text(
                             text = rep.title,
                             color = Color.White,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -356,8 +392,8 @@ fun ReportsScreen(
                         Text(
                             text = "${reportOwnerPrefix}${rep.chapters.size} Chapters • ~${rep.totalWordCount()} words",
                             color = AstroPrimary,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                     Box(
@@ -369,7 +405,7 @@ fun ReportsScreen(
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                             .testTag("close_report_viewer_button")
                     ) {
-                        Text("✕ Close", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("✕ Close", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -478,7 +514,7 @@ fun ReportsScreen(
                             Text(
                                 text = "Discuss This Report with AstroRashi AI →",
                                 color = AstroPrimary,
-                                fontSize = 12.5.sp,
+                                fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -489,7 +525,7 @@ fun ReportsScreen(
                     Text(
                         text = exportStatusMessage!!,
                         color = if (exportStatusMessage!!.startsWith("⚠")) AstroDanger else AstroSuccess,
-                        fontSize = 12.sp,
+                        fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.testTag("export_status_banner")
                     )
@@ -511,9 +547,9 @@ fun ReportsScreen(
                         Text(
                             text = appT("reports.pdf_locked_msg"),
                             color = MysticGold,
-                            fontSize = 11.5.sp,
-                            lineHeight = 16.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 14.sp,
+                            lineHeight = 19.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -550,7 +586,13 @@ fun ReportsScreen(
                                 coroutineScope.launch {
                                     try {
                                         val pdfFile = withContext(Dispatchers.IO) {
-                                            LifeReportPdfGenerator.generateLifeReportPdf(context, activeProfile, item.id)
+                                            LifeReportPdfGenerator.generateLifeReportPdf(
+                                                context = context,
+                                                profile = activeProfile,
+                                                reportId = item.id,
+                                                ownerUid = authenticatedOwnerUid,
+                                                isAuthenticated = isPermanentUser
+                                            )
                                         }
                                         val sizeKb = (pdfFile.length() / 1024).coerceAtLeast(1)
                                         exportStatusMessage = "✓ Generated PDF: ${pdfFile.name} ($sizeKb KB)"
@@ -578,7 +620,7 @@ fun ReportsScreen(
                                 else -> appT("reports.export_pdf")
                             },
                             color = if (canExportAndShare) Color.White else MysticGold,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -606,7 +648,13 @@ fun ReportsScreen(
                                 coroutineScope.launch {
                                     try {
                                         val docFile = withContext(Dispatchers.IO) {
-                                            LifeReportDocGenerator.generateLifeReportDoc(context, activeProfile, item.id)
+                                            LifeReportDocGenerator.generateLifeReportDoc(
+                                                context = context,
+                                                profile = activeProfile,
+                                                reportId = item.id,
+                                                ownerUid = authenticatedOwnerUid,
+                                                isAuthenticated = isPermanentUser
+                                            )
                                         }
                                         val sizeKb = (docFile.length() / 1024).coerceAtLeast(1)
                                         exportStatusMessage = "✓ Generated Word .doc: ${docFile.name} ($sizeKb KB)"
@@ -630,7 +678,7 @@ fun ReportsScreen(
                         Text(
                             text = if (canExportAndShare) appT("reports.export_doc") else appT("common.upgrade_now"),
                             color = if (canExportAndShare) Color.White else MysticGold,
-                            fontSize = 12.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -655,7 +703,7 @@ private fun JumpChip(label: String, onClick: () -> Unit) {
         Text(
             text = label,
             color = MysticGold,
-            fontSize = 10.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold
         )
     }
@@ -685,7 +733,7 @@ private fun DossierCoverCard(rep: GeneratedLifeReport) {
             Text(
                 text = rep.badgeText,
                 color = MysticGold,
-                fontSize = 10.5.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -693,24 +741,24 @@ private fun DossierCoverCard(rep: GeneratedLifeReport) {
             Text(
                 text = rep.subtitle,
                 color = Color(0xFFE2E8F0),
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 18.sp
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 22.sp
             )
         }
         if (rep.birthDetailsSummary.isNotBlank()) {
             Text(
                 text = rep.birthDetailsSummary,
                 color = AstroPrimary,
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
             )
         }
         if (rep.coordinatesSummary.isNotBlank()) {
             Text(
                 text = rep.coordinatesSummary,
                 color = AstroTextMuted,
-                fontSize = 10.5.sp
+                fontSize = 14.sp
             )
         }
         Row(
@@ -737,7 +785,7 @@ private fun StatBadge(label: String, modifier: Modifier = Modifier) {
         Text(
             text = label,
             color = Color.White,
-            fontSize = 10.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )
@@ -758,15 +806,15 @@ private fun DossierOverviewSection(rep: GeneratedLifeReport) {
         Text(
             text = "Introduction & Astronomical Methodology",
             color = MysticGold,
-            fontSize = 14.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
         )
         rep.introductionParagraphs.forEach { p ->
             Text(
                 text = p,
                 color = Color(0xFFCBD5E1),
-                fontSize = 12.5.sp,
-                lineHeight = 19.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
         }
         rep.methodologyTable?.let { tbl ->
@@ -816,20 +864,20 @@ private fun BulletHighlightCard(
         Text(
             text = title,
             color = accent,
-            fontSize = 13.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
         )
         items.forEach { bullet ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                Text("•", color = accent, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                Text("•", color = accent, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text(
                     text = bullet,
                     color = Color(0xFFCBD5E1),
-                    fontSize = 12.sp,
-                    lineHeight = 17.5.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
             }
         }
@@ -850,21 +898,21 @@ private fun DossierChapterCard(chapter: GeneratedReportChapter) {
         Text(
             text = "CHAPTER ${chapter.chapterNumber}",
             color = AstroPrimary,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.ExtraBold,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp
         )
         Text(
             text = chapter.title,
             color = MysticGold,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.ExtraBold,
-            lineHeight = 20.sp
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 22.sp
         )
         Text(
             text = chapter.subtitle,
             color = AstroTextSecondary,
-            fontSize = 11.5.sp,
+            fontSize = 14.sp,
             fontStyle = FontStyle.Italic
         )
         HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
@@ -882,14 +930,14 @@ private fun DossierChapterCard(chapter: GeneratedReportChapter) {
                 Text(
                     text = "Executive Summary",
                     color = MysticGold,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.ExtraBold
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = chapter.executiveSummary,
                     color = Color(0xFFF8FAFC),
-                    fontSize = 12.sp,
-                    lineHeight = 17.5.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
             }
         }
@@ -898,8 +946,8 @@ private fun DossierChapterCard(chapter: GeneratedReportChapter) {
             Text(
                 text = para,
                 color = Color(0xFFCBD5E1),
-                fontSize = 12.5.sp,
-                lineHeight = 19.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
         }
 
@@ -931,9 +979,9 @@ private fun DossierChapterCard(chapter: GeneratedReportChapter) {
             Text(
                 text = "Synthesis: ${chapter.chapterConclusion}",
                 color = Color(0xFFE2E8F0),
-                fontSize = 12.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                lineHeight = 18.sp
+                lineHeight = 22.sp
             )
         }
     }
@@ -956,7 +1004,7 @@ private fun ReportTableCard(table: ReportTable) {
         Text(
             text = table.title,
             color = MysticGold,
-            fontSize = 12.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
         )
@@ -972,8 +1020,8 @@ private fun ReportTableCard(table: ReportTable) {
                 Text(
                     text = h,
                     color = Color.White,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(weights.getOrElse(idx) { 1f })
                 )
             }
@@ -991,9 +1039,9 @@ private fun ReportTableCard(table: ReportTable) {
                     Text(
                         text = cell,
                         color = if (cIdx == 0) Color.White else Color(0xFFCBD5E1),
-                        fontSize = 10.sp,
-                        fontWeight = if (cIdx == 0) FontWeight.SemiBold else FontWeight.Normal,
-                        lineHeight = 14.sp,
+                        fontSize = 14.sp,
+                        fontWeight = if (cIdx == 0) FontWeight.Bold else FontWeight.Bold,
+                        lineHeight = 19.sp,
                         modifier = Modifier.weight(weights.getOrElse(cIdx) { 1f })
                     )
                 }
@@ -1016,8 +1064,8 @@ private fun DossierRemediesSection(remedies: List<ReportRemedialItem>) {
         Text(
             text = "Traditional Remedies & Mindful Guidance",
             color = MysticGold,
-            fontSize = 14.5.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
         )
         remedies.forEach { rem ->
             Column(
@@ -1031,20 +1079,20 @@ private fun DossierRemediesSection(remedies: List<ReportRemedialItem>) {
                 Text(
                     text = "${rem.category.uppercase()} • ${rem.title}",
                     color = AstroPrimary,
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = rem.guidance,
                     color = Color(0xFFCBD5E1),
-                    fontSize = 12.sp,
-                    lineHeight = 17.5.sp
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
                 )
                 Text(
                     text = "Timing: ${rem.timing}",
                     color = MysticGold,
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -1065,15 +1113,15 @@ private fun DossierConclusionSection(rep: GeneratedLifeReport) {
         Text(
             text = "Overall Dossier Conclusion",
             color = AstroPrimary,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.ExtraBold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold
         )
         rep.overallConclusion.forEach { p ->
             Text(
                 text = p,
                 color = Color(0xFFCBD5E1),
-                fontSize = 12.5.sp,
-                lineHeight = 18.5.sp
+                fontSize = 16.sp,
+                lineHeight = 22.sp
             )
         }
         if (rep.disclaimer.isNotBlank()) {
@@ -1081,8 +1129,8 @@ private fun DossierConclusionSection(rep: GeneratedLifeReport) {
             Text(
                 text = rep.disclaimer,
                 color = AstroTextMuted,
-                fontSize = 10.5.sp,
-                lineHeight = 15.sp
+                fontSize = 14.sp,
+                lineHeight = 19.sp
             )
         }
     }
