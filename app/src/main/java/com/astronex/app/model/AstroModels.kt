@@ -104,6 +104,9 @@ object FeatureAccessPolicy {
     fun canAccessDeepInsights(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
         isAuthenticated && !isAnonymousSession
 
+    fun canAccessDashboard(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
+        isAuthenticated && !isAnonymousSession
+
     fun canAccessMatchPdf(isAuthenticated: Boolean, isAnonymousSession: Boolean = false): Boolean =
         isAuthenticated && !isAnonymousSession
 }

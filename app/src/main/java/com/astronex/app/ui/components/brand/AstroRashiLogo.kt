@@ -35,6 +35,7 @@ enum class LogoSize(
     val subSize: TextUnit,
     val gap: Dp
 ) {
+    XS(30.dp, 19.dp, 15.sp, 8.sp, 6.dp),
     SM(34.dp, 22.dp, 18.sp, 9.sp, 8.dp),
     MD(42.dp, 26.dp, 20.sp, 10.sp, 10.dp),
     LG(52.dp, 32.dp, 26.sp, 12.sp, 14.dp),
@@ -59,7 +60,9 @@ fun AstroRashiLogo(
         modifier = modifier
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(onClick = onClick)
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clickable(onClick = onClick)
                 } else {
                     Modifier
                 }
@@ -168,6 +171,7 @@ fun AstroRashiLogo(
 
         if (showText) {
             Column(
+                modifier = Modifier.weight(1f, fill = false),
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
@@ -194,6 +198,7 @@ fun AstroRashiLogo(
                     fontSize = size.fontSize,
                     lineHeight = size.fontSize * 1.15f,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis
                 )
 

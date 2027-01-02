@@ -7,10 +7,12 @@ import android.view.inspector.WindowInspector
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import com.astronex.app.billing.PlayBillingManager
 import com.astronex.app.data.AstrologyCalculator
@@ -879,25 +881,64 @@ class ExampleRobolectricTest {
         composeTestRule.onNodeWithTag("consultant_card_exp-somnath").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("consultant_card_exp-devendra").performScrollTo().assertIsDisplayed()
 
-        // 4. Click Book on Pt. Radhakant Shastri
+        // 4. Click Book on Pt. Radhakant Shastri (enable VIP if test runs outside 9 AM - 8 PM IST window)
+        val istHour = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata"))
+            .get(java.util.Calendar.HOUR_OF_DAY)
+        if (istHour !in 9 until 20) {
+            activity.runOnUiThread {
+                activity.viewModel.setUserPremium(true)
+            }
+            composeTestRule.waitForIdle()
+        }
         composeTestRule.onNodeWithTag("book_consultant_exp-radhakant").performScrollTo().performClick()
         composeTestRule.waitForIdle()
 
-        // 5. Verify Booking Modal
+        // 5. Verify Booking Modal starts completely blank & has interactive pickers
         composeTestRule.onNodeWithTag("booking_consultation_modal").assertIsDisplayed()
         composeTestRule.onNodeWithTag("booking_name_input").assertIsDisplayed()
         composeTestRule.onNodeWithTag("booking_dob_input").assertIsDisplayed()
         composeTestRule.onNodeWithTag("booking_time_input").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Select Date of Birth").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Select Birth Time").assertIsDisplayed()
 
-        // 6. Test non-VIP consumable purchase attempt: Play Store is simulated
+        // 5b. Tapping confirm while blank blocks checkout and shows validation errors
         composeTestRule.onNodeWithTag("confirm_booking_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("booking_name_error").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Please select your date of birth.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Please select your birth time.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("booking_gender_error").assertIsDisplayed()
 
-        // Grant VIP access to test full 15-minute consultation room lifecycle
-        activity.runOnUiThread {
-            activity.viewModel.setUserPremium(true)
-        }
+        // 5c. Fill Name, choose Date from Calendar Picker, choose Time from Clock Picker, choose Gender
+        composeTestRule.onNodeWithTag("booking_name_input").performScrollTo().performTextInput("Arya Sharma")
+        composeTestRule.onNodeWithTag("booking_dob_input").performScrollTo().performClick()
         composeTestRule.waitForIdle()
+        composeTestRule.onAllNodes(
+            androidx.compose.ui.test.hasText("Today", substring = true) and
+                androidx.compose.ui.test.hasClickAction() and
+                androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("booking_dob_input_dialog"))
+        ).onFirst().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("booking_dob_input_confirm").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("booking_time_input").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("booking_time_input_confirm").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("booking_gender_female").performScrollTo().performClick()
+        composeTestRule.waitForIdle()
+
+        if (istHour in 9 until 20) {
+            // 6. Test non-VIP consumable purchase attempt: Play Store is simulated
+            composeTestRule.onNodeWithTag("confirm_booking_button").performScrollTo().performClick()
+            composeTestRule.waitForIdle()
+
+            // Grant VIP access to test full 15-minute consultation room lifecycle
+            activity.runOnUiThread {
+                activity.viewModel.setUserPremium(true)
+            }
+            composeTestRule.waitForIdle()
+        }
 
         // 7. Confirm Booking as VIP & Open Consultation Room
         composeTestRule.onNodeWithTag("confirm_booking_button").performScrollTo().performClick()

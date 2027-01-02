@@ -64,6 +64,9 @@ import com.astronex.app.i18n.appT
 import com.astronex.app.model.*
 import com.astronex.app.state.AstroRashiViewModel
 import com.astronex.app.ui.components.common.AstroMarkdownText
+import com.astronex.app.ui.components.common.M3BirthDateField
+import com.astronex.app.ui.components.common.M3BirthTimeField
+import com.astronex.app.ui.components.common.isFutureIsoDate
 import com.astronex.app.ui.theme.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -230,11 +233,11 @@ fun ConsultantsScreen(
                             val expiresAt = item.optLong("expiresAt", 0L)
                             if (expiresAt > now) {
                                 this[key] = BookingData(
-                                    fullName = item.optString("fullName", activeProfile.name),
+                                    fullName = item.optString("fullName", ""),
                                     phoneNumber = item.optString("phoneNumber", ""),
-                                    birthDate = item.optString("birthDate", activeProfile.birthDate),
-                                    birthTime = item.optString("birthTime", activeProfile.birthTime),
-                                    gender = item.optString("gender", "Male")
+                                    birthDate = item.optString("birthDate", ""),
+                                    birthTime = item.optString("birthTime", ""),
+                                    gender = item.optString("gender", "")
                                 )
                             }
                         }
@@ -289,14 +292,17 @@ fun ConsultantsScreen(
     }
 
     val currentLanguage = LocalAppLanguage.current
-    val initialNonGuestName = if (isAuthenticated && !activeProfile.name.equals("Guest Traveler", ignoreCase = true)) activeProfile.name else ""
 
-    // Booking form inputs
-    var formName by remember(isAuthenticated, activeProfile.id) { mutableStateOf(initialNonGuestName) }
+    // Universal booking form inputs — always start strictly blank with zero auto-population
+    var formName by remember { mutableStateOf("") }
     var formPhone by remember { mutableStateOf("") }
-    var formDob by remember(isAuthenticated, activeProfile.id) { mutableStateOf(if (isAuthenticated) activeProfile.birthDate else "") }
-    var formTime by remember(isAuthenticated, activeProfile.id) { mutableStateOf(if (isAuthenticated) activeProfile.birthTime else "") }
-    var formGender by remember { mutableStateOf(activeProfile.gender?.ifBlank { "Male" } ?: "Male") }
+    var formDob by remember { mutableStateOf("") }
+    var formTime by remember { mutableStateOf("") }
+    var formGender by remember { mutableStateOf<String?>(null) }
+    var nameError by remember { mutableStateOf<String?>(null) }
+    var dobError by remember { mutableStateOf<String?>(null) }
+    var timeError by remember { mutableStateOf<String?>(null) }
+    var genderError by remember { mutableStateOf<String?>(null) }
     var formError by remember { mutableStateOf<String?>(null) }
     var isProcessingBilling by remember { mutableStateOf(false) }
 
@@ -827,19 +833,24 @@ fun ConsultantsScreen(
                                 if (hasBooked) {
                                     activeFullChatExpert = expert
                                     activeBookingData = bookedSessions[expert.id] ?: BookingData(
-                                        fullName = initialNonGuestName,
+                                        fullName = "",
                                         phoneNumber = "",
-                                        birthDate = if (isAuthenticated) activeProfile.birthDate else "",
-                                        birthTime = if (isAuthenticated) activeProfile.birthTime else "",
-                                        gender = activeProfile.gender?.ifBlank { "Male" } ?: "Male"
+                                        birthDate = "",
+                                        birthTime = "",
+                                        gender = ""
                                     )
                                 } else {
-                                    bookingExpert = expert
-                                    formName = initialNonGuestName
-                                    formDob = if (isAuthenticated) activeProfile.birthDate else ""
-                                    formTime = if (isAuthenticated) activeProfile.birthTime else ""
-                                    formGender = activeProfile.gender?.ifBlank { "Male" } ?: "Male"
+                                    formName = ""
+                                    formPhone = ""
+                                    formDob = ""
+                                    formTime = ""
+                                    formGender = null
+                                    nameError = null
+                                    dobError = null
+                                    timeError = null
+                                    genderError = null
                                     formError = null
+                                    bookingExpert = expert
                                 }
                             }
                             .padding(horizontal = 14.dp, vertical = 12.dp)
@@ -982,27 +993,48 @@ fun ConsultantsScreen(
                         )
                     }
 
-                    // Form Inputs
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(
-                            value = formName,
-                            onValueChange = { formName = it },
-                            label = { Text("Full Name *") },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("booking_name_input"),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                focusedBorderColor = AstroPrimary,
-                                unfocusedBorderColor = Color(0xFF41454D)
+                    // Form Inputs (Universal blank start + interactive calendar/clock pickers)
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            OutlinedTextField(
+                                value = formName,
+                                onValueChange = {
+                                    formName = it
+                                    if (it.isNotBlank()) nameError = null
+                                    formError = null
+                                },
+                                label = { Text("Full Name *") },
+                                placeholder = { Text("Enter your full name", color = Color(0xFF64748B)) },
+                                isError = nameError != null,
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("booking_name_input"),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedTextColor = Color.White,
+                                    unfocusedTextColor = Color.White,
+                                    focusedBorderColor = AstroPrimary,
+                                    unfocusedBorderColor = Color(0xFF41454D),
+                                    errorBorderColor = AstroDanger
+                                )
                             )
-                        )
+                            if (nameError != null) {
+                                Text(
+                                    text = nameError!!,
+                                    color = AstroDanger,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.testTag("booking_name_error")
+                                )
+                            }
+                        }
 
                         OutlinedTextField(
                             value = formPhone,
                             onValueChange = { formPhone = it },
                             label = { Text("Mobile Number (Optional)") },
+                            placeholder = { Text("Optional", color = Color(0xFF64748B)) },
+                            singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1015,65 +1047,134 @@ fun ConsultantsScreen(
                             )
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            OutlinedTextField(
-                                value = formDob,
-                                onValueChange = { formDob = it },
-                                label = { Text("Date of Birth *") },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("booking_dob_input"),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedBorderColor = AstroPrimary,
-                                    unfocusedBorderColor = Color(0xFF41454D)
-                                )
-                            )
-
-                            OutlinedTextField(
-                                value = formTime,
-                                onValueChange = { formTime = it },
-                                label = { Text("Birth Time *") },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("booking_time_input"),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedTextColor = Color.White,
-                                    unfocusedTextColor = Color.White,
-                                    focusedBorderColor = AstroPrimary,
-                                    unfocusedBorderColor = Color(0xFF41454D)
-                                )
-                            )
-                        }
-
-                        // Gender Selection
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            listOf("Male", "Female", "Other").forEach { g ->
-                                val selected = formGender.equals(g, ignoreCase = true)
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (selected) AstroPrimary else Color(0xFF1E212D))
-                                        .border(1.dp, if (selected) AstroPrimary else Color(0xFF41454D), RoundedCornerShape(8.dp))
-                                        .clickable { formGender = g }
-                                        .padding(vertical = 10.dp),
-                                    contentAlignment = Alignment.Center
+                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                            val sideBySidePickers = maxWidth >= 520.dp
+                            if (sideBySidePickers) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
-                                    Text(
-                                        text = g,
-                                        color = if (selected) Color.White else Color(0xFF94A3B8),
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        M3BirthDateField(
+                                            label = "Date of Birth *",
+                                            isoDate = formDob,
+                                            onDateSelected = {
+                                                formDob = it
+                                                dobError = null
+                                                formError = null
+                                            },
+                                            accentColor = AstroPrimary,
+                                            errorMessage = dobError,
+                                            testTag = "booking_dob_input",
+                                            placeholder = "Select Date of Birth"
+                                        )
+                                    }
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        M3BirthTimeField(
+                                            label = "Birth Time *",
+                                            hhMm = formTime,
+                                            onTimeSelected = {
+                                                formTime = it
+                                                timeError = null
+                                                formError = null
+                                            },
+                                            accentColor = AstroPrimary,
+                                            errorMessage = timeError,
+                                            testTag = "booking_time_input",
+                                            placeholder = "Select Birth Time"
+                                        )
+                                    }
+                                }
+                            } else {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    M3BirthDateField(
+                                        label = "Date of Birth *",
+                                        isoDate = formDob,
+                                        onDateSelected = {
+                                            formDob = it
+                                            dobError = null
+                                            formError = null
+                                        },
+                                        accentColor = AstroPrimary,
+                                        errorMessage = dobError,
+                                        testTag = "booking_dob_input",
+                                        placeholder = "Select Date of Birth"
+                                    )
+                                    M3BirthTimeField(
+                                        label = "Birth Time *",
+                                        hhMm = formTime,
+                                        onTimeSelected = {
+                                            formTime = it
+                                            timeError = null
+                                            formError = null
+                                        },
+                                        accentColor = AstroPrimary,
+                                        errorMessage = timeError,
+                                        testTag = "booking_time_input",
+                                        placeholder = "Select Birth Time"
                                     )
                                 }
+                            }
+                        }
+
+                        // Gender Selection (unselected by default, explicit choice required)
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Gender *",
+                                color = AstroTextSecondary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf("Male", "Female", "Other").forEach { g ->
+                                    val selected = formGender?.equals(g, ignoreCase = true) == true
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .defaultMinSize(minHeight = 48.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(if (selected) AstroPrimary else Color(0xFF1E212D))
+                                            .border(
+                                                1.dp,
+                                                when {
+                                                    selected -> AstroPrimary
+                                                    genderError != null -> AstroDanger
+                                                    else -> Color(0xFF41454D)
+                                                },
+                                                RoundedCornerShape(8.dp)
+                                            )
+                                            .clickable {
+                                                formGender = g
+                                                genderError = null
+                                                formError = null
+                                            }
+                                            .padding(vertical = 10.dp)
+                                            .testTag("booking_gender_${g.lowercase()}"),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = g,
+                                            color = if (selected) Color.White else Color(0xFF94A3B8),
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                            if (genderError != null) {
+                                Text(
+                                    text = genderError!!,
+                                    color = AstroDanger,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.testTag("booking_gender_error")
+                                )
                             }
                         }
                     }
@@ -1085,7 +1186,10 @@ fun ConsultantsScreen(
                     ) {
                         OutlinedButton(
                             onClick = { bookingExpert = null },
-                            modifier = Modifier.weight(1f).testTag("cancel_booking_button"),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("cancel_booking_button"),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFCBD5E1)),
                             border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF41454D))
                         ) {
@@ -1094,16 +1198,37 @@ fun ConsultantsScreen(
 
                         Button(
                             onClick = {
-                                if (formName.isBlank()) {
-                                    formError = "Please enter your full name."
+                                val cleanName = formName.trim()
+                                val cleanDob = formDob.trim()
+                                val cleanTime = formTime.trim()
+                                val selectedGender = formGender?.trim()?.takeIf { it.isNotEmpty() }
+
+                                val nextNameErr = if (cleanName.isBlank()) "Please enter your full name." else null
+                                val nextDobErr = when {
+                                    cleanDob.isBlank() -> "Please select your date of birth."
+                                    isFutureIsoDate(cleanDob) -> "Date of birth cannot be in the future."
+                                    else -> null
+                                }
+                                val nextTimeErr = if (cleanTime.isBlank()) "Please select your birth time." else null
+                                val nextGenderErr = if (selectedGender == null) "Please select an option." else null
+
+                                nameError = nextNameErr
+                                dobError = nextDobErr
+                                timeError = nextTimeErr
+                                genderError = nextGenderErr
+
+                                if (nextNameErr != null || nextDobErr != null || nextTimeErr != null || nextGenderErr != null) {
+                                    formError = "Please complete all required consultation details."
                                     return@Button
                                 }
+                                formError = null
+
                                 val booking = BookingData(
-                                    fullName = formName.trim(),
+                                    fullName = cleanName,
                                     phoneNumber = formPhone.trim(),
-                                    birthDate = formDob.trim(),
-                                    birthTime = formTime.trim(),
-                                    gender = formGender
+                                    birthDate = cleanDob,
+                                    birthTime = cleanTime,
+                                    gender = selectedGender!!
                                 )
 
                                 if (user.isPremium || purchasedConsultants.contains(expert.id)) {
@@ -1137,7 +1262,10 @@ fun ConsultantsScreen(
                                 }
                             },
                             enabled = !isProcessingBilling,
-                            modifier = Modifier.weight(1.5f).testTag("confirm_booking_button"),
+                            modifier = Modifier
+                                .weight(1.5f)
+                                .heightIn(min = 48.dp)
+                                .testTag("confirm_booking_button"),
                             colors = ButtonDefaults.buttonColors(containerColor = AstroPrimary)
                         ) {
                             if (isProcessingBilling) {

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,15 +77,13 @@ fun TopBar(
     var notifications by remember { mutableStateOf(SeedData.SAMPLE_NOTIFICATIONS) }
     val unreadNotificationsCount = notifications.count { !it.isRead }
 
-    // Desktop nav items: Reports & Profile accessible cleanly
+    // Desktop nav items: Home for guests + Dashboard always accessible (auth-gated for guests)
     val navItems = remember(isAuthenticated, language) {
         buildList {
             if (!isAuthenticated) {
                 add(NavMenuItem(NavTab.HOME, t("nav.home"), Icons.Default.Home))
             }
-            if (isAuthenticated) {
-                add(NavMenuItem(NavTab.DASHBOARD, t("nav.dashboard"), Icons.Default.Dashboard))
-            }
+            add(NavMenuItem(NavTab.DASHBOARD, t("nav.dashboard"), Icons.Default.Dashboard))
             add(NavMenuItem(NavTab.CHARTS, t("nav.charts"), Icons.Default.PieChart))
             add(NavMenuItem(NavTab.MATCHING, t("nav.matching"), Icons.Default.Favorite))
             add(NavMenuItem(NavTab.PANCHANG, t("nav.panchang"), Icons.Default.CalendarMonth))
@@ -103,9 +102,7 @@ fun TopBar(
             if (!isAuthenticated) {
                 add(NavMenuItem(NavTab.HOME, t("nav.home"), Icons.Default.Home))
             }
-            if (isAuthenticated) {
-                add(NavMenuItem(NavTab.DASHBOARD, t("nav.dashboard"), Icons.Default.Dashboard))
-            }
+            add(NavMenuItem(NavTab.DASHBOARD, t("nav.dashboard"), Icons.Default.Dashboard))
             add(NavMenuItem(NavTab.CHARTS, t("nav.charts"), Icons.Default.PieChart))
             add(NavMenuItem(NavTab.MATCHING, t("nav.matching"), Icons.Default.Favorite))
             add(NavMenuItem(NavTab.PANCHANG, t("nav.panchang"), Icons.Default.CalendarMonth))
@@ -125,29 +122,37 @@ fun TopBar(
             .statusBarsPadding()
             .testTag("top_bar")
     ) {
+        val fontScale = LocalDensity.current.fontScale
         val isDesktopWide = maxWidth > 1100.dp
         val isCompactMobile = maxWidth <= 640.dp
+        val isTightMobile = maxWidth <= 430.dp
+        val isUltraCompact = maxWidth < 355.dp || (maxWidth < 410.dp && fontScale >= 1.25f)
 
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        horizontal = if (isCompactMobile) 10.dp else 20.dp,
-                        vertical = if (isCompactMobile) 8.dp else 10.dp
+                        horizontal = when {
+                            isTightMobile -> 6.dp
+                            isCompactMobile -> 10.dp
+                            else -> 20.dp
+                        },
+                        vertical = if (isCompactMobile) 4.dp else 8.dp
                     ),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // 1. Left: Brand Logo (always shows "VEDIC COSMIC INTELLIGENCE" subtitle per TopBar.tsx line 1143)
-                AstroRashiLogo(
-                    modifier = if (isCompactMobile) Modifier.weight(1f).padding(end = 6.dp) else Modifier,
-                    size = if (isCompactMobile) LogoSize.SM else LogoSize.MD,
-                    showSubtitle = !isCompactMobile,
-                    onClick = {
-                        onTabChange(if (isAuthenticated) NavTab.DASHBOARD else NavTab.HOME)
-                    }
-                )
+                if (isDesktopWide) {
+                    // Desktop (> 1100.dp): Logo + Center Pill Nav
+                    AstroRashiLogo(
+                        size = LogoSize.MD,
+                        showSubtitle = true,
+                        onClick = {
+                            onTabChange(if (isAuthenticated) NavTab.DASHBOARD else NavTab.HOME)
+                        }
+                    )
+                }
 
                 // 2. Center: Desktop Navigation Bar (> 1100.dp)
                 if (isDesktopWide) {
@@ -212,299 +217,383 @@ fun TopBar(
                     }
                 }
 
-                // 3. Right Actions: Language Selector Pill + Auth/Profile Pill + Mobile Hamburger
+                // 3. Responsive Action Group + Independent Priority Menu Container
                 Row(
+                    modifier = if (!isDesktopWide) Modifier.weight(1f) else Modifier,
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(if (isCompactMobile) 4.dp else 6.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    // 15-Language Dropdown Selector Pill (TopBar.tsx lines 1244-1267: 🌐 EN)
-                    Box {
-                        Row(
+                    if (!isDesktopWide) {
+                        // Left Brand Logo gets remaining space safely so trailing buttons never squeeze
+                        AstroRashiLogo(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(Color.White.copy(alpha = 0.05f))
-                                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
-                                .clickable { showLangMenu = true }
-                                .padding(horizontal = if (isCompactMobile) 7.dp else 10.dp, vertical = 6.dp)
-                                .testTag("language_selector_button"),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Language,
-                                contentDescription = t("header.select_language"),
-                                tint = MysticSky,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = language.scriptLabel,
-                                color = Color(0xFFE2E8F0),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = FontSans,
-                                maxLines = 1
-                            )
-                        }
-
-                        DropdownMenu(
-                            expanded = showLangMenu,
-                            onDismissRequest = { showLangMenu = false },
-                            modifier = Modifier
-                                .width(220.dp)
-                                .heightIn(max = 360.dp)
-                                .background(AstroSurface)
-                                .border(1.dp, AstroBorder, RoundedCornerShape(8.dp))
-                        ) {
-                            Text(
-                                text = t("header.select_language"),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = AstroTextMuted,
-                                letterSpacing = 0.8.sp,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
-                            HorizontalDivider(color = AstroBorder)
-                            LanguageCode.entries.forEach { lang ->
-                                val isCurrent = lang == language
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = lang.nativeName,
-                                                color = if (isCurrent) Color.White else AstroTextPrimary,
-                                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Bold,
-                                                fontSize = 16.sp
-                                            )
-                                            Text(
-                                                text = lang.englishName,
-                                                color = if (isCurrent) Color.White else AstroTextSecondary,
-                                                fontSize = 14.sp
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        onLanguageChange(lang)
-                                        showLangMenu = false
-                                    },
-                                    modifier = Modifier
-                                        .background(if (isCurrent) AstroPrimary else Color.Transparent)
-                                        .testTag("lang_option_${lang.code}")
-                                )
+                                .weight(1f, fill = true)
+                                .padding(end = if (isTightMobile) 4.dp else 8.dp),
+                            size = when {
+                                isTightMobile -> LogoSize.XS
+                                isCompactMobile -> LogoSize.SM
+                                else -> LogoSize.MD
+                            },
+                            showText = !isUltraCompact,
+                            showSubtitle = !isCompactMobile,
+                            onClick = {
+                                onTabChange(if (isAuthenticated) NavTab.DASHBOARD else NavTab.HOME)
                             }
-                        }
+                        )
                     }
 
-                    // Auth Profile Dropdown Pill OR Sign In Pill Button (TopBar.tsx lines 1317-1467)
-                    if (isAuthHydrated && isAuthenticated) {
+                    // Secondary Controls: Language + Profile / Sign In
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (isTightMobile) 2.dp else 6.dp)
+                    ) {
+                        // 15-Language Dropdown Selector Pill (48dp min touch target)
                         Box {
-                            Row(
+                            Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(24.dp))
-                                    .background(Color.White.copy(alpha = 0.05f))
-                                    .border(1.dp, Color(0xFFFB923C).copy(alpha = 0.35f), RoundedCornerShape(24.dp))
-                                    .clickable { showProfileMenu = true }
-                                    .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
-                                    .testTag("profile_dropdown_button"),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .clickable { showLangMenu = true }
+                                    .testTag("language_selector_button"),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
+                                Row(
                                     modifier = Modifier
-                                        .size(26.dp)
-                                        .clip(CircleShape)
-                                        .background(AstroPrimary),
-                                    contentAlignment = Alignment.Center
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(Color.White.copy(alpha = 0.05f))
+                                        .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+                                        .padding(
+                                            horizontal = if (isUltraCompact) 9.dp else if (isTightMobile) 7.dp else 10.dp,
+                                            vertical = 6.dp
+                                        ),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text(
-                                        text = user.name.firstOrNull()?.uppercase() ?: "U",
-                                        color = Color.White,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold
+                                    Icon(
+                                        imageVector = Icons.Outlined.Language,
+                                        contentDescription = t("header.select_language"),
+                                        tint = MysticSky,
+                                        modifier = Modifier.size(if (isUltraCompact) 16.dp else 13.dp)
                                     )
+                                    if (!isUltraCompact) {
+                                        Text(
+                                            text = language.scriptLabel,
+                                            color = Color(0xFFE2E8F0),
+                                            fontSize = if (isTightMobile) 13.sp else 14.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontFamily = FontSans,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
                                 }
-                                Text(
-                                    text = user.name.split(" ").firstOrNull() ?: user.name,
-                                    color = Color(0xFFF1F5F9),
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.widthIn(max = if (isCompactMobile) 72.dp else 140.dp)
-                                )
-                                Icon(
-                                    imageVector = Icons.Default.KeyboardArrowDown,
-                                    contentDescription = null,
-                                    tint = Color(0xFF94A3B8),
-                                    modifier = Modifier.size(13.dp)
-                                )
                             }
 
                             DropdownMenu(
-                                expanded = showProfileMenu,
-                                onDismissRequest = { showProfileMenu = false },
+                                expanded = showLangMenu,
+                                onDismissRequest = { showLangMenu = false },
                                 modifier = Modifier
-                                    .width(230.dp)
+                                    .width(220.dp)
+                                    .heightIn(max = 360.dp)
                                     .background(AstroSurface)
                                     .border(1.dp, AstroBorder, RoundedCornerShape(8.dp))
                             ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Text(
-                                        text = user.name,
-                                        color = AstroTextPrimary,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        text = user.email.ifEmpty { t("common.free_tier") },
-                                        color = AstroTextSecondary,
-                                        fontSize = 14.sp
+                                Text(
+                                    text = t("header.select_language"),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AstroTextMuted,
+                                    letterSpacing = 0.8.sp,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                                HorizontalDivider(color = AstroBorder)
+                                LanguageCode.entries.forEach { lang ->
+                                    val isCurrent = lang == language
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = lang.nativeName,
+                                                    color = if (isCurrent) Color.White else AstroTextPrimary,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 16.sp
+                                                )
+                                                Text(
+                                                    text = lang.englishName,
+                                                    color = if (isCurrent) Color.White else AstroTextSecondary,
+                                                    fontSize = 14.sp
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            onLanguageChange(lang)
+                                            showLangMenu = false
+                                        },
+                                        modifier = Modifier
+                                            .background(if (isCurrent) AstroPrimary else Color.Transparent)
+                                            .testTag("lang_option_${lang.code}")
                                     )
                                 }
-                                HorizontalDivider(color = AstroBorder)
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            }
+                        }
+
+                        // Auth Profile Dropdown Pill OR Guest Profile + Sign In Pill
+                        if (isAuthHydrated && isAuthenticated) {
+                            Box {
+                                Box(
+                                    modifier = Modifier
+                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .clickable { showProfileMenu = true }
+                                        .testTag("profile_dropdown_button"),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(24.dp))
+                                            .background(Color.White.copy(alpha = 0.05f))
+                                            .border(1.dp, Color(0xFFFB923C).copy(alpha = 0.35f), RoundedCornerShape(24.dp))
+                                            .padding(start = 4.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(26.dp)
+                                                .clip(CircleShape)
+                                                .background(AstroPrimary),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Icon(Icons.Default.Dashboard, null, tint = AstroPrimary, modifier = Modifier.size(15.dp))
-                                            Text(t("nav.dashboard"), color = AstroTextPrimary, fontSize = 16.sp)
-                                        }
-                                    },
-                                    onClick = {
-                                        showProfileMenu = false
-                                        onTabChange(NavTab.DASHBOARD)
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Icon(Icons.Default.Person, null, tint = AstroPrimary, modifier = Modifier.size(15.dp))
-                                            Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 16.sp)
-                                        }
-                                    },
-                                    onClick = {
-                                        showProfileMenu = false
-                                        onTabChange(NavTab.PROFILE)
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Icon(Icons.Default.Notifications, null, tint = MysticGold, modifier = Modifier.size(15.dp))
                                             Text(
-                                                text = if (unreadNotificationsCount > 0) "${t("header.cosmic_alerts")} ($unreadNotificationsCount)" else t("header.cosmic_alerts"),
-                                                color = AstroTextPrimary,
-                                                fontSize = 16.sp
+                                                text = user.name.firstOrNull()?.uppercase() ?: "U",
+                                                color = Color.White,
+                                                fontSize = 14.sp,
+                                                fontWeight = FontWeight.Bold
                                             )
                                         }
-                                    },
-                                    onClick = {
-                                        showProfileMenu = false
-                                        showNotificationsModal = true
-                                    }
-                                )
-                                HorizontalDivider(color = AstroBorder)
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = AstroTextPrimary, modifier = Modifier.size(15.dp))
-                                            Text(t("common.sign_out"), color = AstroTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                        if (!isUltraCompact) {
+                                            Text(
+                                                text = user.name.split(" ").firstOrNull().orEmpty().ifBlank { "User" },
+                                                color = Color(0xFFF1F5F9),
+                                                fontSize = if (isTightMobile) 14.sp else 16.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.widthIn(
+                                                    max = when {
+                                                        isTightMobile -> 68.dp
+                                                        isCompactMobile -> 90.dp
+                                                        else -> 140.dp
+                                                    }
+                                                )
+                                            )
                                         }
-                                    },
-                                    onClick = {
-                                        showProfileMenu = false
-                                        onLogout()
+                                        Icon(
+                                            imageVector = Icons.Default.KeyboardArrowDown,
+                                            contentDescription = null,
+                                            tint = Color(0xFF94A3B8),
+                                            modifier = Modifier.size(13.dp)
+                                        )
                                     }
-                                )
-                            }
-                        }
-                    } else if (isAuthHydrated) {
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (activeTab == NavTab.PROFILE) AstroPrimary.copy(alpha = 0.22f)
-                                    else Color.White.copy(alpha = 0.06f)
-                                )
-                                .border(
-                                    1.dp,
-                                    if (activeTab == NavTab.PROFILE) AstroPrimary else Color.White.copy(alpha = 0.14f),
-                                    CircleShape
-                                )
-                                .clickable { onTabChange(NavTab.PROFILE) }
-                                .testTag("top_bar_guest_profile_button"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Person,
-                                contentDescription = t("nav.profile_settings"),
-                                tint = if (activeTab == NavTab.PROFILE) AstroPrimary else Color(0xFFE2E8F0),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
+                                }
 
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(AstroPrimary)
-                                .clickable(onClick = onOpenAuth)
-                                .padding(horizontal = if (isCompactMobile) 10.dp else 14.dp, vertical = 6.dp)
-                                .testTag("top_bar_sign_in_button"),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            if (!isCompactMobile) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.Login,
-                                    contentDescription = t("common.sign_in"),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
+                                DropdownMenu(
+                                    expanded = showProfileMenu,
+                                    onDismissRequest = { showProfileMenu = false },
+                                    modifier = Modifier
+                                        .width(230.dp)
+                                        .background(AstroSurface)
+                                        .border(1.dp, AstroBorder, RoundedCornerShape(8.dp))
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp)) {
+                                        Text(
+                                            text = user.name,
+                                            color = AstroTextPrimary,
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = user.email.ifEmpty { t("common.free_tier") },
+                                            color = AstroTextSecondary,
+                                            fontSize = 14.sp
+                                        )
+                                    }
+                                    HorizontalDivider(color = AstroBorder)
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            ) {
+                                                Icon(Icons.Default.Dashboard, null, tint = AstroPrimary, modifier = Modifier.size(15.dp))
+                                                Text(t("nav.dashboard"), color = AstroTextPrimary, fontSize = 16.sp)
+                                            }
+                                        },
+                                        onClick = {
+                                            showProfileMenu = false
+                                            onTabChange(NavTab.DASHBOARD)
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            ) {
+                                                Icon(Icons.Default.Person, null, tint = AstroPrimary, modifier = Modifier.size(15.dp))
+                                                Text(t("nav.profile_settings"), color = AstroTextPrimary, fontSize = 16.sp)
+                                            }
+                                        },
+                                        onClick = {
+                                            showProfileMenu = false
+                                            onTabChange(NavTab.PROFILE)
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            ) {
+                                                Icon(Icons.Default.Notifications, null, tint = MysticGold, modifier = Modifier.size(15.dp))
+                                                Text(
+                                                    text = if (unreadNotificationsCount > 0) "${t("header.cosmic_alerts")} ($unreadNotificationsCount)" else t("header.cosmic_alerts"),
+                                                    color = AstroTextPrimary,
+                                                    fontSize = 16.sp
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            showProfileMenu = false
+                                            showNotificationsModal = true
+                                        }
+                                    )
+                                    HorizontalDivider(color = AstroBorder)
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            ) {
+                                                Icon(Icons.AutoMirrored.Filled.ExitToApp, null, tint = AstroTextPrimary, modifier = Modifier.size(15.dp))
+                                                Text(t("common.sign_out"), color = AstroTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        },
+                                        onClick = {
+                                            showProfileMenu = false
+                                            onLogout()
+                                        }
+                                    )
+                                }
                             }
-                            Text(
-                                text = t("common.sign_in"),
-                                color = Color.White,
-                                fontSize = if (isCompactMobile) 14.sp else 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontInter,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                        } else if (isAuthHydrated) {
+                            Box(
+                                modifier = Modifier
+                                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                                    .clip(CircleShape)
+                                    .clickable { onTabChange(NavTab.PROFILE) }
+                                    .testTag("top_bar_guest_profile_button"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (activeTab == NavTab.PROFILE) AstroPrimary.copy(alpha = 0.22f)
+                                            else Color.White.copy(alpha = 0.06f)
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (activeTab == NavTab.PROFILE) AstroPrimary else Color.White.copy(alpha = 0.14f),
+                                            CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Person,
+                                        contentDescription = t("nav.profile_settings"),
+                                        tint = if (activeTab == NavTab.PROFILE) AstroPrimary else Color(0xFFE2E8F0),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clip(RoundedCornerShape(20.dp))
+                                    .clickable(onClick = onOpenAuth)
+                                    .testTag("top_bar_sign_in_button"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(AstroPrimary)
+                                        .padding(
+                                            horizontal = if (isTightMobile) 10.dp else 14.dp,
+                                            vertical = 6.dp
+                                        ),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    if (!isCompactMobile) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.Login,
+                                            contentDescription = t("common.sign_in"),
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = t("common.sign_in"),
+                                        color = Color.White,
+                                        fontSize = if (isTightMobile) 13.sp else if (isCompactMobile) 14.sp else 16.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = FontInter,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = if (isTightMobile) Modifier.widthIn(max = 84.dp) else Modifier
+                                    )
+                                }
+                            }
                         }
                     }
+                }
 
-                    // Mobile Hamburger Menu Button (TopBar.tsx lines 1471-1488: 36x36dp, rgba(249,115,22,0.1) bg, #11A8EB icon)
-                    if (!isDesktopWide) {
+                // Independent Priority Container for Mobile Hamburger Menu Button:
+                // Positioned outside the weighted group with requiredSize(48.dp) so sibling controls
+                // can NEVER compress, clip, or squeeze it into a thin orange vertical line.
+                if (!isDesktopWide) {
+                    Spacer(modifier = Modifier.width(if (isTightMobile) 2.dp else 6.dp))
+                    Box(
+                        modifier = Modifier
+                            .requiredSize(48.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { showMobileDrawer = !showMobileDrawer }
+                            .testTag("mobile_hamburger_button"),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(38.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFF97316).copy(alpha = 0.1f))
-                                .border(1.dp, Color(0xFFF97316).copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                                .clickable { showMobileDrawer = !showMobileDrawer }
-                                .testTag("mobile_hamburger_button"),
+                                .background(Color(0xFFF97316).copy(alpha = 0.12f))
+                                .border(1.dp, Color(0xFFF97316).copy(alpha = 0.35f), RoundedCornerShape(8.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = if (showMobileDrawer) Icons.Default.Close else Icons.Default.Menu,
                                 contentDescription = t("header.toggle_menu"),
                                 tint = AstroPrimary,
-                                modifier = Modifier.size(19.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -553,15 +642,22 @@ fun TopBar(
                         AstroRashiLogo(size = LogoSize.SM, showSubtitle = false)
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(AstroCard)
-                                .border(1.dp, AstroBorder, RoundedCornerShape(6.dp))
+                                .requiredSize(48.dp)
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable { showMobileDrawer = false }
                                 .testTag("close_mobile_drawer_button"),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Close, contentDescription = t("header.close_menu"), tint = AstroTextPrimary, modifier = Modifier.size(18.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(AstroCard)
+                                    .border(1.dp, AstroBorder, RoundedCornerShape(6.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.Close, contentDescription = t("header.close_menu"), tint = AstroTextPrimary, modifier = Modifier.size(18.dp))
+                            }
                         }
                     }
 

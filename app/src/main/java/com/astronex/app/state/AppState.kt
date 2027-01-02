@@ -135,6 +135,12 @@ class AstroRashiViewModel : ViewModel() {
     private val _authPromptReason = MutableStateFlow<String?>(null)
     val authPromptReason: StateFlow<String?> = _authPromptReason.asStateFlow()
 
+    private val _showDashboardAuthDialog = MutableStateFlow(false)
+    val showDashboardAuthDialog: StateFlow<Boolean> = _showDashboardAuthDialog.asStateFlow()
+
+    private val _pendingDashboardNavigationAfterAuth = MutableStateFlow(false)
+    val pendingDashboardNavigationAfterAuth: StateFlow<Boolean> = _pendingDashboardNavigationAfterAuth.asStateFlow()
+
     private val _showAdminAuthModal = MutableStateFlow(false)
     val showAdminAuthModal: StateFlow<Boolean> = _showAdminAuthModal.asStateFlow()
 
@@ -405,6 +411,11 @@ class AstroRashiViewModel : ViewModel() {
         FirebaseRepository.attachAuthStateListener(
             context = appCtx,
             onAuthenticated = { fbUser ->
+                if (fbUser.isAnonymous) {
+                    stopCloudObservers()
+                    resetSessionToCleanGuest(appCtx, markSignedOut = null)
+                    return@attachAuthStateListener
+                }
                 _isFirebaseAuthConnected.value = true
                 _firebaseUserId.value = fbUser.uid
                 _cloudError.value = null
@@ -543,13 +554,50 @@ class AstroRashiViewModel : ViewModel() {
         _activeTab.value = NavTab.HOME
     }
 
-    // Exact route transition rules from AppShell.tsx lines 45-64
-    fun setActiveTab(tab: NavTab) {
-        if (tab == NavTab.DASHBOARD && !_isAuthenticated.value) {
-            _activeTab.value = NavTab.HOME
-        } else {
-            _activeTab.value = tab
+    fun isDashboardAuthorized(context: Context? = appContextRef): Boolean {
+        if (!_isAuthenticated.value || _authSessionMode.value == "unauthenticated") return false
+        if (_authSessionMode.value == "firebase_cloud") {
+            val ctx = context ?: appContextRef
+            if (ctx != null && !FirebaseRepository.isPermanentlySignedIn(ctx)) {
+                return false
+            }
         }
+        return FeatureAccessPolicy.canAccessDashboard(
+            isAuthenticated = _isAuthenticated.value,
+            isAnonymousSession = false
+        )
+    }
+
+    // Exact route transition rules from AppShell.tsx lines 45-64 with strict Dashboard gate
+    fun setActiveTab(tab: NavTab) {
+        if (tab == NavTab.DASHBOARD && !isDashboardAuthorized()) {
+            _showDashboardAuthDialog.value = true
+            return
+        }
+        _activeTab.value = tab
+    }
+
+    fun dismissDashboardAuthDialog() {
+        _showDashboardAuthDialog.value = false
+        _pendingDashboardNavigationAfterAuth.value = false
+    }
+
+    fun requestDashboardSignIn() {
+        _showDashboardAuthDialog.value = false
+        _pendingDashboardNavigationAfterAuth.value = true
+        openAuthModal(
+            reason = "Create your free AstroRashi account or sign in to unlock your personalized dashboard, birth chart information, astrology insights, and account features.",
+            startInSignUp = false
+        )
+    }
+
+    fun requestDashboardCreateAccount() {
+        _showDashboardAuthDialog.value = false
+        _pendingDashboardNavigationAfterAuth.value = true
+        openAuthModal(
+            reason = "Create your free AstroRashi account or sign in to unlock your personalized dashboard, birth chart information, astrology insights, and account features.",
+            startInSignUp = true
+        )
     }
 
     fun setLanguage(lang: LanguageCode, context: Context? = null) {
@@ -600,6 +648,9 @@ class AstroRashiViewModel : ViewModel() {
         _showAuthModal.value = false
         _authPromptReason.value = null
         _authStartInSignUp.value = false
+        if (!_isAuthenticated.value) {
+            _pendingDashboardNavigationAfterAuth.value = false
+        }
     }
 
     /**
@@ -878,9 +929,15 @@ class AstroRashiViewModel : ViewModel() {
             }
         }
         recalculateAccountEntitlementState()
-        if (navigateToDashboard && (_activeTab.value == NavTab.HOME || _activeTab.value == NavTab.DISCOVER)) {
+        if (navigateToDashboard &&
+            (_pendingDashboardNavigationAfterAuth.value ||
+                _activeTab.value == NavTab.HOME ||
+                _activeTab.value == NavTab.DISCOVER)
+        ) {
             _activeTab.value = NavTab.DASHBOARD
         }
+        _pendingDashboardNavigationAfterAuth.value = false
+        _showDashboardAuthDialog.value = false
     }
 
     private fun resetSessionToCleanGuest(
@@ -904,6 +961,8 @@ class AstroRashiViewModel : ViewModel() {
         _hasUnsavedGuestChartEdits.value = false
         _pendingGuestChartForSave.value = null
         _showConfirmSaveGuestChartDialog.value = false
+        _showDashboardAuthDialog.value = false
+        _pendingDashboardNavigationAfterAuth.value = false
         _authPromptReason.value = null
         _emailVerificationFeedback.value = null
         val preservedLang = _language.value

@@ -59,7 +59,6 @@ fun BottomNav(
     onTabChange: (NavTab) -> Unit
 ) {
     val homeActive = activeTab == NavTab.HOME || activeTab == NavTab.DISCOVER
-    val dashboardTarget = if (isAuthenticated) NavTab.DASHBOARD else NavTab.HOME
     val dashboardActive = activeTab == NavTab.DASHBOARD
     val aiActive = activeTab == NavTab.AI
     val chartsActive = activeTab == NavTab.CHARTS
@@ -105,7 +104,7 @@ fun BottomNav(
                 onClick = { onTabChange(NavTab.HOME) }
             )
 
-            // 2. Dashboard
+            // 2. Dashboard (always passes NavTab.DASHBOARD so ViewModel auth gate opens prompt for guests)
             BottomNavButton(
                 label = appT("nav.dashboard"),
                 icon = Icons.Outlined.Dashboard,
@@ -113,7 +112,7 @@ fun BottomNav(
                 activeColor = AstroPrimary,
                 testTag = "bottom_nav_dashboard",
                 modifier = Modifier.weight(1f),
-                onClick = { onTabChange(dashboardTarget) }
+                onClick = { onTabChange(NavTab.DASHBOARD) }
             )
 
             // 3. Center Elevated AI Orb ('ai') with "AI Chat" label baseline-aligned with other 4 buttons

@@ -10,16 +10,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -90,6 +98,7 @@ fun AstroRashiAppRoot(
     val showAdminAuthModal by viewModel.showAdminAuthModal.collectAsState()
     val showAdminConsole by viewModel.showAdminConsole.collectAsState()
     val isGuestModeEntered by viewModel.isGuestModeEntered.collectAsState()
+    val showDashboardAuthDialog by viewModel.showDashboardAuthDialog.collectAsState()
 
     if (showSplash) {
         SplashScreen(
@@ -199,7 +208,7 @@ fun AstroRashiAppRoot(
                         }
 
                         NavTab.DASHBOARD -> {
-                            if (isAuthenticated) {
+                            if (viewModel.isDashboardAuthorized(context)) {
                                 UserDashboard(
                                     user = user,
                                     activeProfile = activeProfile,
@@ -434,6 +443,141 @@ fun AstroRashiAppRoot(
                     }
                 }
             )
+        }
+        if (showDashboardAuthDialog) {
+            Dialog(
+                onDismissRequest = { viewModel.dismissDashboardAuthDialog() },
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.78f))
+                        .padding(18.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 460.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(AstroSurface)
+                            .border(1.dp, AstroPrimary.copy(alpha = 0.55f), RoundedCornerShape(20.dp))
+                            .verticalScroll(rememberScrollState())
+                            .padding(22.dp)
+                            .testTag("dashboard_auth_required_dialog"),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .size(52.dp)
+                                    .align(Alignment.Center)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(AstroPrimary.copy(alpha = 0.14f))
+                                    .border(1.dp, AstroPrimary.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Dashboard,
+                                    contentDescription = null,
+                                    tint = AstroPrimary,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
+                            IconButton(
+                                onClick = { viewModel.dismissDashboardAuthDialog() },
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .testTag("dashboard_auth_dismiss_icon_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = appT("common.close"),
+                                    tint = AstroTextSecondary
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = "Sign In to Access Your Dashboard",
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontInter,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Text(
+                            text = "Create your free AstroRashi account or sign in to unlock your personalized dashboard, birth chart information, astrology insights, and account features.",
+                            color = AstroTextSecondary,
+                            fontSize = 15.sp,
+                            lineHeight = 22.sp,
+                            fontFamily = FontInter,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Button(
+                                onClick = { viewModel.requestDashboardSignIn() },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("dashboard_auth_sign_in_button"),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = AstroPrimary)
+                            ) {
+                                Text(
+                                    text = "SIGN IN",
+                                    color = Color.White,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontInter
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = { viewModel.requestDashboardCreateAccount() },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("dashboard_auth_create_account_button"),
+                                shape = RoundedCornerShape(12.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, AstroPrimary.copy(alpha = 0.6f)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = AstroPrimary)
+                            ) {
+                                Text(
+                                    text = "CREATE FREE ACCOUNT",
+                                    color = AstroPrimary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontInter
+                                )
+                            }
+
+                            TextButton(
+                                onClick = { viewModel.dismissDashboardAuthDialog() },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("dashboard_auth_close_button")
+                            ) {
+                                Text(
+                                    text = "NOT NOW",
+                                    color = AstroTextSecondary,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = FontInter
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
       }
     }

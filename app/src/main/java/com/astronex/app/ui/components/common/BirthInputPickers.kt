@@ -4,12 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.*
@@ -224,16 +227,24 @@ fun M3BirthDateField(
                         }
                         showDialog = false
                     },
-                    modifier = Modifier.testTag("${testTag}_confirm")
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("${testTag}_confirm")
                 ) {
                     Text(appT("common.ok"), color = accentColor, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDialog = false }) {
+                TextButton(
+                    onClick = { showDialog = false },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("${testTag}_cancel")
+                ) {
                     Text(appT("common.cancel"), color = AstroTextSecondary)
                 }
-            }
+            },
+            modifier = Modifier.testTag("${testTag}_dialog")
         ) {
             DatePicker(state = datePickerState)
         }
@@ -319,6 +330,7 @@ fun M3BirthTimeField(
             initialMinute = initMin,
             is24Hour = false
         )
+        var useKeyboardInput by remember { mutableStateOf(false) }
 
         Dialog(onDismissRequest = { showDialog = false }) {
             Column(
@@ -327,22 +339,49 @@ fun M3BirthTimeField(
                     .clip(RoundedCornerShape(18.dp))
                     .background(AstroSurface)
                     .border(1.dp, accentColor.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
-                    .padding(18.dp),
+                    .verticalScroll(rememberScrollState())
+                    .padding(18.dp)
+                    .testTag("${testTag}_dialog"),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Text(
-                    text = appT("common.select_time"),
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                TimePicker(state = timePickerState)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = appT("common.select_time"),
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(
+                        onClick = { useKeyboardInput = !useKeyboardInput },
+                        modifier = Modifier.testTag("${testTag}_mode_toggle")
+                    ) {
+                        Icon(
+                            imageVector = if (useKeyboardInput) Icons.Default.Schedule else Icons.Default.Keyboard,
+                            contentDescription = if (useKeyboardInput) "Switch to clock dial" else "Switch to keyboard time input",
+                            tint = accentColor
+                        )
+                    }
+                }
+                if (useKeyboardInput) {
+                    TimeInput(state = timePickerState)
+                } else {
+                    TimePicker(state = timePickerState)
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = { showDialog = false }) {
+                    TextButton(
+                        onClick = { showDialog = false },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("${testTag}_cancel")
+                    ) {
                         Text(appT("common.cancel"), color = AstroTextSecondary)
                     }
                     TextButton(
@@ -352,7 +391,9 @@ fun M3BirthTimeField(
                             )
                             showDialog = false
                         },
-                        modifier = Modifier.testTag("${testTag}_confirm")
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("${testTag}_confirm")
                     ) {
                         Text(appT("common.ok"), color = accentColor, fontWeight = FontWeight.Bold)
                     }
@@ -571,6 +612,17 @@ fun VerifiedPlaceAutocompleteField(
             }
         }
     }
+}
+
+fun isFutureIsoDate(isoDate: String): Boolean {
+    val parsedMillis = parseIsoDateToUtcMillis(isoDate) ?: return false
+    val todayEndMillis = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        set(Calendar.HOUR_OF_DAY, 23)
+        set(Calendar.MINUTE, 59)
+        set(Calendar.SECOND, 59)
+        set(Calendar.MILLISECOND, 999)
+    }.timeInMillis
+    return parsedMillis > todayEndMillis
 }
 
 private fun parseIsoDateToUtcMillis(isoDate: String): Long? {
