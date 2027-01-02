@@ -161,8 +161,8 @@ class GlobalTypographyScaleTest {
 
         composeTestRule.onNodeWithTag("top_bar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("bottom_nav").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("birth_chart_interpretation_auth_prompt").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("birth_chart_auth_sign_in_button").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("birth_chart_auth_create_account_button").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("guest_empty_birth_chart_card").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("empty_chart_sign_in_button").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("empty_chart_create_account_button").performScrollTo().assertIsDisplayed()
     }
 }

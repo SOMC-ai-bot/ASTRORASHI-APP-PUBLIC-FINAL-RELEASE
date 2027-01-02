@@ -346,6 +346,8 @@ fun UserDashboard(
     onAskAI: (String) -> Unit,
     onSelectSpecialist: (String) -> Unit,
     onSwitchProfile: (String) -> Unit,
+    hasGeneratedBirthChart: Boolean = false,
+    onCreateBirthChart: () -> Unit = { onNavigateTab(NavTab.CHARTS) },
     modifier: Modifier = Modifier
 ) {
     val sun = remember(natalChart) { natalChart.planets.find { it.name.equals("Sun", ignoreCase = true) } }
@@ -1007,10 +1009,11 @@ fun UserDashboard(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
+                                modifier = Modifier.weight(1f),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -1019,7 +1022,9 @@ fun UserDashboard(
                                     text = report.category,
                                     color = Color(0xFF94A3B8),
                                     fontSize = 14.sp,
-                                    fontFamily = FontMono
+                                    fontFamily = FontMono,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Text(
@@ -1027,7 +1032,9 @@ fun UserDashboard(
                                 color = Color(0xFFF97316),
                                 fontSize = 14.sp,
                                 fontFamily = FontSans,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
 
@@ -1190,74 +1197,129 @@ fun UserDashboard(
             }
         }
 
-        // 8. YOUR JANAM KUNDLI Card (Matches Reference Screenshot 1:1)
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("dashboard_janam_kundli_card"),
-            shape = RoundedCornerShape(20.dp),
-            color = Color(0xFF131418),
-            border = BorderStroke(1.dp, Color(0x18FFFFFF))
-        ) {
-            Column(
+        // 8. YOUR JANAM KUNDLI Card (Shown ONLY after a real birth chart is explicitly generated)
+        if (!hasGeneratedBirthChart) {
+            Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .testTag("dashboard_janam_kundli_empty_card"),
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xFF131418),
+                border = BorderStroke(1.dp, Color(0x28F97316))
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column {
+                    Text(
+                        text = "Your Janam Kundli",
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontFamily = FontDisplay,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Your personalized birth chart will appear here after you enter your birth details and calculate your chart.",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
+                        fontFamily = FontSans,
+                        textAlign = TextAlign.Center
+                    )
+                    Button(
+                        onClick = onCreateBirthChart,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFF97316),
+                            contentColor = Color.White
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("dashboard_create_birth_chart_button")
+                    ) {
                         Text(
-                            text = "🔶 ${appT("home.janam_kundli").uppercase()}",
-                            color = Color.White,
+                            text = "CREATE YOUR BIRTH CHART",
                             fontSize = 16.sp,
-                            fontFamily = FontDisplay,
+                            fontFamily = FontSans,
                             fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "${activeProfile.birthDate} • ${activeProfile.birthTime} • ${activeProfile.birthPlace}",
-                            color = Color(0xFF94A3B8),
-                            fontSize = 14.sp,
-                            fontFamily = FontSans
                         )
                     }
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                NorthIndianChart(
-                    chart = natalChart,
-                    size = 250.dp
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            }
+        } else {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("dashboard_janam_kundli_card"),
+                shape = RoundedCornerShape(20.dp),
+                color = Color(0xFF131418),
+                border = BorderStroke(1.dp, Color(0x18FFFFFF))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    KundliTriadBox(
-                        label = "In ${asc.sign}",
-                        sub = "ASCENDANT",
-                        color = Color(0xFFF97316),
-                        modifier = Modifier.weight(1f)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = "🔶 ${appT("home.janam_kundli").uppercase()}",
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontFamily = FontDisplay,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "${activeProfile.birthDate} • ${activeProfile.birthTime} • ${activeProfile.birthPlace}",
+                                color = Color(0xFF94A3B8),
+                                fontSize = 14.sp,
+                                fontFamily = FontSans
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    NorthIndianChart(
+                        chart = natalChart,
+                        size = 250.dp
                     )
-                    KundliTriadBox(
-                        label = "In ${sun?.sign ?: "Virgo"}",
-                        sub = "SUN SIGN",
-                        color = Color(0xFF10B981),
-                        modifier = Modifier.weight(1f)
-                    )
-                    KundliTriadBox(
-                        label = "In ${moon?.sign ?: "Leo"}",
-                        sub = "MOON SIGN",
-                        color = Color(0xFFA855F7),
-                        modifier = Modifier.weight(1f)
-                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        KundliTriadBox(
+                            label = "In ${asc.sign}",
+                            sub = "ASCENDANT",
+                            color = Color(0xFFF97316),
+                            modifier = Modifier.weight(1f)
+                        )
+                        KundliTriadBox(
+                            label = "In ${sun?.sign ?: "Virgo"}",
+                            sub = "SUN SIGN",
+                            color = Color(0xFF10B981),
+                            modifier = Modifier.weight(1f)
+                        )
+                        KundliTriadBox(
+                            label = "In ${moon?.sign ?: "Leo"}",
+                            sub = "MOON SIGN",
+                            color = Color(0xFFA855F7),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
@@ -1329,7 +1391,9 @@ private fun FeatureShowcaseBanner(
                             color = if (isSelected) Color.White else Color(0xFF94A3B8),
                             fontSize = 14.sp,
                             fontFamily = FontSans,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -1337,41 +1401,48 @@ private fun FeatureShowcaseBanner(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     text = "${slide.badge} ✦ Feature Spotlight",
                     color = Color(0xFFFB923C),
                     fontSize = 14.sp,
+                    lineHeight = 20.sp,
                     fontFamily = FontSans,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 )
 
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = Color(0x22F97316),
-                    border = BorderStroke(1.dp, Color(0x44F97316))
+                    border = BorderStroke(1.dp, Color(0x44F97316)),
+                    modifier = Modifier.align(Alignment.CenterVertically)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    FlowRow(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
                             text = slide.metricValue,
                             color = Color.White,
                             fontSize = 14.sp,
                             fontFamily = FontDisplay,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
                         )
                         Text(
                             text = slide.metricSub,
                             color = Color(0xFFFB923C),
                             fontSize = 14.sp,
-                            fontFamily = FontMono
+                            fontFamily = FontMono,
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                 }
@@ -1439,6 +1510,10 @@ private fun FeatureShowcaseBanner(
             ) {
                 Button(
                     onClick = { onNavigateTab(slide.targetTab) },
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .heightIn(min = 48.dp)
+                        .padding(end = 8.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFF97316),
@@ -1449,24 +1524,30 @@ private fun FeatureShowcaseBanner(
                         text = "${slide.ctaLabel} →",
                         fontSize = 16.sp,
                         fontFamily = FontSans,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
                 IconButton(
                     onClick = {
                         activeIndex = (activeIndex + 1) % FEATURE_SHOWCASE_SLIDES.size
-                    },
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF1F1C28))
+                    }
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "Next Spotlight",
-                        tint = Color.White
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF1F1C28)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Next Spotlight",
+                            tint = Color.White
+                        )
+                    }
                 }
             }
         }

@@ -815,13 +815,8 @@ object FirebaseRepository {
                 DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
             )?.map { it.toBirthProfile() } ?: emptyList()
 
-            val primary = loadedProfiles.firstOrNull() ?: SeedData.INITIAL_GUEST_PROFILE.copy(
-                id = "profile_default_self",
-                name = userDoc?.displayName?.ifBlank { null }
-                    ?: firebaseUser.displayName?.ifBlank { null }
-                    ?: "Cosmic Seeker"
-            )
-            val savedList = if (loadedProfiles.isNotEmpty()) loadedProfiles else listOf(primary)
+            val primary = loadedProfiles.firstOrNull() ?: SeedData.EMPTY_BIRTH_PROFILE
+            val savedList = loadedProfiles
             val lang = LanguageCode.entries.find { it.code == userDoc?.preferredLanguage } ?: LanguageCode.EN
             val profile = UserProfile(
                 id = uid,

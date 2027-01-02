@@ -1,9 +1,6 @@
 package com.astronex.app.ui.screens
 
 import android.app.Activity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,10 +34,7 @@ import com.astronex.app.ui.components.layout.CompanyPolicyModal
 import com.astronex.app.ui.components.layout.CompanyPolicyTab
 import com.astronex.app.ui.screens.profile.*
 import com.astronex.app.ui.theme.*
-import java.io.File
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @Composable
 fun ProfileSettingsScreen(
@@ -63,9 +57,7 @@ fun ProfileSettingsScreen(
     val preferredChartStyle by viewModel.preferredChartStyle.collectAsState()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsState()
     val isFirebaseConnected by viewModel.isFirebaseAuthConnected.collectAsState()
-    val savedCalculations by viewModel.savedCalculations.collectAsState()
     val chatSessionsHistory by viewModel.chatSessionsHistory.collectAsState()
-    val natalChart by viewModel.natalChart.collectAsState()
     val emailVerificationFeedback by viewModel.emailVerificationFeedback.collectAsState()
     val purchasedConsultants by billingManager.purchasedConsultants.collectAsState()
 
@@ -73,62 +65,18 @@ fun ProfileSettingsScreen(
     var activePolicyTab by remember { mutableStateOf<CompanyPolicyTab?>(null) }
     var showEditPersonalDialog by remember { mutableStateOf(false) }
     var showEditBirthDialog by remember(isAuthenticated) { mutableStateOf(false) }
+    var showDeleteBirthDialog by remember(isAuthenticated) { mutableStateOf(false) }
     var showFamilyManagerDialog by remember { mutableStateOf(false) }
     var showChatHistoryDialog by remember { mutableStateOf(false) }
     var showSignOutDialog by remember { mutableStateOf(false) }
     var showDeleteAccountDialog by remember { mutableStateOf(false) }
     var isDeletingAccount by remember { mutableStateOf(false) }
-    var isSavingCalc by remember { mutableStateOf(false) }
     var reauthProviders by remember { mutableStateOf<List<String>?>(null) }
     var reauthError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(isAuthenticated, isFirebaseConnected) {
         if (isAuthenticated && isFirebaseConnected) {
             viewModel.refreshChatSessionsHistory(context)
-        }
-    }
-
-    val photoPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri == null || !isAuthenticated) return@rememberLauncherForActivityResult
-        coroutineScope.launch {
-            val savedPath = withContext(Dispatchers.IO) {
-                try {
-                    val avatarsDir = File(context.filesDir, "avatars").apply { mkdirs() }
-                    val safeId = user.id.replace(Regex("[^A-Za-z0-9_-]"), "_").ifBlank { "member" }
-                    val destFile = File(avatarsDir, "avatar_${safeId}.jpg")
-                    context.contentResolver.openInputStream(uri)?.use { input ->
-                        destFile.outputStream().use { output -> input.copyTo(output) }
-                    }
-                    if (destFile.exists() && destFile.length() > 0L) destFile.absolutePath else null
-                } catch (_: Throwable) {
-                    null
-                }
-            }
-            if (savedPath != null) {
-                val res = viewModel.updatePersonalProfile(
-                    context = context,
-                    name = user.name,
-                    phone = user.phone,
-                    gender = user.gender,
-                    avatarUrl = savedPath
-                )
-                saveMessage = res.fold(
-                    onSuccess = { "Profile photo updated." },
-                    onFailure = { err -> err.localizedMessage ?: "Failed to update profile photo." }
-                )
-            } else {
-                saveMessage = "Could not load selected image."
-            }
-        }
-    }
-
-    val handlePickPhoto = {
-        if (!isAuthenticated) {
-            viewModel.openAuthModal("Sign in or create a free account to customize your profile photo.")
-        } else {
-            photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }
 
@@ -155,8 +103,7 @@ fun ProfileSettingsScreen(
             onOpenAuth = { viewModel.openAuthModal(startInSignUp = false) },
             onOpenSignIn = { viewModel.openAuthModal(startInSignUp = false) },
             onOpenCreateAccount = { viewModel.openAuthModal(startInSignUp = true) },
-            onEditPersonalInfo = { showEditPersonalDialog = true },
-            onPickPhoto = handlePickPhoto
+            onEditPersonalInfo = { showEditPersonalDialog = true }
         )
 
         if (saveMessage != null) {
@@ -180,7 +127,6 @@ fun ProfileSettingsScreen(
                 isAuthenticated = isAuthenticated,
                 emailVerificationFeedback = emailVerificationFeedback,
                 onEditPersonalInfo = { showEditPersonalDialog = true },
-                onPickPhoto = handlePickPhoto,
                 onSendVerificationEmail = { coroutineScope.launch { viewModel.resendVerificationEmail(context) } },
                 onRefreshVerificationStatus = { coroutineScope.launch { viewModel.refreshEmailVerificationStatus(context) } },
                 onOpenAuth = { viewModel.openAuthModal() }
@@ -195,17 +141,15 @@ fun ProfileSettingsScreen(
                 onSaveChartAction = {
                     val msg = viewModel.requestSaveCurrentChartToProfile(context)
                     if (msg != null) saveMessage = msg
-                }
+                },
+                onDeleteBirthDetails = { showDeleteBirthDialog = true }
             )
 
             // Section D — My Astrology Hub (Authenticated only)
             AstrologyHubSection(
                 user = user,
                 isAuthenticated = isAuthenticated,
-                isFirebaseConnected = isFirebaseConnected,
-                savedCalculations = savedCalculations,
                 chatSessionsHistory = chatSessionsHistory,
-                isSavingCalc = isSavingCalc,
                 onOpenCharts = { onNavigateTab(NavTab.CHARTS) },
                 onOpenReports = { onNavigateTab(NavTab.REPORTS) },
                 onOpenFamilyManager = { showFamilyManagerDialog = true },
@@ -214,27 +158,6 @@ fun ProfileSettingsScreen(
                         viewModel.refreshChatSessionsHistory(context)
                     }
                     showChatHistoryDialog = true
-                },
-                onSaveCalculationSnapshot = {
-                    isSavingCalc = true
-                    coroutineScope.launch {
-                        val moon = natalChart.planets.firstOrNull { it.name == "Moon" }
-                        val summary = "Lagna: ${natalChart.ascendant.sign} | Moon: ${moon?.sign ?: "-"} (${moon?.nakshatra?.name ?: "-"})"
-                        val res = viewModel.saveCalculationToCloud(
-                            context = context,
-                            calculationType = "kundli",
-                            title = "Janam Kundli — ${activeProfile.name}",
-                            summary = summary
-                        )
-                        isSavingCalc = false
-                        saveMessage = res.fold(
-                            onSuccess = { "Saved calculation snapshot to Cloud Firestore." },
-                            onFailure = { err -> err.localizedMessage ?: "Failed to save calculation." }
-                        )
-                    }
-                },
-                onDeleteCalculation = { calcId ->
-                    coroutineScope.launch { viewModel.deleteCalculationFromCloud(context, calcId) }
                 }
             )
         }
@@ -337,6 +260,52 @@ fun ProfileSettingsScreen(
                     "Birth details updated and synced."
                 } else {
                     "Birth details updated for this Guest session (not saved permanently)."
+                }
+            }
+        )
+    }
+
+    if (isAuthenticated && showDeleteBirthDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteBirthDialog = false },
+            containerColor = AstroSurface,
+            title = {
+                Text(
+                    text = "Delete Birth Profile?",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("profile_delete_birth_confirm_dialog")
+                )
+            },
+            text = {
+                Text(
+                    text = "This will remove ${activeProfile.name.ifBlank { "your" }}'s saved birth details and calculated birth chart from your profile.",
+                    color = AstroTextSecondary,
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteFamilyProfile(activeProfile.id)
+                        showDeleteBirthDialog = false
+                        saveMessage = "Birth profile deleted."
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("confirm_profile_delete_birth_button")
+                ) {
+                    Text("Delete Profile", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteBirthDialog = false },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Cancel", color = AstroTextSecondary, fontWeight = FontWeight.SemiBold)
                 }
             }
         )

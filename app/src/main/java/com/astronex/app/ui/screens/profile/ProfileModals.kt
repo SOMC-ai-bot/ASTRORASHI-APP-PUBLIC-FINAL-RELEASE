@@ -114,8 +114,8 @@ fun EditBirthProfileDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, relation: String, birthDate: String, birthTime: String, birthPlace: String, lat: Double, lon: Double, tz: String, gender: String?) -> Unit
 ) {
-    var name by remember(profile.id) { mutableStateOf(profile.name) }
-    var relation by remember(profile.id) { mutableStateOf(profile.relation) }
+    var name by remember(profile.id) { mutableStateOf(if (profile.name.equals("Guest Traveler", ignoreCase = true)) "" else profile.name) }
+    var relation by remember(profile.id) { mutableStateOf(if (profile.birthDate.isBlank()) "" else profile.relation) }
     var birthDate by remember(profile.id) { mutableStateOf(profile.birthDate) }
     var birthTime by remember(profile.id) { mutableStateOf(profile.birthTime) }
     var birthPlace by remember(profile.id) { mutableStateOf(profile.birthPlace) }
@@ -140,8 +140,9 @@ fun EditBirthProfileDialog(
             }
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { name = it; errorMsg = null },
                 label = { Text("Name") },
+                placeholder = { Text("Enter your full name", color = Color(0xFF64748B)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("profile_birth_name_input")
@@ -150,30 +151,34 @@ fun EditBirthProfileDialog(
                 value = relation,
                 onValueChange = { relation = it },
                 label = { Text("Relation") },
+                placeholder = { Text("Self, Partner, etc.", color = Color(0xFF64748B)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = birthDate,
-                onValueChange = { birthDate = it },
+                onValueChange = { birthDate = it; errorMsg = null },
                 label = { Text("Birth Date (YYYY-MM-DD)") },
+                placeholder = { Text("YYYY-MM-DD", color = Color(0xFF64748B)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("profile_birth_date_input")
             )
             OutlinedTextField(
                 value = birthTime,
-                onValueChange = { birthTime = it },
+                onValueChange = { birthTime = it; errorMsg = null },
                 label = { Text("Birth Time (HH:mm 24h)") },
+                placeholder = { Text("HH:mm", color = Color(0xFF64748B)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("profile_birth_time_input")
             )
             OutlinedTextField(
                 value = birthPlace,
-                onValueChange = { birthPlace = it },
+                onValueChange = { birthPlace = it; errorMsg = null },
                 label = { Text("Birth City, Country") },
+                placeholder = { Text("Search your birth location", color = Color(0xFF64748B)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("profile_birth_place_input")
@@ -187,7 +192,7 @@ fun EditBirthProfileDialog(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFF1A1D28))
-                            .clickable { birthPlace = city.displayLabel }
+                            .clickable { birthPlace = city.displayLabel; errorMsg = null }
                             .padding(horizontal = 10.dp, vertical = 6.dp)
                     ) {
                         Text(city.name, color = AstroTextSecondary, fontSize = 14.sp)
@@ -210,8 +215,14 @@ fun EditBirthProfileDialog(
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = {
+                        val cleanName = name.trim()
                         val d = birthDate.trim()
                         val t = birthTime.trim()
+                        val p = birthPlace.trim()
+                        if (cleanName.isEmpty()) {
+                            errorMsg = "Please enter your full name."
+                            return@Button
+                        }
                         if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
                             errorMsg = "Please enter date in YYYY-MM-DD format."
                             return@Button
@@ -220,13 +231,17 @@ fun EditBirthProfileDialog(
                             errorMsg = "Please enter time in HH:mm format."
                             return@Button
                         }
-                        val resolved = AstrologyCalculator.resolveCityFromPlaceName(birthPlace)
+                        if (p.length < 2) {
+                            errorMsg = "Please enter your birth location."
+                            return@Button
+                        }
+                        val resolved = AstrologyCalculator.resolveCityFromPlaceName(p)
                         onSave(
-                            name.trim().ifBlank { profile.name },
-                            relation.trim().ifBlank { profile.relation },
+                            cleanName,
+                            relation.trim().ifBlank { "Self" },
                             d,
                             t,
-                            birthPlace.trim().ifBlank { resolved.displayLabel },
+                            p,
                             resolved.latitude,
                             resolved.longitude,
                             resolved.timezone,
@@ -236,7 +251,7 @@ fun EditBirthProfileDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = MysticGold),
                     modifier = Modifier.testTag("save_profile_birth_button")
                 ) {
-                    Text("Save Birth Data", color = Color.Black, fontWeight = FontWeight.Bold)
+                    Text("SAVE BIRTH DETAILS", color = Color.Black, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -255,10 +270,10 @@ fun FamilyProfilesManagerDialog(
 ) {
     var showAddForm by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
-    var newRelation by remember { mutableStateOf("Partner") }
-    var newDate by remember { mutableStateOf("1997-04-14") }
-    var newTime by remember { mutableStateOf("09:30") }
-    var newPlace by remember { mutableStateOf("New Delhi, India") }
+    var newRelation by remember { mutableStateOf("") }
+    var newDate by remember { mutableStateOf("") }
+    var newTime by remember { mutableStateOf("") }
+    var newPlace by remember { mutableStateOf("") }
     var formError by remember { mutableStateOf<String?>(null) }
 
     Dialog(
@@ -299,7 +314,6 @@ fun FamilyProfilesManagerDialog(
 
             profiles.forEach { profile ->
                 val isActive = profile.id == activeProfileId
-                val isProtected = profile.id in setOf("profile_default_self", "bp-primary-1", "bp-guest-default")
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -318,10 +332,11 @@ fun FamilyProfilesManagerDialog(
                         Text("${profile.name} (${profile.relation})", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                         Text("${profile.birthDate} • ${profile.birthTime} • ${profile.birthPlace}", color = AstroTextSecondary, fontSize = 14.sp)
                     }
-                    if (!isProtected && profiles.size > 1) {
-                        IconButton(onClick = { onDeleteProfile(profile.id) }) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "Delete profile", tint = Color(0xFFF87171))
-                        }
+                    IconButton(
+                        onClick = { onDeleteProfile(profile.id) },
+                        modifier = Modifier.testTag("family_manager_delete_${profile.id}")
+                    ) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "Delete profile", tint = Color(0xFFF87171))
                     }
                 }
             }
@@ -381,21 +396,33 @@ fun FamilyProfilesManagerDialog(
                     TextButton(onClick = { showAddForm = false }) { Text("Cancel", color = AstroTextSecondary) }
                     Button(
                         onClick = {
-                            if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(newDate.trim())) {
+                            val cleanName = newName.trim()
+                            val d = newDate.trim()
+                            val t = newTime.trim()
+                            val p = newPlace.trim()
+                            if (cleanName.isEmpty()) {
+                                formError = "Please enter full name."
+                                return@Button
+                            }
+                            if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
                                 formError = "Use YYYY-MM-DD date format."
                                 return@Button
                             }
-                            if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(newTime.trim())) {
+                            if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(t)) {
                                 formError = "Use HH:mm time format."
                                 return@Button
                             }
-                            val resolved = AstrologyCalculator.resolveCityFromPlaceName(newPlace)
+                            if (p.length < 2) {
+                                formError = "Please enter birth location."
+                                return@Button
+                            }
+                            val resolved = AstrologyCalculator.resolveCityFromPlaceName(p)
                             onAddProfile(
-                                newName.ifBlank { "Family Member" },
-                                newRelation.ifBlank { "Other" },
-                                newDate.trim(),
-                                newTime.trim(),
-                                newPlace.ifBlank { resolved.displayLabel },
+                                cleanName,
+                                newRelation.trim().ifBlank { "Other" },
+                                d,
+                                t,
+                                p,
                                 resolved.latitude,
                                 resolved.longitude,
                                 resolved.timezone

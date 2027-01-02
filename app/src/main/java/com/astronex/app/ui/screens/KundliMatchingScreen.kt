@@ -47,6 +47,37 @@ import java.io.File
 private val PartnerBlue = Color(0xFF38BDF8)
 private val PartnerRose = Color(0xFFF43F5E)
 
+private fun emptyPartnerProfile(id: String, relation: String): BirthProfile = BirthProfile(
+    id = id,
+    name = "",
+    relation = relation,
+    birthDate = "",
+    birthTime = "",
+    birthPlace = "",
+    latitude = 0.0,
+    longitude = 0.0,
+    timezone = "",
+    gender = null
+)
+
+private data class PartnerFieldErrors(
+    val nameError: String? = null,
+    val dateError: String? = null,
+    val timeError: String? = null,
+    val placeError: String? = null
+) {
+    val hasAny: Boolean
+        get() = nameError != null || dateError != null || timeError != null || placeError != null
+}
+
+private fun validatePartnerFields(p: BirthProfile): PartnerFieldErrors {
+    val nameErr = if (p.name.trim().isEmpty()) "Enter full name." else null
+    val dateErr = if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(p.birthDate.trim())) "Select date of birth." else null
+    val timeErr = if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(p.birthTime.trim())) "Select birth time." else null
+    val placeErr = if (p.birthPlace.trim().length < 2) "Select birth location." else null
+    return PartnerFieldErrors(nameErr, dateErr, timeErr, placeErr)
+}
+
 @Composable
 fun KundliMatchingScreen(
     user: UserProfile,
@@ -69,74 +100,35 @@ fun KundliMatchingScreen(
         !authenticatedOwnerUid.equals("unauthenticated", ignoreCase = true)
     val isAdFreeOrPremium = isPermanentUser && (user.isAdFree || user.isPremium)
     val canAccessMatchPdf = FeatureAccessPolicy.canAccessMatchPdf(isPermanentUser)
-    val canExportAndShareMatchPdf = FeatureAccessPolicy.canExportOrShareCosmicBlueprintPdf(isPermanentUser, user.isPremium)
 
-    var partnerA by remember(isAuthenticated, activeProfile.id) {
-        mutableStateOf(
-            if (isAuthenticated) {
-                BirthProfile(
-                    id = activeProfile.id.ifBlank { "match-a" },
-                    name = activeProfile.name.takeUnless { it.equals("Guest Traveler", ignoreCase = true) } ?: "",
-                    relation = "Partner 1",
-                    birthDate = activeProfile.birthDate.ifBlank { "1994-08-15" },
-                    birthTime = activeProfile.birthTime.ifBlank { "10:15" },
-                    birthPlace = activeProfile.birthPlace.ifBlank { "New Delhi, India" },
-                    latitude = activeProfile.latitude,
-                    longitude = activeProfile.longitude,
-                    timezone = activeProfile.timezone.ifBlank { "Asia/Kolkata" },
-                    gender = activeProfile.gender
-                )
-            } else {
-                BirthProfile(
-                    id = "match-a",
-                    name = "",
-                    relation = "Partner 1",
-                    birthDate = "",
-                    birthTime = "",
-                    birthPlace = "",
-                    latitude = 28.6139,
-                    longitude = 77.2090,
-                    timezone = "Asia/Kolkata",
-                    gender = "male"
-                )
-            }
-        )
-    }
-
-    var partnerB by remember(isAuthenticated) {
-        mutableStateOf(
-            BirthProfile(
-                id = "match-b",
-                name = if (isAuthenticated) "Ananya Verma" else "",
-                relation = "Partner 2",
-                birthDate = if (isAuthenticated) "1996-11-22" else "",
-                birthTime = if (isAuthenticated) "16:45" else "",
-                birthPlace = if (isAuthenticated) "Mumbai, India" else "",
-                latitude = 19.0760,
-                longitude = 72.8777,
-                timezone = "Asia/Kolkata",
-                gender = "female"
-            )
-        )
-    }
+    var partnerA by remember { mutableStateOf(emptyPartnerProfile("match-a", "Partner 1")) }
+    var partnerB by remember { mutableStateOf(emptyPartnerProfile("match-b", "Partner 2")) }
+    var errorsA by remember { mutableStateOf(PartnerFieldErrors()) }
+    var errorsB by remember { mutableStateOf(PartnerFieldErrors()) }
 
     var selectedProfileA by remember { mutableStateOf("") }
     var selectedProfileB by remember { mutableStateOf("") }
     var showProfileDropdownA by remember { mutableStateOf(false) }
     var showProfileDropdownB by remember { mutableStateOf(false) }
 
-    // Explicit submission state & staging snapshot
+    // Explicit submission state & staging snapshot (no auto-calculation before button tap)
     var submittedSnapshot by remember { mutableStateOf<Pair<BirthProfile, BirthProfile>?>(null) }
     var showUpgradeDialog by remember { mutableStateOf(false) }
 
     val savedProfiles = if (isAuthenticated) user.savedProfiles else emptyList()
 
-    val chartA = remember(partnerA) { AstrologyCalculator.calculateNatalChart(partnerA, "sidereal") }
-    val chartB = remember(partnerB) { AstrologyCalculator.calculateNatalChart(partnerB, "sidereal") }
-    val moonA = remember(chartA) { chartA.planets.find { it.name == "Moon" } }
-    val moonB = remember(chartB) { chartB.planets.find { it.name == "Moon" } }
-    val marsA = remember(chartA) { chartA.planets.find { it.name == "Mars" } }
-    val marsB = remember(chartB) { chartB.planets.find { it.name == "Mars" } }
+    val chartA = remember(submittedSnapshot) {
+        val snap = submittedSnapshot ?: return@remember null
+        AstrologyCalculator.calculateNatalChart(snap.first, "sidereal")
+    }
+    val chartB = remember(submittedSnapshot) {
+        val snap = submittedSnapshot ?: return@remember null
+        AstrologyCalculator.calculateNatalChart(snap.second, "sidereal")
+    }
+    val moonA = remember(chartA) { chartA?.planets?.find { it.name == "Moon" } }
+    val moonB = remember(chartB) { chartB?.planets?.find { it.name == "Moon" } }
+    val marsA = remember(chartA) { chartA?.planets?.find { it.name == "Mars" } }
+    val marsB = remember(chartB) { chartB?.planets?.find { it.name == "Mars" } }
     val isManglikA = remember(marsA) { (marsA?.house ?: 0) in listOf(1, 4, 7, 8, 12) }
     val isManglikB = remember(marsB) { (marsB?.house ?: 0) in listOf(1, 4, 7, 8, 12) }
 
@@ -150,6 +142,14 @@ fun KundliMatchingScreen(
     var pdfStatusBanner by remember { mutableStateOf<String?>(null) }
 
     fun handleMatchSubmit() {
+        val errA = validatePartnerFields(partnerA)
+        val errB = validatePartnerFields(partnerB)
+        errorsA = errA
+        errorsB = errB
+        if (errA.hasAny || errB.hasAny) {
+            submittedSnapshot = null
+            return
+        }
         if (!user.isPremium) {
             if (activity != null && !isAdFreeOrPremium) {
                 AdsManager.showInterstitialIfAllowed(activity, isAdFreeOrPremium, "matching")
@@ -157,7 +157,15 @@ fun KundliMatchingScreen(
             showUpgradeDialog = true
             return
         }
-        submittedSnapshot = partnerA.copy() to partnerB.copy()
+        val resolvedA = if (partnerA.latitude == 0.0 && partnerA.longitude == 0.0) {
+            val city = AstrologyCalculator.resolveCityFromPlaceName(partnerA.birthPlace)
+            partnerA.copy(latitude = city.latitude, longitude = city.longitude, timezone = city.timezone)
+        } else partnerA.copy()
+        val resolvedB = if (partnerB.latitude == 0.0 && partnerB.longitude == 0.0) {
+            val city = AstrologyCalculator.resolveCityFromPlaceName(partnerB.birthPlace)
+            partnerB.copy(latitude = city.latitude, longitude = city.longitude, timezone = city.timezone)
+        } else partnerB.copy()
+        submittedSnapshot = resolvedA to resolvedB
     }
 
     Column(
@@ -219,7 +227,11 @@ fun KundliMatchingScreen(
                             title = "Partner 1 Details",
                             accentColor = PartnerBlue,
                             partner = partnerA,
-                            onPartnerChange = { partnerA = it },
+                            errors = errorsA,
+                            onPartnerChange = {
+                                partnerA = it
+                                errorsA = PartnerFieldErrors()
+                            },
                             savedProfiles = savedProfiles,
                             isAuthenticated = isAuthenticated,
                             selectedProfileId = selectedProfileA,
@@ -228,6 +240,7 @@ fun KundliMatchingScreen(
                             onSelectProfile = {
                                 selectedProfileA = it.id
                                 partnerA = it.copy()
+                                errorsA = PartnerFieldErrors()
                                 showProfileDropdownA = false
                             }
                         )
@@ -237,7 +250,11 @@ fun KundliMatchingScreen(
                             title = "Partner 2 Details",
                             accentColor = PartnerRose,
                             partner = partnerB,
-                            onPartnerChange = { partnerB = it },
+                            errors = errorsB,
+                            onPartnerChange = {
+                                partnerB = it
+                                errorsB = PartnerFieldErrors()
+                            },
                             savedProfiles = savedProfiles,
                             isAuthenticated = isAuthenticated,
                             selectedProfileId = selectedProfileB,
@@ -246,6 +263,7 @@ fun KundliMatchingScreen(
                             onSelectProfile = {
                                 selectedProfileB = it.id
                                 partnerB = it.copy()
+                                errorsB = PartnerFieldErrors()
                                 showProfileDropdownB = false
                             }
                         )
@@ -257,7 +275,11 @@ fun KundliMatchingScreen(
                         title = "Partner 1 Details",
                         accentColor = PartnerBlue,
                         partner = partnerA,
-                        onPartnerChange = { partnerA = it },
+                        errors = errorsA,
+                        onPartnerChange = {
+                            partnerA = it
+                            errorsA = PartnerFieldErrors()
+                        },
                         savedProfiles = savedProfiles,
                         isAuthenticated = isAuthenticated,
                         selectedProfileId = selectedProfileA,
@@ -266,6 +288,7 @@ fun KundliMatchingScreen(
                         onSelectProfile = {
                             selectedProfileA = it.id
                             partnerA = it.copy()
+                            errorsA = PartnerFieldErrors()
                             showProfileDropdownA = false
                         }
                     )
@@ -273,7 +296,11 @@ fun KundliMatchingScreen(
                         title = "Partner 2 Details",
                         accentColor = PartnerRose,
                         partner = partnerB,
-                        onPartnerChange = { partnerB = it },
+                        errors = errorsB,
+                        onPartnerChange = {
+                            partnerB = it
+                            errorsB = PartnerFieldErrors()
+                        },
                         savedProfiles = savedProfiles,
                         isAuthenticated = isAuthenticated,
                         selectedProfileId = selectedProfileB,
@@ -282,6 +309,7 @@ fun KundliMatchingScreen(
                         onSelectProfile = {
                             selectedProfileB = it.id
                             partnerB = it.copy()
+                            errorsB = PartnerFieldErrors()
                             showProfileDropdownB = false
                         }
                     )
@@ -315,8 +343,12 @@ fun KundliMatchingScreen(
 
             OutlinedButton(
                 onClick = {
-                    partnerA = partnerA.copy(name = "", birthDate = "", birthTime = "", birthPlace = "")
-                    partnerB = partnerB.copy(name = "", birthDate = "", birthTime = "", birthPlace = "")
+                    partnerA = emptyPartnerProfile("match-a", "Partner 1")
+                    partnerB = emptyPartnerProfile("match-b", "Partner 2")
+                    selectedProfileA = ""
+                    selectedProfileB = ""
+                    errorsA = PartnerFieldErrors()
+                    errorsB = PartnerFieldErrors()
                     submittedSnapshot = null
                 },
                 shape = RoundedCornerShape(12.dp),
@@ -344,15 +376,17 @@ fun KundliMatchingScreen(
             Icon(Icons.Default.Favorite, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = if (user.isPremium) "Match Kundli & Analyze Synastry" else "Match Kundli (Unlock Pro/VIP)",
+                text = "MATCH KUNDLI",
                 color = Color.White,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
         }
 
-        // 4. Results Section (Only rendered if submitted AND user is premium)
-        if (liveMatchResult != null && user.isPremium) {
+        // 4. Results Section (Only rendered if explicitly submitted, valid, AND user is premium)
+        val activeChartA = chartA
+        val activeChartB = chartB
+        if (liveMatchResult != null && activeChartA != null && activeChartB != null && user.isPremium) {
             // 36-Guna Score Banner
             Surface(
                 modifier = Modifier
@@ -416,10 +450,10 @@ fun KundliMatchingScreen(
                             }
                             val file = KundliMatchPdfGenerator.generateKundliMatchPdf(
                                 context = context,
-                                partnerA = partnerA,
-                                partnerB = partnerB,
-                                chartA = chartA,
-                                chartB = chartB,
+                                partnerA = submittedSnapshot?.first ?: partnerA,
+                                partnerB = submittedSnapshot?.second ?: partnerB,
+                                chartA = activeChartA,
+                                chartB = activeChartB,
                                 matchResult = liveMatchResult,
                                 ownerUid = authenticatedOwnerUid,
                                 isAuthenticated = isPermanentUser
@@ -457,10 +491,10 @@ fun KundliMatchingScreen(
             // Dual Lagna Preview Cards
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(modifier = Modifier.weight(1f)) {
-                    PartnerPreviewBox(partnerA.name.ifBlank { "Partner 1" }, PartnerBlue, chartA, moonA)
+                    PartnerPreviewBox(submittedSnapshot?.first?.name?.ifBlank { "Partner 1" } ?: "Partner 1", PartnerBlue, activeChartA, moonA)
                 }
                 Box(modifier = Modifier.weight(1f)) {
-                    PartnerPreviewBox(partnerB.name.ifBlank { "Partner 2" }, PartnerRose, chartB, moonB)
+                    PartnerPreviewBox(submittedSnapshot?.second?.name?.ifBlank { "Partner 2" } ?: "Partner 2", PartnerRose, activeChartB, moonB)
                 }
             }
 
@@ -552,6 +586,7 @@ private fun PartnerFormCard(
     title: String,
     accentColor: Color,
     partner: BirthProfile,
+    errors: PartnerFieldErrors,
     onPartnerChange: (BirthProfile) -> Unit,
     savedProfiles: List<BirthProfile>,
     isAuthenticated: Boolean,
@@ -606,7 +641,12 @@ private fun PartnerFormCard(
                 value = partner.name,
                 onValueChange = { onPartnerChange(partner.copy(name = it)) },
                 label = { Text("Full Name") },
+                placeholder = { Text("Enter full name", color = Color(0xFF64748B)) },
                 singleLine = true,
+                isError = errors.nameError != null,
+                supportingText = if (errors.nameError != null) {
+                    { Text(errors.nameError, color = AstroDanger, fontSize = 14.sp) }
+                } else null,
                 modifier = Modifier.fillMaxWidth().testTag("${title.lowercase().replace(" ", "_")}_name_input"),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = accentColor,
@@ -618,8 +658,9 @@ private fun PartnerFormCard(
 
             OptionalGenderSelector(
                 selectedGender = partner.gender,
-                onGenderChange = { onPartnerChange(partner.copy(gender = it ?: "male")) },
-                accentColor = accentColor
+                onGenderChange = { onPartnerChange(partner.copy(gender = it)) },
+                accentColor = accentColor,
+                testTagPrefix = "${title.lowercase().replace(" ", "_")}_gender"
             )
 
             M3BirthDateField(
@@ -627,7 +668,9 @@ private fun PartnerFormCard(
                 isoDate = partner.birthDate,
                 onDateSelected = { onPartnerChange(partner.copy(birthDate = it)) },
                 accentColor = accentColor,
-                testTag = "${title.lowercase().replace(" ", "_")}_date_picker"
+                errorMessage = errors.dateError,
+                testTag = "${title.lowercase().replace(" ", "_")}_date_picker",
+                placeholder = "Select date of birth"
             )
 
             M3BirthTimeField(
@@ -635,15 +678,20 @@ private fun PartnerFormCard(
                 hhMm = partner.birthTime,
                 onTimeSelected = { onPartnerChange(partner.copy(birthTime = it)) },
                 accentColor = accentColor,
-                testTag = "${title.lowercase().replace(" ", "_")}_time_picker"
+                errorMessage = errors.timeError,
+                testTag = "${title.lowercase().replace(" ", "_")}_time_picker",
+                placeholder = "Select birth time"
             )
 
             VerifiedPlaceAutocompleteField(
                 label = "Place of Birth",
                 placeText = partner.birthPlace,
-                isVerified = partner.latitude != 0.0,
+                isVerified = partner.latitude != 0.0 || partner.longitude != 0.0,
                 accentColor = accentColor,
-                onPlaceTextChange = { onPartnerChange(partner.copy(birthPlace = it)) },
+                errorMessage = errors.placeError,
+                onPlaceTextChange = {
+                    onPartnerChange(partner.copy(birthPlace = it, latitude = 0.0, longitude = 0.0, timezone = ""))
+                },
                 onCitySelected = { city ->
                     onPartnerChange(
                         partner.copy(
@@ -654,7 +702,11 @@ private fun PartnerFormCard(
                         )
                     )
                 },
-                inputTestTag = "${title.lowercase().replace(" ", "_")}_place_input"
+                inputTestTag = "${title.lowercase().replace(" ", "_")}_place_input",
+                toggleTestTag = "${title.lowercase().replace(" ", "_")}_place_toggle",
+                listTestTag = "${title.lowercase().replace(" ", "_")}_place_list",
+                optionTagPrefix = "${title.lowercase().replace(" ", "_")}_place_option",
+                placeholder = "Search birth location"
             )
         }
     }

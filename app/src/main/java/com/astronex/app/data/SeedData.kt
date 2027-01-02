@@ -102,6 +102,42 @@ object SeedData {
         joinedAt = "2024-11-10T08:00:00Z"
     )
 
+    val EMPTY_BIRTH_PROFILE = BirthProfile(
+        id = "",
+        name = "",
+        relation = "Self",
+        birthDate = "",
+        birthTime = "",
+        birthPlace = "",
+        latitude = 0.0,
+        longitude = 0.0,
+        timezone = "",
+        gender = null
+    )
+
+    private val ISO_DATE_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+    private val HH_MM_REGEX = Regex("^([01]?\\d|2[0-3]):[0-5]\\d$")
+
+    fun isRealCalculatedBirthProfile(profile: BirthProfile): Boolean {
+        val name = profile.name.trim()
+        val date = profile.birthDate.trim()
+        val time = profile.birthTime.trim()
+        val place = profile.birthPlace.trim()
+        if (name.isEmpty() || name.equals("Guest Traveler", ignoreCase = true)) {
+            return false
+        }
+        if (profile.id == "bp-guest-default" && date == "1998-05-15" && time == "10:30") {
+            return false
+        }
+        if (profile.id == "profile_default_self" && date == "1998-05-15" && time == "10:30" && place == "New Delhi, India") {
+            return false
+        }
+        if (!ISO_DATE_REGEX.matches(date)) return false
+        if (!HH_MM_REGEX.matches(time)) return false
+        if (place.length < 2) return false
+        return true
+    }
+
     val INITIAL_GUEST_PROFILE = BirthProfile(
         id = "bp-guest-default",
         name = "Guest Traveler",
@@ -117,11 +153,11 @@ object SeedData {
 
     val INITIAL_GUEST_USER = UserProfile(
         id = "usr-guest-session",
-        name = "Guest Traveler",
+        name = "",
         email = "",
         phone = "",
-        birthProfile = INITIAL_GUEST_PROFILE,
-        savedProfiles = listOf(INITIAL_GUEST_PROFILE) + DEFAULT_SAMPLE_PROFILES,
+        birthProfile = EMPTY_BIRTH_PROFILE,
+        savedProfiles = emptyList(),
         language = LanguageCode.EN,
         isPremium = false,
         planTier = PlanTier.FREE,

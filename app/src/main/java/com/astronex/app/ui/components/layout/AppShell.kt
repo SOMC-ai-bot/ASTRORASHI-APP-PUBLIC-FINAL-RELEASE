@@ -78,6 +78,8 @@ fun AstroRashiAppRoot(
     val showConfirmSaveGuestChartDialog by viewModel.showConfirmSaveGuestChartDialog.collectAsState()
     val pendingGuestChartForSave by viewModel.pendingGuestChartForSave.collectAsState()
     val activeProfile by viewModel.activeProfile.collectAsState()
+    val hasGeneratedBirthChart by viewModel.hasGeneratedBirthChart.collectAsState()
+    val openBlankBirthFormRequest by viewModel.openBlankBirthFormRequest.collectAsState()
     val chartSystem by viewModel.chartSystem.collectAsState()
     val preferredChartStyle by viewModel.preferredChartStyle.collectAsState()
     val natalChart by viewModel.natalChart.collectAsState()
@@ -207,7 +209,9 @@ fun AstroRashiAppRoot(
                                     onNavigateTab = { tab -> viewModel.setActiveTab(tab) },
                                     onAskAI = { prompt -> viewModel.askAiWithPrompt(prompt) },
                                     onSelectSpecialist = { id -> viewModel.selectSpecialist(id) },
-                                    onSwitchProfile = { id -> viewModel.switchBirthProfile(id) }
+                                    onSwitchProfile = { id -> viewModel.switchBirthProfile(id) },
+                                    hasGeneratedBirthChart = hasGeneratedBirthChart,
+                                    onCreateBirthChart = { viewModel.requestOpenBlankBirthChartForm() }
                                 )
                             } else {
                                 DiscoverScreen(
@@ -262,7 +266,10 @@ fun AstroRashiAppRoot(
                                 },
                                 onSaveToProfile = { viewModel.requestSaveCurrentChartToProfile(context) },
                                 onOpenSignIn = { viewModel.openAuthModalForBirthChart(startInSignUp = false) },
-                                onOpenCreateAccount = { viewModel.openAuthModalForBirthChart(startInSignUp = true) }
+                                onOpenCreateAccount = { viewModel.openAuthModalForBirthChart(startInSignUp = true) },
+                                hasGeneratedBirthChart = hasGeneratedBirthChart,
+                                openBlankBirthForm = openBlankBirthFormRequest,
+                                onConsumeOpenBlankBirthForm = { viewModel.consumeOpenBlankBirthChartForm() }
                             )
                         }
 

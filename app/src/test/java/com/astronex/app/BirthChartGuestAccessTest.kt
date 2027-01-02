@@ -184,11 +184,31 @@ class BirthChartGuestAccessTest {
         composeTestRule.onNodeWithTag("birth_chart_explained_section").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithTag("download_your_birth_chart_button").performScrollTo().assertIsDisplayed()
 
-        // Logout returns to Login Entry screen; continuing as Guest preserves Guest access level
+        // Logout returns to Login Entry screen; continuing as Guest starts with no auto-generated chart
         activity.runOnUiThread {
             activity.viewModel.logout(activity)
             activity.viewModel.enterGuestMode()
             activity.viewModel.setActiveTab(NavTab.CHARTS)
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("guest_empty_birth_chart_card").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("north_indian_chart").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("birth_chart_explained_section").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("download_your_birth_chart_button").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("edit_active_birth_details_button").assertDoesNotExist()
+
+        // Even after explicitly entering birth details as Guest, restricted interpretation/PDF stay locked
+        activity.runOnUiThread {
+            activity.viewModel.updateActiveBirthDetails(
+                name = "Guest Test",
+                relation = "Self",
+                birthDate = "1995-08-14",
+                birthTime = "09:42",
+                birthPlace = "Mumbai, India",
+                latitude = 19.0760,
+                longitude = 72.8777,
+                timezone = "Asia/Kolkata"
+            )
         }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("birth_chart_interpretation_auth_prompt").performScrollTo().assertIsDisplayed()

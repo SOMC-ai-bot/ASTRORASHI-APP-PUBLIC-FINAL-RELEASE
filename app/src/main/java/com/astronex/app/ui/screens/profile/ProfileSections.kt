@@ -1,7 +1,5 @@
 package com.astronex.app.ui.screens.profile
 
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,63 +16,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astronex.app.data.ChatSessionDoc
-import com.astronex.app.data.SavedCalculationDoc
 import com.astronex.app.i18n.appT
 import com.astronex.app.model.*
 import com.astronex.app.ui.theme.*
-import java.io.File
-import java.net.URL
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 @Composable
 fun ProfileAvatarView(
     name: String,
-    avatarPathOrUrl: String?,
     sizeDp: Int = 62,
     isGuest: Boolean = false
 ) {
-    val context = LocalContext.current
-    var loadedBitmap by remember(avatarPathOrUrl) { mutableStateOf<ImageBitmap?>(null) }
-
-    LaunchedEffect(avatarPathOrUrl) {
-        loadedBitmap = null
-        val src = avatarPathOrUrl?.trim()?.takeIf { it.isNotEmpty() } ?: return@LaunchedEffect
-        val bmp = withContext(Dispatchers.IO) {
-            try {
-                when {
-                    src.startsWith("http://") || src.startsWith("https://") -> {
-                        URL(src).openStream().use { stream ->
-                            BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                        }
-                    }
-                    src.startsWith("content://") -> {
-                        context.contentResolver.openInputStream(android.net.Uri.parse(src))?.use { stream ->
-                            BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                        }
-                    }
-                    else -> {
-                        val f = File(src)
-                        if (f.exists()) BitmapFactory.decodeFile(f.absolutePath)?.asImageBitmap() else null
-                    }
-                }
-            } catch (_: Throwable) {
-                null
-            }
-        }
-        loadedBitmap = bmp
-    }
-
     Box(
         modifier = Modifier
             .size(sizeDp.dp)
@@ -90,24 +47,16 @@ fun ProfileAvatarView(
             ),
         contentAlignment = Alignment.Center
     ) {
-        val bmp = loadedBitmap
-        if (bmp != null) {
-            Image(
-                bitmap = bmp,
-                contentDescription = if (isGuest) "Account Avatar" else "Profile avatar for $name",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else if (isGuest) {
+        if (isGuest || name.isBlank()) {
             Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = "Account",
+                imageVector = Icons.Default.AutoAwesome,
+                contentDescription = "AstroRashi",
                 tint = Color(0xFFCBD5E1),
                 modifier = Modifier.size((sizeDp / 2).dp)
             )
         } else {
             Text(
-                text = name.trim().take(2).uppercase().ifBlank { "AS" },
+                text = name.trim().take(2).uppercase().ifBlank { "AR" },
                 color = Color.White,
                 fontSize = (sizeDp / 3).sp,
                 fontWeight = FontWeight.Bold
@@ -125,8 +74,7 @@ fun ProfileHeaderSection(
     onOpenAuth: () -> Unit,
     onOpenSignIn: () -> Unit = onOpenAuth,
     onOpenCreateAccount: () -> Unit = onOpenAuth,
-    onEditPersonalInfo: () -> Unit,
-    onPickPhoto: () -> Unit
+    onEditPersonalInfo: () -> Unit
 ) {
     val tierBadgeText = when {
         entitlementTier == EntitlementTier.PREMIUM_ENTITLEMENT -> "Verified Premium"
@@ -165,34 +113,11 @@ fun ProfileHeaderSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Box {
-                ProfileAvatarView(
-                    name = if (isAuthenticated) user.name else "",
-                    avatarPathOrUrl = if (isAuthenticated) user.avatar else null,
-                    sizeDp = 64,
-                    isGuest = !isAuthenticated
-                )
-                if (isAuthenticated) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(24.dp)
-                            .clip(CircleShape)
-                            .background(AstroSurface)
-                            .border(1.dp, AstroPrimary, CircleShape)
-                            .clickable(onClick = onPickPhoto)
-                            .testTag("profile_avatar_pick_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PhotoCamera,
-                            contentDescription = "Change Profile Photo",
-                            tint = AstroPrimary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                    }
-                }
-            }
+            ProfileAvatarView(
+                name = if (isAuthenticated) user.name else "",
+                sizeDp = 64,
+                isGuest = !isAuthenticated
+            )
 
             Column(
                 modifier = Modifier.weight(1f),
@@ -259,14 +184,9 @@ fun ProfileHeaderSection(
         if (isAuthenticated) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "AI Credits: ${user.aiCreditsRemaining} • State: ${accountState.name}",
-                    color = AstroTextSecondary,
-                    fontSize = 14.sp
-                )
                 Row(
                     modifier = Modifier
                         .defaultMinSize(minHeight = 40.dp)
@@ -351,7 +271,6 @@ fun PersonalInformationSection(
     isAuthenticated: Boolean,
     emailVerificationFeedback: String?,
     onEditPersonalInfo: () -> Unit,
-    onPickPhoto: () -> Unit,
     onSendVerificationEmail: () -> Unit,
     onRefreshVerificationStatus: () -> Unit,
     onOpenAuth: () -> Unit
@@ -389,7 +308,7 @@ fun PersonalInformationSection(
 
         if (!isAuthenticated) {
             Text(
-                text = "Personal details are empty in Guest Mode. Sign in or create a free account to manage your name, phone number, profile photo, and verified email.",
+                text = "Personal details are empty in Guest Mode. Sign in or create a free account to manage your name, phone number, and verified email.",
                 color = AstroTextSecondary,
                 fontSize = 16.sp,
                 lineHeight = 22.sp
@@ -401,36 +320,13 @@ fun PersonalInformationSection(
                 Text("Sign In to Manage Personal Info", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         } else {
-            ProfileDetailRow(label = "Full Name", value = user.name)
+            ProfileDetailRow(label = "Full Name", value = user.name.ifBlank { "Not provided" })
             ProfileDetailRow(
                 label = "Email",
                 value = user.email.ifBlank { "Not linked" } + if (user.isEmailVerified) " (Verified)" else " (Unverified)"
             )
             ProfileDetailRow(label = "Phone", value = user.phone.ifBlank { "Not provided" })
             ProfileDetailRow(label = "Gender", value = user.gender.ifBlank { "Not specified" })
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 44.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF0C0D10))
-                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(10.dp))
-                    .clickable(onClick = onPickPhoto)
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-                    .testTag("change_avatar_photo_row"),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(Icons.Default.Image, contentDescription = null, tint = AstroPrimary, modifier = Modifier.size(16.dp))
-                    Text("Profile Avatar Photo (System Photo Picker)", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
-                Text("Choose", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            }
 
             if (!user.isEmailVerified && user.email.isNotBlank()) {
                 Column(
@@ -479,13 +375,15 @@ fun PersonalInformationSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BirthProfileVedicSection(
     activeProfile: BirthProfile,
     isAuthenticated: Boolean,
     isFirebaseConnected: Boolean,
     onEditBirthDetails: () -> Unit,
-    onSaveChartAction: () -> Unit
+    onSaveChartAction: () -> Unit,
+    onDeleteBirthDetails: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -497,45 +395,69 @@ fun BirthProfileVedicSection(
             .testTag("birth_profile_vedic_section"),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = appT("profile.birth_profile"),
                 color = MysticGold,
                 fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.CenterVertically)
             )
             if (isAuthenticated) {
                 TextButton(
                     onClick = onEditBirthDetails,
-                    modifier = Modifier.testTag("profile_edit_birth_button")
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("profile_edit_birth_button")
                 ) {
                     Text("Edit Birth Data", color = AstroPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
 
-        ProfileDetailRow("Active Subject", "${activeProfile.name} (${activeProfile.relation})")
-        ProfileDetailRow("Date & Time", "${activeProfile.birthDate} at ${activeProfile.birthTime}")
-        ProfileDetailRow(
-            "Birth Place",
-            "${activeProfile.birthPlace} (${String.format(java.util.Locale.US, "%.2f°, %.2f°", activeProfile.latitude, activeProfile.longitude)})"
-        )
-        if (!activeProfile.gender.isNullOrBlank()) {
-            ProfileDetailRow("Gender", activeProfile.gender)
+        val hasBirthData = activeProfile.birthDate.isNotBlank() &&
+            activeProfile.birthTime.isNotBlank() &&
+            activeProfile.birthPlace.isNotBlank()
+
+        if (!hasBirthData) {
+            Text(
+                text = "No birth details saved yet. Tap Edit Birth Data to enter your own birth date, time, and location.",
+                color = AstroTextSecondary,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+                modifier = Modifier.testTag("birth_profile_empty_state")
+            )
+        } else {
+            ProfileDetailRow(
+                "Active Subject",
+                "${activeProfile.name.ifBlank { "Not specified" }} (${activeProfile.relation.ifBlank { "Self" }})"
+            )
+            ProfileDetailRow("Date & Time", "${activeProfile.birthDate} at ${activeProfile.birthTime}")
+            ProfileDetailRow(
+                "Birth Place",
+                if (activeProfile.latitude != 0.0 || activeProfile.longitude != 0.0) {
+                    "${activeProfile.birthPlace} (${String.format(java.util.Locale.US, "%.2f°, %.2f°", activeProfile.latitude, activeProfile.longitude)})"
+                } else {
+                    activeProfile.birthPlace
+                }
+            )
+            if (!activeProfile.gender.isNullOrBlank()) {
+                ProfileDetailRow("Gender", activeProfile.gender)
+            }
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
                 .background(Color(0xFF0C0D10))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = if (isAuthenticated && isFirebaseConnected) {
@@ -548,18 +470,59 @@ fun BirthProfileVedicSection(
                 color = if (isAuthenticated && isFirebaseConnected) AstroSuccess else AstroTextSecondary,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f).testTag("profile_cloud_sync_status")
-            )
-            Text(
-                text = if (isAuthenticated) "Sync Chart" else "Save to Profile",
-                color = AstroPrimary,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .clickable(onClick = onSaveChartAction)
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                    .testTag("profile_save_birth_chart_cta")
+                    .align(Alignment.CenterVertically)
+                    .testTag("profile_cloud_sync_status")
             )
+            if (hasBirthData) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.align(Alignment.CenterVertically)
+                ) {
+                    Text(
+                        text = if (isAuthenticated) "Sync Chart" else "Save to Profile",
+                        color = AstroPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clickable(onClick = onSaveChartAction)
+                            .padding(horizontal = 8.dp, vertical = 12.dp)
+                            .testTag("profile_save_birth_chart_cta")
+                    )
+                }
+            }
+        }
+
+        if (isAuthenticated && hasBirthData && onDeleteBirthDetails != null) {
+            OutlinedButton(
+                onClick = onDeleteBirthDetails,
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.55f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = Color(0xFFEF4444).copy(alpha = 0.12f),
+                    contentColor = Color(0xFFF87171)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("profile_delete_birth_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.DeleteOutline,
+                    contentDescription = null,
+                    tint = Color(0xFFF87171),
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Delete Birth Profile",
+                    color = Color(0xFFF87171),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
@@ -568,16 +531,11 @@ fun BirthProfileVedicSection(
 fun AstrologyHubSection(
     user: UserProfile,
     isAuthenticated: Boolean,
-    isFirebaseConnected: Boolean,
-    savedCalculations: List<SavedCalculationDoc>,
     chatSessionsHistory: List<ChatSessionDoc>,
-    isSavingCalc: Boolean,
     onOpenCharts: () -> Unit,
     onOpenReports: () -> Unit,
     onOpenFamilyManager: () -> Unit,
-    onOpenChatHistory: () -> Unit,
-    onSaveCalculationSnapshot: () -> Unit,
-    onDeleteCalculation: (String) -> Unit
+    onOpenChatHistory: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -624,62 +582,6 @@ fun AstrologyHubSection(
             tag = "hub_chat_history",
             onClick = onOpenChatHistory
         )
-
-        if (isAuthenticated && isFirebaseConnected) {
-            HorizontalDivider(color = Color.White.copy(alpha = 0.08f))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Cloud Calculation History",
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                TextButton(
-                    enabled = !isSavingCalc,
-                    onClick = onSaveCalculationSnapshot,
-                    modifier = Modifier.testTag("save_calculation_cloud_button")
-                ) {
-                    Text(
-                        text = if (isSavingCalc) "Saving..." else "Save Snapshot",
-                        color = MysticGold,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-            if (savedCalculations.isEmpty()) {
-                Text(
-                    text = "No cloud calculations archived yet. Tap Save Snapshot to save a chart snapshot.",
-                    color = AstroTextSecondary,
-                    fontSize = 16.sp
-                )
-            } else {
-                savedCalculations.take(5).forEach { calc ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF0C0D10))
-                            .border(1.dp, Color.White.copy(alpha = 0.06f), RoundedCornerShape(10.dp))
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(calc.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text(calc.summary, color = AstroTextSecondary, fontSize = 14.sp)
-                        }
-                        IconButton(onClick = { onDeleteCalculation(calc.id) }) {
-                            Icon(Icons.Default.DeleteOutline, contentDescription = "Delete calculation", tint = Color(0xFFF87171))
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 

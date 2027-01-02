@@ -15,15 +15,20 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,7 +104,10 @@ fun ChartsScreen(
     onEditActiveProfile: ((name: String, relation: String, birthDate: String, birthTime: String, birthPlace: String, latitude: Double, longitude: Double, timezone: String, gender: String?) -> Unit)? = null,
     onSaveToProfile: (() -> String?)? = null,
     onOpenSignIn: (() -> Unit)? = null,
-    onOpenCreateAccount: (() -> Unit)? = null
+    onOpenCreateAccount: (() -> Unit)? = null,
+    hasGeneratedBirthChart: Boolean = false,
+    openBlankBirthForm: Boolean = false,
+    onConsumeOpenBlankBirthForm: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val lang = LocalAppLanguage.current
@@ -111,9 +119,19 @@ fun ChartsScreen(
     var showDownloadModal by remember { mutableStateOf(false) }
     var showAddProfileDialog by remember { mutableStateOf(false) }
     var showEditBirthDialog by remember(isAuthenticated) { mutableStateOf(false) }
+    var profilePendingDelete by remember(isAuthenticated) { mutableStateOf<BirthProfile?>(null) }
     var saveBannerMsg by remember { mutableStateOf<String?>(null) }
     var lastExportedPdfName by remember(isAuthenticated, authenticatedOwnerUid, activeProfile.id) { mutableStateOf<String?>(null) }
     var pdfErrorMessage by remember(isAuthenticated, authenticatedOwnerUid) { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(openBlankBirthForm) {
+        if (openBlankBirthForm) {
+            if (isAuthenticated && hasGeneratedBirthChart && onEditActiveProfile != null) {
+                showEditBirthDialog = true
+            }
+            onConsumeOpenBlankBirthForm()
+        }
+    }
 
     val activeChart = remember(natalChart, subChartTab) {
         AstrologyCalculator.transformSubChart(natalChart, subChartTab)
@@ -168,6 +186,115 @@ fun ChartsScreen(
             else -> "Lagna (D1)"
         }
         onAskAI("Please provide a comprehensive reading of my $chartLabel Kundli. My Ascendant is $asc, and my planetary placements are: $planetSummary. What are my strongest Yogas, key life strengths, and recommended remedies?")
+    }
+
+    if (!hasGeneratedBirthChart) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .testTag("charts_screen"),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = appT("charts.badge"),
+                color = OrangeAccent,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.8.sp,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = appT("charts.title"),
+                color = Color.White,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontSerif,
+                lineHeight = 31.sp,
+                textAlign = TextAlign.Center
+            )
+
+            if (isAuthenticated && onEditActiveProfile != null) {
+                BlankBirthChartEntryCard(
+                    onCalculate = { name, relation, date, time, place, lat, lon, tz, gender ->
+                        onEditActiveProfile(name, relation, date, time, place, lat, lon, tz, gender)
+                    }
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(DarkCardBg)
+                        .border(1.dp, PanelBorder, RoundedCornerShape(20.dp))
+                        .padding(22.dp)
+                        .testTag("guest_empty_birth_chart_card"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = OrangeAccent,
+                        modifier = Modifier.size(30.dp)
+                    )
+                    Text(
+                        text = "Your Birth Chart",
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Sign in or create a free account to enter your birth details and calculate your personalized Janam Kundli.",
+                        color = AstroTextSecondary,
+                        fontSize = 16.sp,
+                        lineHeight = 22.sp,
+                        textAlign = TextAlign.Center
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(OrangeAccent)
+                                .clickable { onOpenSignIn?.invoke() ?: onNavigateTab(NavTab.PROFILE) }
+                                .padding(horizontal = 12.dp, vertical = 12.dp)
+                                .testTag("empty_chart_sign_in_button"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(appT("common.sign_in"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF151924))
+                                .border(1.dp, PanelBorder, RoundedCornerShape(12.dp))
+                                .clickable { onOpenCreateAccount?.invoke() ?: onNavigateTab(NavTab.PROFILE) }
+                                .padding(horizontal = 12.dp, vertical = 12.dp)
+                                .testTag("empty_chart_create_account_button"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(appT("common.create_account"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            InlineAdaptiveBanner(
+                isAdFreeOrPremium = isAdFreeOrPremium,
+                screenId = "charts",
+                testTag = "charts_ad_banner"
+            )
+        }
+        return
     }
 
     Column(
@@ -298,6 +425,30 @@ fun ChartsScreen(
                         )
                     }
                 }
+                if (isAuthenticated) {
+                    Row(
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color(0xFFEF4444).copy(alpha = 0.14f))
+                            .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f), RoundedCornerShape(999.dp))
+                            .clickable { profilePendingDelete = activeProfile }
+                            .padding(horizontal = 14.dp, vertical = 9.dp)
+                            .testTag("delete_active_birth_profile_button"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
+                        Text(
+                            text = "Delete Profile",
+                            color = Color(0xFFF87171),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
             }
 
             if (isAuthenticated && saveBannerMsg != null) {
@@ -326,10 +477,10 @@ fun ChartsScreen(
                 ) {
                 user.savedProfiles.forEach { profile ->
                     val isActive = profile.id == activeProfile.id
-                    val isDeletable = profile.id !in setOf("profile_default_self", "bp-primary-1", "bp-guest-default")
 
                     Row(
                         modifier = Modifier
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(999.dp))
                             .background(
                                 if (isActive) OrangeAccent.copy(alpha = 0.2f)
@@ -344,7 +495,7 @@ fun ChartsScreen(
                                 selectedPlanets = emptyList()
                                 onSwitchProfile(profile.id)
                             }
-                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                            .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
                             .testTag("profile_chip_${profile.id}"),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -359,17 +510,21 @@ fun ChartsScreen(
                             text = "${profile.name} (${LocaleUtils.translateRelation(profile.relation, lang)})",
                             color = if (isActive) Color.White else AstroTextSecondary,
                             fontSize = 14.sp,
-                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Bold
+                            fontWeight = FontWeight.Bold
                         )
-                        if (isDeletable && user.savedProfiles.size > 1) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable { profilePendingDelete = profile }
+                                .testTag("delete_profile_button_${profile.id}"),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "${appT("common.delete")} ${profile.name}",
                                 tint = AstroTextMuted,
-                                modifier = Modifier
-                                    .size(14.dp)
-                                    .clickable { onDeleteProfile(profile.id) }
-                                    .testTag("delete_profile_button_${profile.id}")
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     }
@@ -1158,6 +1313,229 @@ fun ChartsScreen(
             }
         )
     }
+
+    val targetDeleteProfile = profilePendingDelete
+    if (isAuthenticated && targetDeleteProfile != null) {
+        AlertDialog(
+            onDismissRequest = { profilePendingDelete = null },
+            containerColor = AstroSurface,
+            title = {
+                Text(
+                    text = "Delete Birth Profile?",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("delete_birth_chart_confirm_dialog")
+                )
+            },
+            text = {
+                Text(
+                    text = "This will permanently remove ${targetDeleteProfile.name.ifBlank { "this profile" }}'s birth details and calculated chart from your account.",
+                    color = AstroTextSecondary,
+                    fontSize = 16.sp,
+                    lineHeight = 22.sp
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onDeleteProfile(targetDeleteProfile.id)
+                        selectedPlanets = emptyList()
+                        saveBannerMsg = null
+                        profilePendingDelete = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("confirm_delete_birth_chart_button")
+                ) {
+                    Text("Delete Profile", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { profilePendingDelete = null },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Cancel", color = AstroTextSecondary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun BlankBirthChartEntryCard(
+    onCalculate: (name: String, relation: String, birthDate: String, birthTime: String, birthPlace: String, lat: Double, lon: Double, tz: String, gender: String?) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var birthDate by remember { mutableStateOf("") }
+    var birthTime by remember { mutableStateOf("") }
+    var birthPlace by remember { mutableStateOf("") }
+    var selectedCity by remember { mutableStateOf<CityLocation?>(null) }
+    var gender by remember { mutableStateOf<String?>(null) }
+    var nameError by remember { mutableStateOf<String?>(null) }
+    var dateError by remember { mutableStateOf<String?>(null) }
+    var timeError by remember { mutableStateOf<String?>(null) }
+    var placeError by remember { mutableStateOf<String?>(null) }
+
+    val invalidDateMsg = appT("common.invalid_date")
+    val invalidTimeMsg = appT("common.invalid_time")
+    val invalidPlaceMsg = appT("common.location_unverified_error")
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color(0xFF12131B))
+            .border(1.dp, OrangeAccent.copy(alpha = 0.4f), RoundedCornerShape(20.dp))
+            .padding(18.dp)
+            .testTag("blank_birth_chart_entry_card"),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text(
+            text = "Edit Birth Details",
+            color = Color.White,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = "Enter your exact birth details below. Your chart will only be generated after you tap the calculate button.",
+            color = AstroTextSecondary,
+            fontSize = 16.sp,
+            lineHeight = 22.sp
+        )
+
+        OutlinedTextField(
+            value = name,
+            onValueChange = {
+                name = it
+                nameError = null
+            },
+            label = { Text(appT("charts.profile_name_label")) },
+            placeholder = { Text("Enter your full name", color = Color(0xFF64748B)) },
+            singleLine = true,
+            isError = nameError != null,
+            supportingText = if (nameError != null) {
+                { Text(nameError!!, color = RoseBadge, fontSize = 14.sp) }
+            } else null,
+            colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+            modifier = Modifier.fillMaxWidth().testTag("birth_form_name_input")
+        )
+
+        M3BirthDateField(
+            label = appT("common.date_of_birth"),
+            isoDate = birthDate,
+            onDateSelected = {
+                birthDate = it
+                dateError = null
+            },
+            accentColor = OrangeAccent,
+            errorMessage = dateError,
+            testTag = "birth_form_date_input",
+            placeholder = "Select your date of birth"
+        )
+
+        M3BirthTimeField(
+            label = appT("common.birth_time"),
+            hhMm = birthTime,
+            onTimeSelected = {
+                birthTime = it
+                timeError = null
+            },
+            accentColor = OrangeAccent,
+            errorMessage = timeError,
+            testTag = "birth_form_time_input",
+            placeholder = "Select your birth time"
+        )
+
+        VerifiedPlaceAutocompleteField(
+            label = appT("common.birth_city"),
+            placeText = birthPlace,
+            isVerified = selectedCity != null,
+            accentColor = OrangeAccent,
+            errorMessage = placeError,
+            onPlaceTextChange = { text ->
+                birthPlace = text
+                selectedCity = AstrologyCalculator.POPULAR_CITIES.firstOrNull {
+                    it.displayLabel.equals(text.trim(), ignoreCase = true) ||
+                        it.name.equals(text.trim(), ignoreCase = true)
+                }
+                placeError = null
+            },
+            onCitySelected = { city ->
+                birthPlace = city.displayLabel
+                selectedCity = city
+                placeError = null
+            },
+            inputTestTag = "birth_form_place_input",
+            toggleTestTag = "birth_form_place_toggle",
+            listTestTag = "birth_form_place_list",
+            optionTagPrefix = "birth_form_place_option",
+            placeholder = "Search your birth location"
+        )
+
+        OptionalGenderSelector(
+            selectedGender = gender,
+            onGenderChange = { gender = it },
+            accentColor = OrangeAccent,
+            testTagPrefix = "birth_form_gender"
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 52.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(OrangeAccent)
+                .clickable {
+                    val cleanName = name.trim()
+                    val d = birthDate.trim()
+                    val t = birthTime.trim()
+                    val p = birthPlace.trim()
+                    var hasError = false
+                    if (cleanName.isEmpty()) {
+                        nameError = "Please enter your full name."
+                        hasError = true
+                    }
+                    if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
+                        dateError = invalidDateMsg
+                        hasError = true
+                    }
+                    if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(t)) {
+                        timeError = invalidTimeMsg
+                        hasError = true
+                    }
+                    if (p.length < 2) {
+                        placeError = invalidPlaceMsg
+                        hasError = true
+                    }
+                    if (hasError) return@clickable
+                    val resolved = selectedCity ?: AstrologyCalculator.resolveCityFromPlaceName(p)
+                    onCalculate(
+                        cleanName,
+                        "Self",
+                        d,
+                        t,
+                        p,
+                        resolved.latitude,
+                        resolved.longitude,
+                        resolved.timezone,
+                        gender
+                    )
+                }
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .testTag("calculate_birth_chart_button"),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "CALCULATE YOUR BIRTH CHART",
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
 }
 
 @Composable
@@ -1166,23 +1544,13 @@ private fun EditActiveBirthDetailsDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, relation: String, birthDate: String, birthTime: String, birthPlace: String, lat: Double, lon: Double, tz: String, gender: String?) -> Unit
 ) {
-    var name by remember(profile.id) {
-        mutableStateOf(if (profile.name.equals("Guest Traveler", ignoreCase = true)) "" else profile.name)
-    }
-    var relation by remember(profile.id) { mutableStateOf(profile.relation) }
-    var birthDate by remember(profile.id) { mutableStateOf(profile.birthDate) }
-    var birthTime by remember(profile.id) { mutableStateOf(profile.birthTime) }
-    var birthPlace by remember(profile.id) { mutableStateOf(profile.birthPlace) }
-    var selectedCity by remember(profile.id) {
-        mutableStateOf<CityLocation?>(
-            if (profile.birthPlace.isNotBlank()) AstrologyCalculator.resolveCityFromPlaceName(profile.birthPlace) else null
-        )
-    }
-    var gender by remember(profile.id) {
-        mutableStateOf(
-            profile.gender?.trim()?.lowercase()?.takeIf { it in setOf("male", "female", "other") }
-        )
-    }
+    var name by remember { mutableStateOf("") }
+    var birthDate by remember { mutableStateOf("") }
+    var birthTime by remember { mutableStateOf("") }
+    var birthPlace by remember { mutableStateOf("") }
+    var selectedCity by remember { mutableStateOf<CityLocation?>(null) }
+    var gender by remember { mutableStateOf<String?>(null) }
+    var nameError by remember { mutableStateOf<String?>(null) }
     var dateError by remember { mutableStateOf<String?>(null) }
     var timeError by remember { mutableStateOf<String?>(null) }
     var placeError by remember { mutableStateOf<String?>(null) }
@@ -1211,9 +1579,17 @@ private fun EditActiveBirthDetailsDialog(
             )
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = {
+                    name = it
+                    nameError = null
+                },
                 label = { Text(appT("charts.profile_name_label")) },
+                placeholder = { Text("Enter your full name", color = Color(0xFF64748B)) },
                 singleLine = true,
+                isError = nameError != null,
+                supportingText = if (nameError != null) {
+                    { Text(nameError!!, color = RoseBadge, fontSize = 14.sp) }
+                } else null,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("edit_chart_name_input")
             )
@@ -1226,7 +1602,8 @@ private fun EditActiveBirthDetailsDialog(
                 },
                 accentColor = OrangeAccent,
                 errorMessage = dateError,
-                testTag = "edit_chart_date_input"
+                testTag = "edit_chart_date_input",
+                placeholder = "Select your date of birth"
             )
             M3BirthTimeField(
                 label = appT("common.birth_time"),
@@ -1237,12 +1614,13 @@ private fun EditActiveBirthDetailsDialog(
                 },
                 accentColor = OrangeAccent,
                 errorMessage = timeError,
-                testTag = "edit_chart_time_input"
+                testTag = "edit_chart_time_input",
+                placeholder = "Select your birth time"
             )
             VerifiedPlaceAutocompleteField(
                 label = appT("common.birth_city"),
                 placeText = birthPlace,
-                isVerified = selectedCity != null || birthPlace.isNotBlank(),
+                isVerified = selectedCity != null,
                 accentColor = OrangeAccent,
                 errorMessage = placeError,
                 onPlaceTextChange = { text ->
@@ -1261,7 +1639,8 @@ private fun EditActiveBirthDetailsDialog(
                 inputTestTag = "edit_chart_place_input",
                 toggleTestTag = "edit_chart_place_toggle",
                 listTestTag = "edit_chart_place_list",
-                optionTagPrefix = "edit_chart_place_option"
+                optionTagPrefix = "edit_chart_place_option",
+                placeholder = "Search your birth location"
             )
             OptionalGenderSelector(
                 selectedGender = gender,
@@ -1287,42 +1666,57 @@ private fun EditActiveBirthDetailsDialog(
                 Spacer(modifier = Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
+                        .weight(1f)
                         .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(OrangeAccent)
                         .clickable {
+                            val cleanName = name.trim()
                             val d = birthDate.trim()
                             val t = birthTime.trim()
+                            val p = birthPlace.trim()
+                            var hasError = false
+                            if (cleanName.isEmpty()) {
+                                nameError = "Please enter your full name."
+                                hasError = true
+                            }
                             if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
                                 dateError = invalidDateMsg
-                                return@clickable
+                                hasError = true
                             }
                             if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(t)) {
                                 timeError = invalidTimeMsg
-                                return@clickable
+                                hasError = true
                             }
-                            if (birthPlace.trim().length < 2) {
+                            if (p.length < 2) {
                                 placeError = invalidPlaceMsg
-                                return@clickable
+                                hasError = true
                             }
-                            val resolved = selectedCity ?: AstrologyCalculator.resolveCityFromPlaceName(birthPlace)
+                            if (hasError) return@clickable
+                            val resolved = selectedCity ?: AstrologyCalculator.resolveCityFromPlaceName(p)
                             onSave(
-                                name.trim(),
-                                relation,
+                                cleanName,
+                                profile.relation.ifBlank { "Self" },
                                 d,
                                 t,
-                                birthPlace.trim().ifBlank { resolved.displayLabel },
+                                p,
                                 resolved.latitude,
                                 resolved.longitude,
                                 resolved.timezone,
                                 gender
                             )
                         }
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
                         .testTag("save_edit_birth_details_button"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(appT("common.save"), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "CALCULATE YOUR BIRTH CHART",
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
@@ -1335,13 +1729,12 @@ private fun AddFamilyProfileDialog(
     onSave: (name: String, relation: String, birthDate: String, birthTime: String, birthPlace: String) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
-    var relation by remember { mutableStateOf("Partner") }
-    var birthDate by remember { mutableStateOf("1998-11-24") }
-    var birthTime by remember { mutableStateOf("08:15") }
-    var birthPlace by remember { mutableStateOf("New Delhi, India") }
-    var selectedCity by remember {
-        mutableStateOf<CityLocation?>(AstrologyCalculator.resolveCityFromPlaceName("New Delhi, India"))
-    }
+    var relation by remember { mutableStateOf("") }
+    var birthDate by remember { mutableStateOf("") }
+    var birthTime by remember { mutableStateOf("") }
+    var birthPlace by remember { mutableStateOf("") }
+    var selectedCity by remember { mutableStateOf<CityLocation?>(null) }
+    var nameError by remember { mutableStateOf<String?>(null) }
     var dateError by remember { mutableStateOf<String?>(null) }
     var timeError by remember { mutableStateOf<String?>(null) }
     var placeError by remember { mutableStateOf<String?>(null) }
@@ -1370,9 +1763,17 @@ private fun AddFamilyProfileDialog(
             )
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = {
+                    name = it
+                    nameError = null
+                },
                 label = { Text(appT("charts.profile_name_label")) },
+                placeholder = { Text("Enter full name", color = Color(0xFF64748B)) },
                 singleLine = true,
+                isError = nameError != null,
+                supportingText = if (nameError != null) {
+                    { Text(nameError!!, color = RoseBadge, fontSize = 14.sp) }
+                } else null,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("new_profile_name_input")
             )
@@ -1380,6 +1781,7 @@ private fun AddFamilyProfileDialog(
                 value = relation,
                 onValueChange = { relation = it },
                 label = { Text(appT("charts.relation_label")) },
+                placeholder = { Text("e.g., Partner, Parent, Sibling", color = Color(0xFF64748B)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                 modifier = Modifier.fillMaxWidth().testTag("new_profile_relation_input")
@@ -1393,7 +1795,8 @@ private fun AddFamilyProfileDialog(
                 },
                 accentColor = OrangeAccent,
                 errorMessage = dateError,
-                testTag = "new_profile_date_input"
+                testTag = "new_profile_date_input",
+                placeholder = "Select date of birth"
             )
             M3BirthTimeField(
                 label = appT("common.birth_time"),
@@ -1404,12 +1807,13 @@ private fun AddFamilyProfileDialog(
                 },
                 accentColor = OrangeAccent,
                 errorMessage = timeError,
-                testTag = "new_profile_time_input"
+                testTag = "new_profile_time_input",
+                placeholder = "Select birth time"
             )
             VerifiedPlaceAutocompleteField(
                 label = appT("common.birth_city"),
                 placeText = birthPlace,
-                isVerified = selectedCity != null || birthPlace.isNotBlank(),
+                isVerified = selectedCity != null,
                 accentColor = OrangeAccent,
                 errorMessage = placeError,
                 onPlaceTextChange = { text ->
@@ -1428,7 +1832,8 @@ private fun AddFamilyProfileDialog(
                 inputTestTag = "new_profile_place_input",
                 toggleTestTag = "new_profile_place_toggle",
                 listTestTag = "new_profile_place_list",
-                optionTagPrefix = "new_profile_place_option"
+                optionTagPrefix = "new_profile_place_option",
+                placeholder = "Search birth location"
             )
 
             Row(
@@ -1452,22 +1857,30 @@ private fun AddFamilyProfileDialog(
                         .clip(RoundedCornerShape(10.dp))
                         .background(OrangeAccent)
                         .clickable {
+                            val cleanName = name.trim()
                             val d = birthDate.trim()
                             val t = birthTime.trim()
+                            val p = birthPlace.trim()
+                            var hasError = false
+                            if (cleanName.isEmpty()) {
+                                nameError = "Please enter full name."
+                                hasError = true
+                            }
                             if (!Regex("^\\d{4}-\\d{2}-\\d{2}$").matches(d)) {
                                 dateError = invalidDateMsg
-                                return@clickable
+                                hasError = true
                             }
                             if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(t)) {
                                 timeError = invalidTimeMsg
-                                return@clickable
+                                hasError = true
                             }
-                            if (birthPlace.trim().length < 2) {
+                            if (p.length < 2) {
                                 placeError = invalidPlaceMsg
-                                return@clickable
+                                hasError = true
                             }
-                            val resolved = selectedCity ?: AstrologyCalculator.resolveCityFromPlaceName(birthPlace)
-                            onSave(name.trim(), relation.trim(), d, t, birthPlace.trim().ifBlank { resolved.displayLabel })
+                            if (hasError) return@clickable
+                            val resolved = selectedCity ?: AstrologyCalculator.resolveCityFromPlaceName(p)
+                            onSave(cleanName, relation.trim().ifBlank { "Other" }, d, t, p.ifBlank { resolved.displayLabel })
                         }
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                         .testTag("save_family_profile_button"),

@@ -173,8 +173,14 @@ class AstroRashiViewModel : ViewModel() {
     val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
 
     // Astrology state from lib/state/astrology-context.tsx
-    private val _activeProfile = MutableStateFlow(SeedData.INITIAL_GUEST_PROFILE)
+    private val _activeProfile = MutableStateFlow(SeedData.EMPTY_BIRTH_PROFILE)
     val activeProfile: StateFlow<BirthProfile> = _activeProfile.asStateFlow()
+
+    private val _hasGeneratedBirthChart = MutableStateFlow(false)
+    val hasGeneratedBirthChart: StateFlow<Boolean> = _hasGeneratedBirthChart.asStateFlow()
+
+    private val _openBlankBirthFormRequest = MutableStateFlow(false)
+    val openBlankBirthFormRequest: StateFlow<Boolean> = _openBlankBirthFormRequest.asStateFlow()
 
     private val _chartSystem = MutableStateFlow("sidereal")
     val chartSystem: StateFlow<String> = _chartSystem.asStateFlow()
@@ -189,14 +195,35 @@ class AstroRashiViewModel : ViewModel() {
     val preferredChartStyle: StateFlow<String> = _preferredChartStyle.asStateFlow()
 
     private val _natalChart = MutableStateFlow(
-        AstrologyCalculator.calculateNatalChart(SeedData.INITIAL_GUEST_PROFILE, "sidereal")
+        AstrologyCalculator.calculateNatalChart(
+            BirthProfile(
+                id = "uninitialized",
+                name = "",
+                relation = "Self",
+                birthDate = "2000-01-01",
+                birthTime = "12:00",
+                birthPlace = "",
+                latitude = 0.0,
+                longitude = 0.0,
+                timezone = "UTC",
+                gender = null
+            ),
+            "sidereal"
+        )
     )
     val natalChart: StateFlow<NatalChart> = _natalChart.asStateFlow()
 
-    private val _transits = MutableStateFlow(
-        AstrologyCalculator.calculatePersonalTransits(_natalChart.value)
-    )
+    private val _transits = MutableStateFlow<List<TransitEvent>>(emptyList())
     val transits: StateFlow<List<TransitEvent>> = _transits.asStateFlow()
+
+    fun requestOpenBlankBirthChartForm() {
+        _openBlankBirthFormRequest.value = true
+        _activeTab.value = NavTab.CHARTS
+    }
+
+    fun consumeOpenBlankBirthChartForm() {
+        _openBlankBirthFormRequest.value = false
+    }
 
     // Consultants state from lib/state/consultant-context.tsx
     private val _specialists = MutableStateFlow(SeedData.AI_SPECIALISTS)
@@ -281,14 +308,14 @@ class AstroRashiViewModel : ViewModel() {
                 list.add(
                     BirthProfile(
                         id = obj.optString("id", "profile_$i"),
-                        name = obj.optString("name", "Seeker"),
+                        name = obj.optString("name", ""),
                         relation = obj.optString("relation", "Self"),
-                        birthDate = obj.optString("birthDate", "1996-09-12"),
-                        birthTime = obj.optString("birthTime", "14:30"),
-                        birthPlace = obj.optString("birthPlace", "Varanasi, UP, India"),
-                        latitude = obj.optDouble("latitude", 25.3176),
-                        longitude = obj.optDouble("longitude", 82.9739),
-                        timezone = obj.optString("timezone", "Asia/Kolkata"),
+                        birthDate = obj.optString("birthDate", ""),
+                        birthTime = obj.optString("birthTime", ""),
+                        birthPlace = obj.optString("birthPlace", ""),
+                        latitude = obj.optDouble("latitude", 0.0),
+                        longitude = obj.optDouble("longitude", 0.0),
+                        timezone = obj.optString("timezone", ""),
                         gender = obj.optString("gender").takeIf { it.isNotBlank() }
                     )
                 )
@@ -392,20 +419,12 @@ class AstroRashiViewModel : ViewModel() {
                     val bundle = FirebaseRepository.loadUserBundleFromFirestore(appCtx, fbUser)
                     val baseProfile = bundle?.userProfile ?: UserProfile(
                         id = fbUser.uid,
-                        name = fbUser.displayName?.ifBlank { null } ?: "Cosmic Seeker",
+                        name = fbUser.displayName?.ifBlank { null } ?: "",
                         email = fbUser.email ?: "",
                         phone = fbUser.phoneNumber ?: "",
                         avatar = fbUser.photoUrl?.toString(),
-                        birthProfile = SeedData.INITIAL_GUEST_PROFILE.copy(
-                            id = "profile_default_self",
-                            name = fbUser.displayName?.ifBlank { null } ?: "Cosmic Seeker"
-                        ),
-                        savedProfiles = listOf(
-                            SeedData.INITIAL_GUEST_PROFILE.copy(
-                                id = "profile_default_self",
-                                name = fbUser.displayName?.ifBlank { null } ?: "Cosmic Seeker"
-                            )
-                        ),
+                        birthProfile = SeedData.EMPTY_BIRTH_PROFILE,
+                        savedProfiles = emptyList(),
                         language = LanguageCode.EN,
                         isEmailVerified = fbUser.isEmailVerified
                     )
@@ -464,7 +483,13 @@ class AstroRashiViewModel : ViewModel() {
                         if (profiles.none { it.id == _activeProfile.value.id }) {
                             val nextActive = profiles.first()
                             _activeProfile.value = nextActive
-                            recalculateChart(nextActive, _chartSystem.value)
+                            if (SeedData.isRealCalculatedBirthProfile(nextActive)) {
+                                _hasGeneratedBirthChart.value = true
+                                recalculateChart(nextActive, _chartSystem.value)
+                            } else {
+                                _hasGeneratedBirthChart.value = false
+                                _transits.value = emptyList()
+                            }
                         }
                         persistProfilesState()
                     }
@@ -645,16 +670,8 @@ class AstroRashiViewModel : ViewModel() {
                     id = fbUser.uid,
                     name = fbUser.displayName?.ifBlank { null } ?: email.substringBefore('@'),
                     email = fbUser.email ?: email,
-                    birthProfile = SeedData.INITIAL_GUEST_PROFILE.copy(
-                        id = "profile_default_self",
-                        name = fbUser.displayName?.ifBlank { null } ?: email.substringBefore('@')
-                    ),
-                    savedProfiles = listOf(
-                        SeedData.INITIAL_GUEST_PROFILE.copy(
-                            id = "profile_default_self",
-                            name = fbUser.displayName?.ifBlank { null } ?: email.substringBefore('@')
-                        )
-                    ),
+                    birthProfile = SeedData.EMPTY_BIRTH_PROFILE,
+                    savedProfiles = emptyList(),
                     language = _language.value,
                     isEmailVerified = fbUser.isEmailVerified
                 )
@@ -696,16 +713,12 @@ class AstroRashiViewModel : ViewModel() {
                 _firebaseUserId.value = fbUser.uid
                 appPrefs?.edit()?.putBoolean(KEY_SIGNED_OUT, false)?.apply()
                 val bundle = FirebaseRepository.loadUserBundleFromFirestore(context, fbUser)
-                val defaultProfile = SeedData.INITIAL_GUEST_PROFILE.copy(
-                    id = "profile_default_self",
-                    name = name.ifBlank { fbUser.displayName ?: email.substringBefore('@') }
-                )
                 val cloudProfile = bundle?.userProfile ?: UserProfile(
                     id = fbUser.uid,
                     name = name.ifBlank { fbUser.displayName ?: email.substringBefore('@') },
                     email = fbUser.email ?: email,
-                    birthProfile = defaultProfile,
-                    savedProfiles = listOf(defaultProfile),
+                    birthProfile = SeedData.EMPTY_BIRTH_PROFILE,
+                    savedProfiles = emptyList(),
                     language = _language.value,
                     isEmailVerified = fbUser.isEmailVerified
                 )
@@ -768,17 +781,13 @@ class AstroRashiViewModel : ViewModel() {
                 _firebaseUserId.value = fbUser.uid
                 appPrefs?.edit()?.putBoolean(KEY_SIGNED_OUT, false)?.apply()
                 val bundle = FirebaseRepository.loadUserBundleFromFirestore(activity, fbUser)
-                val defaultProfile = SeedData.INITIAL_GUEST_PROFILE.copy(
-                    id = "profile_default_self",
-                    name = fbUser.displayName?.ifBlank { null } ?: "Cosmic Seeker"
-                )
                 val cloudProfile = bundle?.userProfile ?: UserProfile(
                     id = fbUser.uid,
-                    name = fbUser.displayName?.ifBlank { null } ?: "Cosmic Seeker",
+                    name = fbUser.displayName?.ifBlank { null } ?: "",
                     email = fbUser.email ?: "",
                     avatar = fbUser.photoUrl?.toString(),
-                    birthProfile = defaultProfile,
-                    savedProfiles = listOf(defaultProfile),
+                    birthProfile = SeedData.EMPTY_BIRTH_PROFILE,
+                    savedProfiles = emptyList(),
                     language = _language.value,
                     isEmailVerified = fbUser.isEmailVerified
                 )
@@ -838,7 +847,10 @@ class AstroRashiViewModel : ViewModel() {
             LifeReportDocGenerator.clearPrivateDocCache(appContextRef, previousUid)
             KundliMatchPdfGenerator.clearPrivatePdfCache(appContextRef, previousUid)
         }
-        val preserveGuestChartOnChartsTab = !_isAuthenticated.value && _activeTab.value == NavTab.CHARTS
+        val preserveGuestChartOnChartsTab = !_isAuthenticated.value &&
+            _activeTab.value == NavTab.CHARTS &&
+            _hasGeneratedBirthChart.value &&
+            SeedData.isRealCalculatedBirthProfile(_activeProfile.value)
         val preservedProfile = _activeProfile.value
         val preservedChart = _natalChart.value
         val preservedSystem = _chartSystem.value
@@ -854,9 +866,16 @@ class AstroRashiViewModel : ViewModel() {
             _activeProfile.value = preservedProfile
             _natalChart.value = preservedChart
             _chartSystem.value = preservedSystem
+            _hasGeneratedBirthChart.value = true
         } else {
             _activeProfile.value = profile.birthProfile
-            recalculateChart(profile.birthProfile, _chartSystem.value)
+            if (SeedData.isRealCalculatedBirthProfile(profile.birthProfile)) {
+                _hasGeneratedBirthChart.value = true
+                recalculateChart(profile.birthProfile, _chartSystem.value)
+            } else {
+                _hasGeneratedBirthChart.value = false
+                _transits.value = emptyList()
+            }
         }
         recalculateAccountEntitlementState()
         if (navigateToDashboard && (_activeTab.value == NavTab.HOME || _activeTab.value == NavTab.DISCOVER)) {
@@ -901,8 +920,10 @@ class AstroRashiViewModel : ViewModel() {
             subscriptionPlan = if (billingPrem) "premium_monthly" else "free",
             language = preservedLang
         )
-        _activeProfile.value = SeedData.INITIAL_GUEST_PROFILE
-        recalculateChart(SeedData.INITIAL_GUEST_PROFILE, _chartSystem.value)
+        _activeProfile.value = SeedData.EMPTY_BIRTH_PROFILE
+        _hasGeneratedBirthChart.value = false
+        _openBlankBirthFormRequest.value = false
+        _transits.value = emptyList()
         recalculateAccountEntitlementState()
 
         val prefs = context?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) ?: appPrefs
@@ -993,27 +1014,56 @@ class AstroRashiViewModel : ViewModel() {
         gender: String? = null
     ) {
         val current = _activeProfile.value
+        val safeId = current.id.ifBlank { "profile_${System.currentTimeMillis()}" }
         val updated = current.copy(
-            name = name.trim().ifBlank { current.name },
-            relation = relation.trim().ifBlank { current.relation },
-            birthDate = birthDate.trim().ifBlank { current.birthDate },
-            birthTime = birthTime.trim().ifBlank { current.birthTime },
-            birthPlace = birthPlace.trim().ifBlank { current.birthPlace },
+            id = safeId,
+            name = name.trim(),
+            relation = relation.trim().ifBlank { "Self" },
+            birthDate = birthDate.trim(),
+            birthTime = birthTime.trim(),
+            birthPlace = birthPlace.trim(),
             latitude = latitude.coerceIn(-90.0, 90.0),
             longitude = longitude.coerceIn(-180.0, 180.0),
-            timezone = timezone.trim().ifBlank { current.timezone },
+            timezone = timezone.trim(),
             gender = gender?.trim()?.takeIf { it.isNotBlank() }
         )
 
+        val valid = SeedData.isRealCalculatedBirthProfile(updated)
         if (!_isAuthenticated.value || _authSessionMode.value == "unauthenticated") {
             _activeProfile.value = updated
-            val nextList = _user.value.savedProfiles.map { if (it.id == updated.id) updated else it }
-                .ifEmpty { listOf(updated) }
+            val nextList = if (_user.value.savedProfiles.any { it.id == updated.id }) {
+                _user.value.savedProfiles.map { if (it.id == updated.id) updated else it }
+            } else {
+                listOf(updated)
+            }
             _user.value = _user.value.copy(birthProfile = updated, savedProfiles = nextList)
             _hasUnsavedGuestChartEdits.value = true
-            recalculateChart(updated, _chartSystem.value)
+            _hasGeneratedBirthChart.value = valid
+            if (valid) {
+                recalculateChart(updated, _chartSystem.value)
+            } else {
+                _transits.value = emptyList()
+            }
         } else {
-            updateFamilyProfile(updated)
+            val updatedList = if (_user.value.savedProfiles.any { it.id == updated.id }) {
+                _user.value.savedProfiles.map { if (it.id == updated.id) updated else it }
+            } else {
+                _user.value.savedProfiles + updated
+            }
+            _user.value = _user.value.copy(birthProfile = updated, savedProfiles = updatedList)
+            _activeProfile.value = updated
+            _hasGeneratedBirthChart.value = valid
+            if (valid) {
+                recalculateChart(updated, _chartSystem.value)
+            } else {
+                _transits.value = emptyList()
+            }
+            persistProfilesState()
+            val uid = _firebaseUserId.value
+            val ctx = appContextRef
+            if (uid != null && ctx != null && _authSessionMode.value == "firebase_cloud") {
+                viewModelScope.launch { FirebaseRepository.syncBirthProfile(ctx, uid, updated) }
+            }
         }
     }
 
@@ -1155,7 +1205,13 @@ class AstroRashiViewModel : ViewModel() {
     fun switchBirthProfile(profileId: String) {
         val found = _user.value.savedProfiles.find { it.id == profileId } ?: return
         _activeProfile.value = found
-        recalculateChart(found, _chartSystem.value)
+        val valid = SeedData.isRealCalculatedBirthProfile(found)
+        _hasGeneratedBirthChart.value = valid
+        if (valid) {
+            recalculateChart(found, _chartSystem.value)
+        } else {
+            _transits.value = emptyList()
+        }
         persistProfilesState()
     }
 
@@ -1185,18 +1241,18 @@ class AstroRashiViewModel : ViewModel() {
         birthDate: String,
         birthTime: String,
         birthPlace: String,
-        latitude: Double = 28.6139,
-        longitude: Double = 77.2090,
-        timezone: String = "Asia/Kolkata",
+        latitude: Double = 0.0,
+        longitude: Double = 0.0,
+        timezone: String = "",
         gender: String? = null
     ): BirthProfile {
         val newProfile = BirthProfile(
             id = "profile_${System.currentTimeMillis()}",
-            name = name.trim().ifEmpty { "Family Member" },
+            name = name.trim(),
             relation = relation.trim().ifEmpty { "Other" },
-            birthDate = birthDate.trim().ifEmpty { "1996-09-12" },
-            birthTime = birthTime.trim().ifEmpty { "14:30" },
-            birthPlace = birthPlace.trim().ifEmpty { "New Delhi, India" },
+            birthDate = birthDate.trim(),
+            birthTime = birthTime.trim(),
+            birthPlace = birthPlace.trim(),
             latitude = latitude,
             longitude = longitude,
             timezone = timezone,
@@ -1205,7 +1261,13 @@ class AstroRashiViewModel : ViewModel() {
         val updatedList = _user.value.savedProfiles + newProfile
         _user.value = _user.value.copy(savedProfiles = updatedList)
         _activeProfile.value = newProfile
-        recalculateChart(newProfile, _chartSystem.value)
+        val valid = SeedData.isRealCalculatedBirthProfile(newProfile)
+        _hasGeneratedBirthChart.value = valid
+        if (valid) {
+            recalculateChart(newProfile, _chartSystem.value)
+        } else {
+            _transits.value = emptyList()
+        }
         if (!_isAuthenticated.value || _authSessionMode.value == "unauthenticated") {
             _hasUnsavedGuestChartEdits.value = true
             return newProfile
@@ -1224,7 +1286,13 @@ class AstroRashiViewModel : ViewModel() {
         _user.value = _user.value.copy(savedProfiles = updatedList)
         if (_activeProfile.value.id == updated.id) {
             _activeProfile.value = updated
-            recalculateChart(updated, _chartSystem.value)
+            val valid = SeedData.isRealCalculatedBirthProfile(updated)
+            _hasGeneratedBirthChart.value = valid
+            if (valid) {
+                recalculateChart(updated, _chartSystem.value)
+            } else {
+                _transits.value = emptyList()
+            }
         }
         if (!_isAuthenticated.value || _authSessionMode.value == "unauthenticated") {
             _hasUnsavedGuestChartEdits.value = true
@@ -1298,22 +1366,44 @@ class AstroRashiViewModel : ViewModel() {
     }
 
     fun deleteFamilyProfile(profileId: String) {
-        val protectedIds = setOf("profile_default_self", "bp-primary-1", "bp-guest-default")
-        if (profileId in protectedIds) return
-        val remaining = _user.value.savedProfiles.filter { it.id != profileId }
-        if (remaining.isEmpty()) return
-        _user.value = _user.value.copy(savedProfiles = remaining)
-        if (_activeProfile.value.id == profileId) {
-            val nextProfile = remaining.first()
-            _activeProfile.value = nextProfile
-            recalculateChart(nextProfile, _chartSystem.value)
+        val targetId = profileId.ifBlank { _activeProfile.value.id }
+        val remaining = _user.value.savedProfiles.filter { it.id != targetId }
+        val wasActive = _activeProfile.value.id == targetId || remaining.isEmpty()
+
+        if (remaining.isEmpty()) {
+            _activeProfile.value = SeedData.EMPTY_BIRTH_PROFILE
+            _user.value = _user.value.copy(
+                birthProfile = SeedData.EMPTY_BIRTH_PROFILE,
+                savedProfiles = emptyList()
+            )
+            _hasGeneratedBirthChart.value = false
+            _transits.value = emptyList()
+            _hasUnsavedGuestChartEdits.value = false
+            _pendingGuestChartForSave.value = null
+        } else {
+            val nextProfile = if (wasActive) remaining.first() else _activeProfile.value
+            _user.value = _user.value.copy(
+                birthProfile = if (_user.value.birthProfile.id == targetId) nextProfile else _user.value.birthProfile,
+                savedProfiles = remaining
+            )
+            if (wasActive) {
+                _activeProfile.value = nextProfile
+                val valid = SeedData.isRealCalculatedBirthProfile(nextProfile)
+                _hasGeneratedBirthChart.value = valid
+                if (valid) {
+                    recalculateChart(nextProfile, _chartSystem.value)
+                } else {
+                    _transits.value = emptyList()
+                }
+            }
         }
+
         if (!_isAuthenticated.value || _authSessionMode.value == "unauthenticated") return
         persistProfilesState()
         val uid = _firebaseUserId.value
         val ctx = appContextRef
-        if (uid != null && ctx != null && _authSessionMode.value == "firebase_cloud") {
-            viewModelScope.launch { FirebaseRepository.deleteBirthProfileFromCloud(ctx, uid, profileId) }
+        if (uid != null && ctx != null && _authSessionMode.value == "firebase_cloud" && targetId.isNotBlank()) {
+            viewModelScope.launch { FirebaseRepository.deleteBirthProfileFromCloud(ctx, uid, targetId) }
         }
     }
 
@@ -1365,6 +1455,10 @@ class AstroRashiViewModel : ViewModel() {
     }
 
     private fun recalculateChart(profile: BirthProfile, system: String) {
+        if (!_hasGeneratedBirthChart.value || !SeedData.isRealCalculatedBirthProfile(profile)) {
+            _transits.value = emptyList()
+            return
+        }
         val houseSystem = when {
             _houseSystemPref.value.contains("Placidus", ignoreCase = true) -> "placidus"
             _houseSystemPref.value.contains("Equal", ignoreCase = true) -> "equal"

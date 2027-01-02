@@ -137,7 +137,8 @@ fun M3BirthDateField(
     onDateSelected: (String) -> Unit,
     accentColor: Color = AstroPrimary,
     errorMessage: String? = null,
-    testTag: String = "birth_date_picker_field"
+    testTag: String = "birth_date_picker_field",
+    placeholder: String? = null
 ) {
     val language = LocalAppLanguage.current
     var showDialog by remember { mutableStateOf(false) }
@@ -171,10 +172,10 @@ fun M3BirthDateField(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = formattedValue.ifBlank { appT("common.select_date") },
+                text = formattedValue.ifBlank { placeholder ?: appT("common.select_date") },
                 color = if (formattedValue.isBlank()) Color(0xFF64748B) else Color.White,
                 fontSize = 16.sp,
-                fontWeight = if (formattedValue.isBlank()) FontWeight.Bold else FontWeight.Bold
+                fontWeight = if (formattedValue.isBlank()) FontWeight.Medium else FontWeight.Bold
             )
             Icon(
                 imageVector = Icons.Default.CalendarMonth,
@@ -251,7 +252,8 @@ fun M3BirthTimeField(
     onTimeSelected: (String) -> Unit,
     accentColor: Color = AstroPrimary,
     errorMessage: String? = null,
-    testTag: String = "birth_time_picker_field"
+    testTag: String = "birth_time_picker_field",
+    placeholder: String? = null
 ) {
     val language = LocalAppLanguage.current
     var showDialog by remember { mutableStateOf(false) }
@@ -285,10 +287,10 @@ fun M3BirthTimeField(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = formattedValue.ifBlank { appT("common.select_time") },
+                text = formattedValue.ifBlank { placeholder ?: appT("common.select_time") },
                 color = if (formattedValue.isBlank()) Color(0xFF64748B) else Color.White,
                 fontSize = 16.sp,
-                fontWeight = if (formattedValue.isBlank()) FontWeight.Bold else FontWeight.Bold
+                fontWeight = if (formattedValue.isBlank()) FontWeight.Medium else FontWeight.Bold
             )
             Icon(
                 imageVector = Icons.Default.Schedule,
@@ -375,7 +377,8 @@ fun VerifiedPlaceAutocompleteField(
     inputTestTag: String = "place_autocomplete_input",
     toggleTestTag: String = "place_suggestions_toggle",
     listTestTag: String = "place_autocomplete_list",
-    optionTagPrefix: String = "place_option"
+    optionTagPrefix: String = "place_option",
+    placeholder: String? = null
 ) {
     val context = LocalContext.current
     var showSuggestions by remember { mutableStateOf(false) }
@@ -458,7 +461,7 @@ fun VerifiedPlaceAutocompleteField(
             Box(modifier = Modifier.weight(1f)) {
                 if (placeText.isEmpty()) {
                     Text(
-                        text = appT("common.location_search_hint"),
+                        text = placeholder ?: appT("common.location_search_hint"),
                         color = Color(0xFF64748B),
                         fontSize = 16.sp
                     )
